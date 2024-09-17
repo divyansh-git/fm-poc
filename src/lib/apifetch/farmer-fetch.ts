@@ -29,7 +29,21 @@
 
     export const saveCrop = async(data:Values)=>{
       const res= await axios.post(`http://localhost:3302/crop`,{
-        // farm_id:data.,crop_name,variety,sowing_date,plantation_date,pruning_date,age_of_crop,number_of_rows,number_of_plants,crop_spacing_plant,crop_spacing_row,avg_yield,harvesting_date,pest_incidents
+        farmer_id:data?.currentFarmer,
+        farm_id:data?.currentFarm,
+        crop_name:data?.crop,
+        variety:data?.variety,
+        sowing_date:data?.sowing,
+        plantation_date:data?.transplanting,
+        pruning_date:data?.pruning,
+        age_of_crop:data?.ageofcrop,
+        number_of_rows:data?.rows,
+        number_of_plants:data?.plants,
+        row_spacing:data?.spacing_plant,
+        plant_spacing:data?.spacing_row,
+        avg_yield:null,
+        harvesting_date:null,
+        pest_incidents:null
       })
       console.log(res);
       return res;

@@ -21,7 +21,7 @@ import TextField from '@mui/material/TextField';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { fetchfarmer, fetchfarm, fetchcrops, fetchvariety } from '@/lib/apifetch/farmer-fetch';
+import { fetchfarmer, fetchfarm, fetchcrops, fetchvariety ,saveCrop} from '@/lib/apifetch/farmer-fetch';
 import  FormHelperText  from '@mui/material/FormHelperText';
 import dayjs, { Dayjs } from 'dayjs';
 import { z as zod } from 'zod'
@@ -58,8 +58,8 @@ export interface Variety {
 // Define form data types
 const schema = zod.object({
   farmer: zod.string().min(1, { message: 'Farmer Search is required' }),
-  currentFarmer: zod.string().min(1, { message: 'Farmer Selection is required' }),
-  currentFarm: zod.string().min(1, { message: 'Farm Selection is required' }),
+  currentFarmer: zod.coerce.number().min(1, { message: 'Farmer Selection is required' }).nullable(),
+  currentFarm: zod.coerce.number().min(1, { message: 'Farm Selection is required' }).nullable(),
   crop: zod.string().min(1, { message: 'Crop is required' }),
   variety: zod.string().min(1, { message: 'Variety is required' }),
   sowing: zod.date({ required_error: 'Sowing Date is required' }).nullable(),
@@ -68,7 +68,8 @@ const schema = zod.object({
   ageofcrop: zod.coerce.number().min(1, { message: 'Age of Crop is required' }).nullable(),
   rows: zod.coerce.number().min(1, { message: 'Number of Rows is required' }),
   plants: zod.coerce.number().min(1, { message: 'Number of Plants is required' }),
-  spacing: zod.coerce.number().min(1, { message: 'Row Spacing is required' }),
+  spacing_row: zod.coerce.number().min(1, { message: 'Row Spacing is required' }),
+  spacing_plant: zod.coerce.number().min(1, { message: 'Plant Spacing is required' }),
   unit: zod.string().min(1, { message: 'Unit is required' }),
 });
 export type  Values = zod.infer<typeof schema>;
@@ -83,8 +84,8 @@ export function CropInitialisation(): React.JSX.Element {
   const { control, handleSubmit, setValue, setError,watch, formState: { errors } } = useForm<Values>({
     defaultValues: {
       farmer: '',
-      currentFarmer: '',
-      currentFarm: '',
+      currentFarmer: null,
+      currentFarm: null,
       crop:'',
       variety: '',
       sowing: null,
@@ -93,7 +94,8 @@ export function CropInitialisation(): React.JSX.Element {
       ageofcrop: null,
       rows: 0,
       plants: 0,
-      spacing: 0,
+      spacing_row: 0,
+      spacing_plant:0,
       unit: 'centimeter'
     }, resolver: zodResolver(schema)
   });
@@ -107,12 +109,9 @@ export function CropInitialisation(): React.JSX.Element {
   // Fetch farms when a farmer is selected
   useEffect(() => {
     const currentFarmer = watch('currentFarmer');
-    const currentFarmerId=farmerList.find((e)=>{
-      return e?.name==currentFarmer
-    })
-    if (currentFarmerId?.id) {
+    if (currentFarmer) {
       const fetchFarms = async () => {
-        const res = await fetchfarm(currentFarmerId?.id);
+        const res = await fetchfarm(currentFarmer);
         console.log(res)
         if(res?.data?.success)
         setFarmList(res?.data?.farms);
@@ -155,7 +154,7 @@ export function CropInitialisation(): React.JSX.Element {
   const onSubmit: SubmitHandler<Values> = async (data) => {
     console.log(data)
     try{
-
+        await saveCrop(data);
     }
     catch(err)
     {
@@ -198,7 +197,7 @@ export function CropInitialisation(): React.JSX.Element {
                     <InputLabel>Farmer</InputLabel>
                     <Select {...field} label="Farmer">
                       {farmerList.length > 0 ? farmerList.map((el) => (
-                        <MenuItem key={el.id} value={el.name}>{el.name}</MenuItem>
+                        <MenuItem key={el.id} value={el.id}>{el.name}</MenuItem>
                       )) : <MenuItem disabled>No Farmers Available</MenuItem>}
                     </Select>
                     {errors.currentFarmer && <FormHelperText>{errors.currentFarmer.message}</FormHelperText>}
@@ -217,7 +216,7 @@ export function CropInitialisation(): React.JSX.Element {
                     <InputLabel>Farm</InputLabel>
                     <Select {...field} label="Farm">
                       {farmList.length > 0 ? farmList.map((el) => (
-                        <MenuItem key={el.id} value={el.farm_name}>{el.farm_name}</MenuItem>
+                        <MenuItem key={el.id} value={el.id}>{el.farm_name}</MenuItem>
                       )) : <MenuItem disabled>No Farms Available</MenuItem>}
                     </Select>
                     {errors.currentFarm && <FormHelperText>{errors.currentFarm.message}</FormHelperText>}
@@ -365,16 +364,16 @@ export function CropInitialisation(): React.JSX.Element {
               {errors.plants && <FormHelperText>{errors.plants.message}</FormHelperText>}
             </Grid>
 
-            {/* Crop Spacing */}
+            {/* Crop Spacing Row*/}
             <Grid size={{ sm: 6, xs: 12 }}>
               <Controller
-                name="spacing"
+                name="spacing_row"
                 control={control}
                 render={({ field }) => (
-                  <TextField {...field} label="Crop Spacing" type="number"  />
+                  <TextField {...field} label="Crop Spacing (Row)" type="number"  />
                 )}
               />
-              {errors.spacing && <FormHelperText>{errors.spacing.message}</FormHelperText>}
+              {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
               <Controller
                 name="unit"
                 control={control}
@@ -389,6 +388,32 @@ export function CropInitialisation(): React.JSX.Element {
                 )}
               />
             </Grid>
+
+            {/* Crop Spacing Plant*/}
+            <Grid size={{ sm: 6, xs: 12 }}>
+              <Controller
+                name="spacing_plant"
+                control={control}
+                render={({ field }) => (
+                  <TextField {...field} label="Crop Spacing (Plant)" type="number"  />
+                )}
+              />
+              {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
+              <Controller
+                name="unit"
+                control={control}
+                render={({ field }) => (
+                  <TextField {...field} select label="Unit" >
+                    {measurement.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+            </Grid>
+
           </Grid>
         </CardContent>
         <Divider />

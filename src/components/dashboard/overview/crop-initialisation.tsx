@@ -22,6 +22,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { fetchfarmer, fetchfarm, fetchcrops, fetchvariety } from '@/lib/apifetch/farmer-fetch';
+import  FormHelperText  from '@mui/material/FormHelperText';
 import dayjs, { Dayjs } from 'dayjs';
 import { z as zod } from 'zod'
 
@@ -64,13 +65,13 @@ const schema = zod.object({
   sowing: zod.date({ required_error: 'Sowing Date is required' }).nullable(),
   transplanting: zod.date({ required_error: 'Transplanting Date is required' }).nullable(),
   pruning: zod.date({ required_error: 'Pruning Date is required' }).nullable(),
-  ageofcrop: zod.number().min(1, { message: 'Age of Crop is required' }),
-  rows: zod.number().min(1, { message: 'Number of Rows is required' }),
-  plants: zod.number().min(1, { message: 'Number of Plants is required' }),
-  spacing: zod.number().min(1, { message: 'Row Spacing is required' }),
+  ageofcrop: zod.coerce.number().min(1, { message: 'Age of Crop is required' }).nullable(),
+  rows: zod.coerce.number().min(1, { message: 'Number of Rows is required' }),
+  plants: zod.coerce.number().min(1, { message: 'Number of Plants is required' }),
+  spacing: zod.coerce.number().min(1, { message: 'Row Spacing is required' }),
   unit: zod.string().min(1, { message: 'Unit is required' }),
 });
-type Values = zod.infer<typeof schema>;
+export type  Values = zod.infer<typeof schema>;
 export function CropInitialisation(): React.JSX.Element {
   const [farmerList, setFarmerList] = useState<Farmer[]>([]);
   const [farmList, setFarmList] = useState<Farm[]>([]);
@@ -89,7 +90,7 @@ export function CropInitialisation(): React.JSX.Element {
       sowing: null,
       transplanting: null,
       pruning: null,
-      ageofcrop: 0,
+      ageofcrop: null,
       rows: 0,
       plants: 0,
       spacing: 0,
@@ -106,9 +107,12 @@ export function CropInitialisation(): React.JSX.Element {
   // Fetch farms when a farmer is selected
   useEffect(() => {
     const currentFarmer = watch('currentFarmer');
-    if (currentFarmer) {
+    const currentFarmerId=farmerList.find((e)=>{
+      return e?.name==currentFarmer
+    })
+    if (currentFarmerId?.id) {
       const fetchFarms = async () => {
-        const res = await fetchfarm(currentFarmer);
+        const res = await fetchfarm(currentFarmerId?.id);
         console.log(res)
         if(res?.data?.success)
         setFarmList(res?.data?.farms);
@@ -148,7 +152,17 @@ export function CropInitialisation(): React.JSX.Element {
   }, [watch('crop')]);
 
 
-  const onSubmit: SubmitHandler<Values> = async (data) => console.log(data)
+  const onSubmit: SubmitHandler<Values> = async (data) => {
+    console.log(data)
+    try{
+
+    }
+    catch(err)
+    {
+      console.log(err);
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Card>
@@ -163,8 +177,9 @@ export function CropInitialisation(): React.JSX.Element {
                 control={control}
                 render={({ field }) => (
                   <FormControl fullWidth>
-                    <InputLabel>Farmer Search</InputLabel>
+                    <InputLabel>Farmer Search (Id, Name or Phone number) </InputLabel>
                     <OutlinedInput {...field} label="Search Farmer" />
+                    {errors.farmer && <FormHelperText>{errors.farmer.message}</FormHelperText>}
                   </FormControl>
                 )}
               />
@@ -183,9 +198,10 @@ export function CropInitialisation(): React.JSX.Element {
                     <InputLabel>Farmer</InputLabel>
                     <Select {...field} label="Farmer">
                       {farmerList.length > 0 ? farmerList.map((el) => (
-                        <MenuItem key={el.id} value={el.id}>{el.name}</MenuItem>
+                        <MenuItem key={el.id} value={el.name}>{el.name}</MenuItem>
                       )) : <MenuItem disabled>No Farmers Available</MenuItem>}
                     </Select>
+                    {errors.currentFarmer && <FormHelperText>{errors.currentFarmer.message}</FormHelperText>}
                   </FormControl>
                 )}
               />
@@ -201,9 +217,10 @@ export function CropInitialisation(): React.JSX.Element {
                     <InputLabel>Farm</InputLabel>
                     <Select {...field} label="Farm">
                       {farmList.length > 0 ? farmList.map((el) => (
-                        <MenuItem key={el.id} value={el.id}>{el.farm_name}</MenuItem>
+                        <MenuItem key={el.id} value={el.farm_name}>{el.farm_name}</MenuItem>
                       )) : <MenuItem disabled>No Farms Available</MenuItem>}
                     </Select>
+                    {errors.currentFarm && <FormHelperText>{errors.currentFarm.message}</FormHelperText>}
                   </FormControl>
                 )}
               />
@@ -222,6 +239,7 @@ export function CropInitialisation(): React.JSX.Element {
                         <MenuItem key={el?.crop_name} value={el.crop_name}>{el.crop_name}</MenuItem>
                       )) : <MenuItem disabled>No Crops Available</MenuItem>}
                     </Select>
+                    {errors.crop && <FormHelperText>{errors.crop.message}</FormHelperText>}
                   </FormControl>
                 )}
               />
@@ -240,6 +258,7 @@ export function CropInitialisation(): React.JSX.Element {
                         <MenuItem key={el?.variety} value={el.variety}>{el.variety}</MenuItem>
                       )) : <MenuItem disabled>No Varieties Available</MenuItem>}
                     </Select>
+                    {errors.variety && <FormHelperText>{errors.variety.message}</FormHelperText>}
                   </FormControl>
                 )}
               />
@@ -253,10 +272,16 @@ export function CropInitialisation(): React.JSX.Element {
               control={control}
               render={({ field }) => (
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker {...field} label="Sowing Date" />
+                  <DatePicker
+                  {...field}
+                  label="Sowing Date"
+                  onChange={(date) => field.onChange(date ? date.toDate() : null)}
+                  value={field.value ? dayjs(field.value) : null}
+                  />
                 </LocalizationProvider>
               )}
             />
+            {errors.sowing && <FormHelperText>{errors.sowing.message}</FormHelperText>}
           </Grid>
           </>
             )
@@ -271,10 +296,14 @@ export function CropInitialisation(): React.JSX.Element {
                 control={control}
                 render={({ field }) => (
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker {...field} label="Transplanting Date" />
+                    <DatePicker {...field}
+                  label="Transplanting Date"
+                  onChange={(date) => field.onChange(date ? date.toDate() : null)}
+                  value={field.value ? dayjs(field.value) : null}/>
                   </LocalizationProvider>
                 )}
               />
+              {errors.transplanting && <FormHelperText>{errors.transplanting.message}</FormHelperText>}
             </Grid>
             </>
             )
@@ -289,10 +318,14 @@ export function CropInitialisation(): React.JSX.Element {
                 control={control}
                 render={({ field }) => (
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker {...field} label="Pruning Date" />
+                    <DatePicker {...field}
+                  label="Pruning Date"
+                  onChange={(date) => field.onChange(date ? date.toDate() : null)}
+                  value={field.value ? dayjs(field.value) : null} />
                   </LocalizationProvider>
                 )}
               />
+              {errors.pruning && <FormHelperText>{errors.pruning.message}</FormHelperText>}
             </Grid></>):<></>}
             {cropType==='LT'||cropType==='MT'?(<>
             {/* Age of Crop */}
@@ -304,6 +337,7 @@ export function CropInitialisation(): React.JSX.Element {
                   <TextField {...field} label="Age of Crop (Years)" type="number" fullWidth />
                 )}
               />
+              {errors.ageofcrop && <FormHelperText>{errors.ageofcrop.message}</FormHelperText>}
             </Grid></>):<></>
             }
 
@@ -316,6 +350,7 @@ export function CropInitialisation(): React.JSX.Element {
                   <TextField {...field} label="Number of Rows" type="number" fullWidth />
                 )}
               />
+              {errors.rows && <FormHelperText>{errors.rows.message}</FormHelperText>}
             </Grid>
 
             {/* Number of Plants */}
@@ -327,6 +362,7 @@ export function CropInitialisation(): React.JSX.Element {
                   <TextField {...field} label="Number of Plants" type="number" fullWidth />
                 )}
               />
+              {errors.plants && <FormHelperText>{errors.plants.message}</FormHelperText>}
             </Grid>
 
             {/* Crop Spacing */}
@@ -338,6 +374,7 @@ export function CropInitialisation(): React.JSX.Element {
                   <TextField {...field} label="Crop Spacing" type="number"  />
                 )}
               />
+              {errors.spacing && <FormHelperText>{errors.spacing.message}</FormHelperText>}
               <Controller
                 name="unit"
                 control={control}

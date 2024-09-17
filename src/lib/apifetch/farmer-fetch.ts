@@ -1,6 +1,6 @@
     import axios from "axios";
-    import { Farmer } from "@/components/dashboard/overview/crop-initialisation";
-    import { Values } from "@/components/dashboard/overview/crop-initialisation";
+  
+    import { Values } from "@/app/dashboard/cropRegister/page";
     export const fetchfarmer= async(farmer:string)=>{
         const res= await axios.get(`https://fmserver.escorts.co.in/admin/farmer?search=${farmer}`,{headers: {
             'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`

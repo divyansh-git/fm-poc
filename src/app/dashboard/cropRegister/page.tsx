@@ -73,7 +73,7 @@ const schema = zod.object({
   unit: zod.string().min(1, { message: 'Unit is required' }),
 });
 export type  Values = zod.infer<typeof schema>;
-export function CropInitialisation(): React.JSX.Element {
+export default function  Page(): React.JSX.Element  {
   const [farmerList, setFarmerList] = useState<Farmer[]>([]);
   const [farmList, setFarmList] = useState<Farm[]>([]);
   const [cropList, setCropList] = useState<Crop[]>([]);
@@ -152,6 +152,7 @@ export function CropInitialisation(): React.JSX.Element {
 
 
   const onSubmit: SubmitHandler<Values> = async (data) => {
+    setIsPending(true)
     console.log(data)
     try{
         await saveCrop(data);
@@ -159,6 +160,9 @@ export function CropInitialisation(): React.JSX.Element {
     catch(err)
     {
       console.log(err);
+    }
+    finally{
+      setIsPending(false)
     }
   }
 
@@ -418,7 +422,7 @@ export function CropInitialisation(): React.JSX.Element {
         </CardContent>
         <Divider />
         <CardActions sx={{ justifyContent: 'flex-end' }}>
-          <Button variant="contained" type="submit">Save Crop</Button>
+          <Button disabled={isPending} variant="contained" type="submit">Save Crop</Button>
         </CardActions>
       </Card>
     </form>

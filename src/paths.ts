@@ -7,7 +7,9 @@ export const paths = {
     customers: '/dashboard/customers',
     integrations: '/dashboard/integrations',
     settings: '/dashboard/settings',
-    cropregister:'/dashboard/cropRegister'
+    cropregister:'/dashboard/cropRegister',
+    bpc:'/dashboard/bpc'
+
   },
   errors: { notFound: '/errors/not-found' },
 } as const;

@@ -1,5 +1,6 @@
 "use client"
 import * as React from 'react';
+import { useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
@@ -7,6 +8,11 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/DeleteOutlined';
 import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Close';
+import FormControl from '@mui/material/FormControl';
+import InputLabel from '@mui/material/InputLabel';
+import Select, { SelectChangeEvent }  from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import { fetchCrops } from '@/lib/apifetch/cropFetch';
 import {
   GridRowsProp,
   GridRowModesModel,
@@ -139,6 +145,23 @@ interface EditToolbarProps {
     newModel: (oldModel: GridRowModesModel) => GridRowModesModel,
   ) => void;
 }
+interface Crop{
+  id:number,
+  farm_id:number,
+  farmer_id:number,
+  crop_name:string,
+  variety:string,
+  sowing_date:string,
+  plantation_date:string,
+  pruning_date:string,
+  avg_yield:number,
+  number_of_rows:number,
+  number_of_plants:number,
+  row_spacing:number,
+  plant_spacing:number,
+  assignee:number,
+  harversting_date:string,
+}
 
 function EditToolbar(props: EditToolbarProps) {
   const { setRows, setRowModesModel } = props;
@@ -151,7 +174,6 @@ function EditToolbar(props: EditToolbarProps) {
       [id]: { mode: GridRowModes.Edit, fieldToFocus: 'rownumber' },
     }));
   };
-
   return (
     <GridToolbarContainer>
       <Button color="primary" startIcon={<AddIcon />} onClick={handleClick}>
@@ -163,6 +185,8 @@ function EditToolbar(props: EditToolbarProps) {
 
 export default function FullFeaturedCrudGrid() {
   const [rows, setRows] = React.useState(initialRows);
+  const[cropList,setCropList] =React.useState<Crop[]>()
+  const [crop,setCrop]=React.useState<number>();
   const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({});
 
   const handleRowEditStop: GridEventListener<'rowEditStop'> = (params, event) => {
@@ -204,7 +228,19 @@ export default function FullFeaturedCrudGrid() {
   const handleRowModesModelChange = (newRowModesModel: GridRowModesModel) => {
     setRowModesModel(newRowModesModel);
   };
-
+  useEffect(()=>{
+      const fetchCropFunc=async()=>{
+        const res=await fetchCrops(); 
+        setCropList(res);
+      }
+      fetchCropFunc();
+  },[])
+  const handleSubmitSave = async()=>{
+    console.log(rows);
+  };
+  // const handleCropChange = (event: SelectChangeEvent) => {
+  //   setCrop(event.target.value);
+  // };
   const columns: GridColDef[] = [
     // { field: 'name', headerName: 'Name', width: 180, editable: true },
     {
@@ -325,8 +361,25 @@ export default function FullFeaturedCrudGrid() {
           color: 'text.primary',
         },
       }}
-    >
-      
+    > 
+      <FormControl fullWidth>
+        <InputLabel id="demo-simple-select-label">Age</InputLabel>
+        <Select
+          labelId="demo-simple-select-label"
+          id="demo-simple-select"
+          value={crop}
+          label="Age"
+          // onChange={handleCropChange}
+        >
+          {/* {cropList.length > 0 ? cropList.map((el) => (
+                        <MenuItem key={el.id} value={el.id}>{el.farm_name}</MenuItem>
+                      )) : <MenuItem disabled>No Farmers Available</MenuItem>} */}
+          <MenuItem value={10}>Ten</MenuItem>
+          <MenuItem value={20}>Twenty</MenuItem>
+          <MenuItem value={30}>Thirty</MenuItem>
+        </Select>
+  </FormControl>
+     
       <DataGrid
         rows={rows}
         columns={columns}
@@ -342,7 +395,7 @@ export default function FullFeaturedCrudGrid() {
           toolbar: { setRows, setRowModesModel },
         }}
       />
-      <Button variant="contained">Submit</Button>
+      <Button onClick={handleSubmitSave} variant="contained">Submit</Button>
     </Box>
   );
 }

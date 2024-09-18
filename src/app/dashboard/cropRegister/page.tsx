@@ -1,430 +1,419 @@
 
-'use client';
+  'use client';
 
-import * as React from 'react';
-import { useState, useEffect } from 'react';
-import { useForm, Controller, SubmitHandler } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import CardActions from '@mui/material/CardActions';
-import CardContent from '@mui/material/CardContent';
-import CardHeader from '@mui/material/CardHeader';
-import Divider from '@mui/material/Divider';
-import FormControl from '@mui/material/FormControl';
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-import OutlinedInput from '@mui/material/OutlinedInput';
-import Select from '@mui/material/Select';
-import Grid from '@mui/material/Grid2';
-import TextField from '@mui/material/TextField';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { fetchfarmer, fetchfarm, fetchcrops, fetchvariety ,saveCrop} from '@/lib/apifetch/farmer-fetch';
-import  FormHelperText  from '@mui/material/FormHelperText';
-import dayjs, { Dayjs } from 'dayjs';
-import { z as zod } from 'zod'
+  import * as React from 'react';
+  import { useState, useEffect } from 'react';
+  import { useForm, Controller, SubmitHandler } from 'react-hook-form';
+  import { zodResolver } from '@hookform/resolvers/zod';
+  import Button from '@mui/material/Button';
+  import Card from '@mui/material/Card';
+  import CardActions from '@mui/material/CardActions';
+  import CardContent from '@mui/material/CardContent';
+  import CardHeader from '@mui/material/CardHeader';
+  import Divider from '@mui/material/Divider';
+  import FormControl from '@mui/material/FormControl';
+  import InputLabel from '@mui/material/InputLabel';
+  import MenuItem from '@mui/material/MenuItem';
+  import OutlinedInput from '@mui/material/OutlinedInput';
+  import Select from '@mui/material/Select';
+  import Grid from '@mui/material/Grid2';
+  import TextField from '@mui/material/TextField';
+  import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+  import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+  import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+  import { fetchcrops, fetchvariety ,saveCrop} from '@/lib/apifetch/cropFetch';
+  import { fetchfarmer, fetchfarm } from '@/lib/apifetch/farmFetch';
 
-// Constants for Measurement
-const measurement = [
-  { value: 'centimeter', label: 'cm' },
-  { value: 'feet', label: 'ft' }
-] as const;
+  import  FormHelperText  from '@mui/material/FormHelperText';
+  import { Crop,Variety } from '@/types/crop';
+  import { Farm,Farmer} from '@/types/farm';
+  import dayjs, { Dayjs } from 'dayjs';
+  import { z as zod } from 'zod'
 
-export interface Farmer {
-  id: number,
-  name: string,
-  phone_number: string
-}
-export interface Farm {
-  id: number,
-  current_crop: string,
-  farm_name: string,
-  sowing_date: Date,
-  area: number,
-  user_id: string,
-}
-export interface Crop {
-  id: number,
-  crop_name: string,
-  crop_type:string
-}
-export interface Variety {
-  id: number,
-  variety: string,
-}
+  // Constants for Measurement
+  const measurement = [
+    { value: 'centimeter', label: 'cm' },
+    { value: 'feet', label: 'ft' }
+  ] as const;
 
-// Define form data types
-const schema = zod.object({
-  farmer: zod.string().min(1, { message: 'Farmer Search is required' }),
-  currentFarmer: zod.coerce.number().min(1, { message: 'Farmer Selection is required' }).nullable(),
-  currentFarm: zod.coerce.number().min(1, { message: 'Farm Selection is required' }).nullable(),
-  crop: zod.string().min(1, { message: 'Crop is required' }),
-  variety: zod.string().min(1, { message: 'Variety is required' }),
-  sowing: zod.date({ required_error: 'Sowing Date is required' }).nullable(),
-  transplanting: zod.date({ required_error: 'Transplanting Date is required' }).nullable(),
-  pruning: zod.date({ required_error: 'Pruning Date is required' }).nullable(),
-  ageofcrop: zod.coerce.number().min(1, { message: 'Age of Crop is required' }).nullable(),
-  rows: zod.coerce.number().min(1, { message: 'Number of Rows is required' }),
-  plants: zod.coerce.number().min(1, { message: 'Number of Plants is required' }),
-  spacing_row: zod.coerce.number().min(1, { message: 'Row Spacing is required' }),
-  spacing_plant: zod.coerce.number().min(1, { message: 'Plant Spacing is required' }),
-  unit: zod.string().min(1, { message: 'Unit is required' }),
-});
-export type  Values = zod.infer<typeof schema>;
-export default function  Page(): React.JSX.Element  {
-  const [farmerList, setFarmerList] = useState<Farmer[]>([]);
-  const [farmList, setFarmList] = useState<Farm[]>([]);
-  const [cropList, setCropList] = useState<Crop[]>([]);
-  const [varietyList, setVarietyList] = useState<Variety[]>([]);
-  const [cropType, setCropType] = useState<string>();
-  const [isPending,setIsPending]=useState<boolean>();
-
-  const { control, handleSubmit, setValue, setError,watch, formState: { errors } } = useForm<Values>({
-    defaultValues: {
-      farmer: '',
-      currentFarmer: null,
-      currentFarm: null,
-      crop:'',
-      variety: '',
-      sowing: null,
-      transplanting: null,
-      pruning: null,
-      ageofcrop: null,
-      rows: 0,
-      plants: 0,
-      spacing_row: 0,
-      spacing_plant:0,
-      unit: 'centimeter'
-    }, resolver: zodResolver(schema)
+  // Define form data types
+  const schema = zod.object({
+    farmer: zod.string().min(1, { message: 'Farmer Search is required' }),
+    currentFarmer: zod.coerce.number().min(1, { message: 'Farmer Selection is required' }).nullable(),
+    currentFarm: zod.coerce.number().min(1, { message: 'Farm Selection is required' }).nullable(),
+    crop: zod.string().min(1, { message: 'Crop is required' }),
+    variety: zod.string().min(1, { message: 'Variety is required' }),
+    sowing: zod.date({ required_error: 'Sowing Date is required' }).nullable(),
+    transplanting: zod.date({ required_error: 'Transplanting Date is required' }).nullable(),
+    pruning: zod.date({ required_error: 'Pruning Date is required' }).nullable(),
+    ageofcrop: zod.coerce.number().min(1, { message: 'Age of Crop is required' }).nullable(),
+    rows: zod.coerce.number().min(1, { message: 'Number of Rows is required' }),
+    plants: zod.coerce.number().min(1, { message: 'Number of Plants is required' }),
+    spacing_row: zod.coerce.number().min(1, { message: 'Row Spacing is required' }),
+    spacing_plant: zod.coerce.number().min(1, { message: 'Plant Spacing is required' }),
+    unit: zod.string().min(1, { message: 'Unit is required' }),
+    farmName: zod.string().min(1, { message: 'Farm Name is required' }),
   });
+  export type  Values = zod.infer<typeof schema>;
+  export default function  Page(): React.JSX.Element  {
+    const [farmerList, setFarmerList] = useState<Farmer[]>([]);
+    const [farmList, setFarmList] = useState<Farm[]>([]);
+    const [cropList, setCropList] = useState<Crop[]>([]);
+    const [varietyList, setVarietyList] = useState<Variety[]>([]);
+    const [cropType, setCropType] = useState<string>();
+    const [isPending,setIsPending]=useState<boolean>();
 
-  const fetchFarmer = async (farmer: string) => {
-    const res = await fetchfarmer(farmer);
-    if(res?.data?.success)
-    setFarmerList(res.data.result);
-  };
+    const { control, handleSubmit, setValue,watch, formState: { errors } } = useForm<Values>({
+      defaultValues: {
+        farmer: '',
+        currentFarmer: null,
+        currentFarm: null,
+        crop:'',
+        variety: '',
+        sowing: null,
+        transplanting: null,
+        pruning: null,
+        ageofcrop: null,
+        rows: 0,
+        plants: 0,
+        spacing_row: 0,
+        spacing_plant:0,
+        unit: 'centimeter',
+        farmName:''
+      }, resolver: zodResolver(schema)
+    });
 
-  // Fetch farms when a farmer is selected
-  useEffect(() => {
-    const currentFarmer = watch('currentFarmer');
-    if (currentFarmer) {
-      const fetchFarms = async () => {
-        const res = await fetchfarm(currentFarmer);
-        console.log(res)
-        if(res?.data?.success)
-        setFarmList(res?.data?.farms);
-      };
-      fetchFarms();
+    const fetchFarmer = async (farmer: string) => {
+      const res = await fetchfarmer(farmer);
+      if(res?.data?.success)
+      setFarmerList(res.data.result);
+    };
+
+    // Fetch farms when a farmer is selected
+    useEffect(() => {
+      const currentFarmer = watch('currentFarmer');
+      if (currentFarmer) {
+        const fetchFarms = async () => {
+          const res = await fetchfarm(currentFarmer);
+          console.log(res)
+          if(res?.data?.success)
+          setFarmList(res?.data?.farms);
+        };
+        fetchFarms();
+      }
+    }, [watch('currentFarmer')]);
+
+    // Fetch crops when a farm is selected
+    useEffect(() => {
+      const currentFarm = watch('currentFarm');
+      if (currentFarm) {
+        const fetchCrops = async () => {
+          const res = await fetchcrops();
+          console.log(res)
+          if(res?.data?.success)
+          setCropList(res?.data?.result);
+        };
+        fetchCrops();
+      }
+    }, [watch('currentFarm')]);
+
+    // Fetch variety when a crop is selected
+    useEffect(() => {
+      const crop = watch('crop');
+      if (crop) {
+        const fetchVariety = async () => {
+          const res = await fetchvariety(crop);
+          if(res?.data?.success)
+          setVarietyList(res?.data?.result);
+          const el =cropList.find(function (element) {
+            return element.crop_name === watch('crop');})
+            setCropType(el?.crop_type);
+        };
+        fetchVariety();
+      }
+    }, [watch('crop')]);
+
+
+    const onSubmit: SubmitHandler<Values> = async (data) => {
+        setIsPending(true);
+        try{
+          console.log(data);
+          await saveCrop(data);
+        }
+        catch(err)
+        {
+          console.log(err);
+        }
+        finally{
+          setIsPending(false)
+        }
     }
-  }, [watch('currentFarmer')]);
 
-  // Fetch crops when a farm is selected
-  useEffect(() => {
-    const currentFarm = watch('currentFarm');
-    if (currentFarm) {
-      const fetchCrops = async () => {
-        const res = await fetchcrops();
-        console.log(res)
-        if(res?.data?.success)
-        setCropList(res?.data?.result);
-      };
-      fetchCrops();
-    }
-  }, [watch('currentFarm')]);
+    return (
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Card>
+          <CardHeader subheader="Initialize farm data collection by setting up the crop here." title="Crop Initialisation" />
+          <Divider />
+          <CardContent>
+            <Grid container spacing={3}>
+              {/* SEARCH BAR */}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="farmer"
+                  control={control}
+                  render={({ field }) => (
+                    <FormControl fullWidth>
+                      <InputLabel>Farmer Search (Id, Name or Phone number) </InputLabel>
+                      <OutlinedInput {...field} label="Search Farmer" />
+                      {errors.farmer && <FormHelperText>{errors.farmer.message}</FormHelperText>}
+                    </FormControl>
+                  )}
+                />
+              </Grid>
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Button variant="outlined" onClick={() => fetchFarmer(watch('farmer'))} color="primary">Load Farmers</Button>
+              </Grid>
 
-  // Fetch variety when a crop is selected
-  useEffect(() => {
-    const crop = watch('crop');
-    if (crop) {
-      const fetchVariety = async () => {
-        const res = await fetchvariety(crop);
-        if(res?.data?.success)
-        setVarietyList(res?.data?.result);
-        const el =cropList.find(function (element) {
-          return element.crop_name === watch('crop');})
-          setCropType(el?.crop_type);
-      };
-      fetchVariety();
-    }
-  }, [watch('crop')]);
+              {/* Farmer Dropdown */}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="currentFarmer"
+                  control={control}
+                  render={({ field }) => (
+                    <FormControl fullWidth>
+                      <InputLabel>Farmer</InputLabel>
+                      <Select {...field} label="Farmer">
+                        {farmerList.length > 0 ? farmerList.map((el) => (
+                          <MenuItem key={el.id} value={el.id}>{el.name}</MenuItem>
+                        )) : <MenuItem disabled>No Farmers Available</MenuItem>}
+                      </Select>
+                      {errors.currentFarmer && <FormHelperText>{errors.currentFarmer.message}</FormHelperText>}
+                    </FormControl>
+                  )}
+                />
+              </Grid>
 
+              {/* Farm Dropdown */}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="currentFarm"
+                  control={control}
+                  render={({ field }) => (
+                    <FormControl fullWidth>
+                      <InputLabel>Farm</InputLabel>
+                      <Select {...field} label="Farm"
+                      onChange={(event) => {
+                        const selectedFarm = farmList.find(farm => farm.id === event.target.value);
+                        console.log(selectedFarm);
+                        setValue('currentFarm', selectedFarm?.id ?? null);
+                        setValue('farmName', selectedFarm?.farm_name ?? '');  // Sync farmName with form state
+                      }}>
+                        {farmList.length > 0 ? farmList.map((el) => (
+                          <MenuItem key={el.id} value={el.id}>{el.farm_name}</MenuItem>
+                        )) : <MenuItem disabled>No Farms Available</MenuItem>}
+                      </Select>
+                      {errors.currentFarm && <FormHelperText>{errors.currentFarm.message}</FormHelperText>}
+                    </FormControl>
+                  )}
+                />
+              </Grid>
 
-  const onSubmit: SubmitHandler<Values> = async (data) => {
-    setIsPending(true)
-    console.log(data)
-    try{
-        await saveCrop(data);
-    }
-    catch(err)
-    {
-      console.log(err);
-    }
-    finally{
-      setIsPending(false)
-    }
-  }
+              {/* Crop Dropdown */}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="crop"
+                  control={control}
+                  render={({ field }) => (
+                    <FormControl fullWidth>
+                      <InputLabel>Crop</InputLabel>
+                      <Select {...field} label="Crop">
+                        {cropList.length > 0 ? cropList.map((el) => (
+                          <MenuItem key={el?.crop_name} value={el.crop_name}>{el.crop_name}</MenuItem>
+                        )) : <MenuItem disabled>No Crops Available</MenuItem>}
+                      </Select>
+                      {errors.crop && <FormHelperText>{errors.crop.message}</FormHelperText>}
+                    </FormControl>
+                  )}
+                />
+              </Grid>
 
-  return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <Card>
-        <CardHeader subheader="Initialize farm data collection by setting up the crop here." title="Crop Initialisation" />
-        <Divider />
-        <CardContent>
-          <Grid container spacing={3}>
-            {/* SEARCH BAR */}
-            <Grid size={{ sm: 6, xs: 12 }}>
+              {/* Variety Dropdown */}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="variety"
+                  control={control}
+                  render={({ field }) => (
+                    <FormControl fullWidth>
+                      <InputLabel>Variety</InputLabel>
+                      <Select {...field} label="Variety">
+                        {varietyList.length > 0 ? varietyList.map((el) => (
+                          <MenuItem key={el?.variety} value={el.variety}>{el.variety}</MenuItem>
+                        )) : <MenuItem disabled>No Varieties Available</MenuItem>}
+                      </Select>
+                      {errors.variety && <FormHelperText>{errors.variety.message}</FormHelperText>}
+                    </FormControl>
+                  )}
+                />
+              </Grid>
+              {cropType==='ST'?(
+                <>  
+                {/*  Sowing Date */}
+              <Grid size={{ sm: 6, xs: 12 }}>
               <Controller
-                name="farmer"
-                control={control}
-                render={({ field }) => (
-                  <FormControl fullWidth>
-                    <InputLabel>Farmer Search (Id, Name or Phone number) </InputLabel>
-                    <OutlinedInput {...field} label="Search Farmer" />
-                    {errors.farmer && <FormHelperText>{errors.farmer.message}</FormHelperText>}
-                  </FormControl>
-                )}
-              />
-            </Grid>
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Button variant="outlined" onClick={() => fetchFarmer(watch('farmer'))} color="primary">Load Farmers</Button>
-            </Grid>
-
-            {/* Farmer Dropdown */}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="currentFarmer"
-                control={control}
-                render={({ field }) => (
-                  <FormControl fullWidth>
-                    <InputLabel>Farmer</InputLabel>
-                    <Select {...field} label="Farmer">
-                      {farmerList.length > 0 ? farmerList.map((el) => (
-                        <MenuItem key={el.id} value={el.id}>{el.name}</MenuItem>
-                      )) : <MenuItem disabled>No Farmers Available</MenuItem>}
-                    </Select>
-                    {errors.currentFarmer && <FormHelperText>{errors.currentFarmer.message}</FormHelperText>}
-                  </FormControl>
-                )}
-              />
-            </Grid>
-
-            {/* Farm Dropdown */}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="currentFarm"
-                control={control}
-                render={({ field }) => (
-                  <FormControl fullWidth>
-                    <InputLabel>Farm</InputLabel>
-                    <Select {...field} label="Farm">
-                      {farmList.length > 0 ? farmList.map((el) => (
-                        <MenuItem key={el.id} value={el.id}>{el.farm_name}</MenuItem>
-                      )) : <MenuItem disabled>No Farms Available</MenuItem>}
-                    </Select>
-                    {errors.currentFarm && <FormHelperText>{errors.currentFarm.message}</FormHelperText>}
-                  </FormControl>
-                )}
-              />
-            </Grid>
-
-            {/* Crop Dropdown */}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="crop"
-                control={control}
-                render={({ field }) => (
-                  <FormControl fullWidth>
-                    <InputLabel>Crop</InputLabel>
-                    <Select {...field} label="Crop">
-                      {cropList.length > 0 ? cropList.map((el) => (
-                        <MenuItem key={el?.crop_name} value={el.crop_name}>{el.crop_name}</MenuItem>
-                      )) : <MenuItem disabled>No Crops Available</MenuItem>}
-                    </Select>
-                    {errors.crop && <FormHelperText>{errors.crop.message}</FormHelperText>}
-                  </FormControl>
-                )}
-              />
-            </Grid>
-
-            {/* Variety Dropdown */}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="variety"
-                control={control}
-                render={({ field }) => (
-                  <FormControl fullWidth>
-                    <InputLabel>Variety</InputLabel>
-                    <Select {...field} label="Variety">
-                      {varietyList.length > 0 ? varietyList.map((el) => (
-                        <MenuItem key={el?.variety} value={el.variety}>{el.variety}</MenuItem>
-                      )) : <MenuItem disabled>No Varieties Available</MenuItem>}
-                    </Select>
-                    {errors.variety && <FormHelperText>{errors.variety.message}</FormHelperText>}
-                  </FormControl>
-                )}
-              />
-            </Grid>
-            {cropType==='ST'?(
-              <>  
-               {/*  Sowing Date */}
-            <Grid size={{ sm: 6, xs: 12 }}>
-            <Controller
-              name="sowing"
-              control={control}
-              render={({ field }) => (
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker
-                  {...field}
-                  label="Sowing Date"
-                  onChange={(date) => field.onChange(date ? date.toDate() : null)}
-                  value={field.value ? dayjs(field.value) : null}
-                  />
-                </LocalizationProvider>
-              )}
-            />
-            {errors.sowing && <FormHelperText>{errors.sowing.message}</FormHelperText>}
-          </Grid>
-          </>
-            )
-            :<></>
-            }
-            {cropType==='ST'||cropType==='MT'?(
-              <>  
-             {/* Transplanting Date */}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="transplanting"
+                name="sowing"
                 control={control}
                 render={({ field }) => (
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker {...field}
-                  label="Transplanting Date"
-                  onChange={(date) => field.onChange(date ? date.toDate() : null)}
-                  value={field.value ? dayjs(field.value) : null}/>
+                    <DatePicker
+                    {...field}
+                    label="Sowing Date"
+                    onChange={(date) => field.onChange(date ? date.toDate() : null)}
+                    value={field.value ? dayjs(field.value) : null}
+                    />
                   </LocalizationProvider>
                 )}
               />
-              {errors.transplanting && <FormHelperText>{errors.transplanting.message}</FormHelperText>}
+              {errors.sowing && <FormHelperText>{errors.sowing.message}</FormHelperText>}
             </Grid>
             </>
-            )
-            :<></>
-            }
+              )
+              :<></>
+              }
+              {cropType==='ST'||cropType==='MT'?(
+                <>  
+              {/* Transplanting Date */}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="transplanting"
+                  control={control}
+                  render={({ field }) => (
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <DatePicker {...field}
+                    label="Transplanting Date"
+                    onChange={(date) => field.onChange(date ? date.toDate() : null)}
+                    value={field.value ? dayjs(field.value) : null}/>
+                    </LocalizationProvider>
+                  )}
+                />
+                {errors.transplanting && <FormHelperText>{errors.transplanting.message}</FormHelperText>}
+              </Grid>
+              </>
+              )
+              :<></>
+              }
 
-            {cropType==='LT' || cropType==='MT'?(<>
-            {/* Pruning Month */}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="pruning"
-                control={control}
-                render={({ field }) => (
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker {...field}
-                  label="Pruning Date"
-                  onChange={(date) => field.onChange(date ? date.toDate() : null)}
-                  value={field.value ? dayjs(field.value) : null} />
-                  </LocalizationProvider>
-                )}
-              />
-              {errors.pruning && <FormHelperText>{errors.pruning.message}</FormHelperText>}
-            </Grid></>):<></>}
-            {cropType==='LT'||cropType==='MT'?(<>
-            {/* Age of Crop */}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="ageofcrop"
-                control={control}
-                render={({ field }) => (
-                  <TextField {...field} label="Age of Crop (Years)" type="number" fullWidth />
-                )}
-              />
-              {errors.ageofcrop && <FormHelperText>{errors.ageofcrop.message}</FormHelperText>}
-            </Grid></>):<></>
-            }
+              {cropType==='LT' || cropType==='MT'?(<>
+              {/* Pruning Month */}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="pruning"
+                  control={control}
+                  render={({ field }) => (
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <DatePicker {...field}
+                    label="Pruning Date"
+                    onChange={(date) => field.onChange(date ? date.toDate() : null)}
+                    value={field.value ? dayjs(field.value) : null} />
+                    </LocalizationProvider>
+                  )}
+                />
+                {errors.pruning && <FormHelperText>{errors.pruning.message}</FormHelperText>}
+              </Grid></>):<></>}
+              {cropType==='LT'||cropType==='MT'?(<>
+              {/* Age of Crop */}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="ageofcrop"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} label="Age of Crop (Years)" type="number" fullWidth />
+                  )}
+                />
+                {errors.ageofcrop && <FormHelperText>{errors.ageofcrop.message}</FormHelperText>}
+              </Grid></>):<></>
+              }
 
-            {/* Number of Rows */}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="rows"
-                control={control}
-                render={({ field }) => (
-                  <TextField {...field} label="Number of Rows" type="number" fullWidth />
-                )}
-              />
-              {errors.rows && <FormHelperText>{errors.rows.message}</FormHelperText>}
+              {/* Number of Rows */}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="rows"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} label="Number of Rows" type="number" fullWidth />
+                  )}
+                />
+                {errors.rows && <FormHelperText>{errors.rows.message}</FormHelperText>}
+              </Grid>
+
+              {/* Number of Plants */}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="plants"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} label="Number of Plants" type="number" fullWidth />
+                  )}
+                />
+                {errors.plants && <FormHelperText>{errors.plants.message}</FormHelperText>}
+              </Grid>
+
+              {/* Crop Spacing Row*/}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="spacing_row"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} label="Crop Spacing (Row)" type="number"  />
+                  )}
+                />
+                {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
+                <Controller
+                  name="unit"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} select label="Unit" >
+                      {measurement.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                />
+              </Grid>
+
+              {/* Crop Spacing Plant*/}
+              <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                  name="spacing_plant"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} label="Crop Spacing (Plant)" type="number"  />
+                  )}
+                />
+                {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
+                <Controller
+                  name="unit"
+                  control={control}
+                  render={({ field }) => (
+                    <TextField {...field} select label="Unit" >
+                      {measurement.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                />
+              </Grid>
+
             </Grid>
-
-            {/* Number of Plants */}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="plants"
-                control={control}
-                render={({ field }) => (
-                  <TextField {...field} label="Number of Plants" type="number" fullWidth />
-                )}
-              />
-              {errors.plants && <FormHelperText>{errors.plants.message}</FormHelperText>}
-            </Grid>
-
-            {/* Crop Spacing Row*/}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="spacing_row"
-                control={control}
-                render={({ field }) => (
-                  <TextField {...field} label="Crop Spacing (Row)" type="number"  />
-                )}
-              />
-              {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
-              <Controller
-                name="unit"
-                control={control}
-                render={({ field }) => (
-                  <TextField {...field} select label="Unit" >
-                    {measurement.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-            {/* Crop Spacing Plant*/}
-            <Grid size={{ sm: 6, xs: 12 }}>
-              <Controller
-                name="spacing_plant"
-                control={control}
-                render={({ field }) => (
-                  <TextField {...field} label="Crop Spacing (Plant)" type="number"  />
-                )}
-              />
-              {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
-              <Controller
-                name="unit"
-                control={control}
-                render={({ field }) => (
-                  <TextField {...field} select label="Unit" >
-                    {measurement.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-          </Grid>
-        </CardContent>
-        <Divider />
-        <CardActions sx={{ justifyContent: 'flex-end' }}>
-          <Button disabled={isPending} variant="contained" type="submit">Save Crop</Button>
-        </CardActions>
-      </Card>
-    </form>
-  );
-}
+          </CardContent>
+          <Divider />
+          <CardActions sx={{ justifyContent: 'flex-end' }}>
+            <Button disabled={isPending} variant="contained" type="submit">Save Crop</Button>
+          </CardActions>
+        </Card>
+      </form>
+    );
+  }

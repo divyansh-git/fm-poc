@@ -1,7 +1,7 @@
 
 import  axios from "axios";
 import { Values } from "@/app/dashboard/cropRegister/page";
-
+import { SaveCropResponse } from "@/types/crop";
 
 export const fetchcrops = async () => {
     const res = await axios.get(`http://localhost:3302/dropdown/crops`)
@@ -15,9 +15,8 @@ export const fetchcrops = async () => {
     return res;
   }
   
-  export const saveCrop = async (data: Values) => {
+  export const saveCrop = async (data: Values):Promise<SaveCropResponse> => {
     console.log(data);
-    try{
     const res = await axios.post(`http://localhost:3302/crop`, {
       farmer_id: data?.currentFarmer,
       farm_id: data?.currentFarm,
@@ -38,11 +37,6 @@ export const fetchcrops = async () => {
     })
     console.log(res);
     return res;
-    }
-    catch(err)
-    {
-      return err;
-    }
   }
   export const fetchCrops = async () => {
     try{

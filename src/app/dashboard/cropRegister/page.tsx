@@ -7,6 +7,7 @@
   import { zodResolver } from '@hookform/resolvers/zod';
   import Button from '@mui/material/Button';
   import Card from '@mui/material/Card';
+  import Alert from '@mui/material/Alert';
   import CardActions from '@mui/material/CardActions';
   import CardContent from '@mui/material/CardContent';
   import CardHeader from '@mui/material/CardHeader';
@@ -25,7 +26,7 @@
   import { fetchfarmer, fetchfarm } from '@/lib/apifetch/farmFetch';
 
   import  FormHelperText  from '@mui/material/FormHelperText';
-  import { Crop,Variety } from '@/types/crop';
+  import { Cropnames,Variety } from '@/types/crop';
   import { Farm,Farmer} from '@/types/farm';
   import dayjs, { Dayjs } from 'dayjs';
   import { z as zod } from 'zod'
@@ -58,10 +59,12 @@
   export default function  Page(): React.JSX.Element  {
     const [farmerList, setFarmerList] = useState<Farmer[]>([]);
     const [farmList, setFarmList] = useState<Farm[]>([]);
-    const [cropList, setCropList] = useState<Crop[]>([]);
+    const [cropList, setCropList] = useState<Cropnames[]>([]);
     const [varietyList, setVarietyList] = useState<Variety[]>([]);
     const [cropType, setCropType] = useState<string>();
     const [isPending,setIsPending]=useState<boolean>();
+    const [duplicateAlert,setDuplicateAlert]=useState<boolean>(false);
+    const [failAlert,setFailAlert]=useState<boolean>(false);
 
     const { control, handleSubmit, setValue,watch, formState: { errors } } = useForm<Values>({
       defaultValues: {
@@ -137,15 +140,32 @@
     const onSubmit: SubmitHandler<Values> = async (data) => {
         setIsPending(true);
         try{
-          console.log(data);
-          await saveCrop(data);
+                console.log(data);
+                if(data?.unit=='centimeter')
+                {
+                      const spacing_r =data?.spacing_row;
+                      data.spacing_row=spacing_r*10;
+                      const spacing_p =data?.spacing_plant;
+                      data.spacing_plant=spacing_p*10;
+                }
+                else
+                {
+                      const spacing_r =data?.spacing_row;
+                      data.spacing_row=spacing_r*300;
+                      const spacing_p =data?.spacing_plant;
+                      data.spacing_plant=spacing_p*300;
+                }
+                const res=await saveCrop(data);
+                console.log(res);
+                res?.data?.duplicates?setDuplicateAlert(true):setDuplicateAlert(false);
+                res?.data?.success?setFailAlert(false):setFailAlert(true);
         }
         catch(err)
         {
-          console.log(err);
+                console.log(err);
         }
         finally{
-          setIsPending(false)
+                setIsPending(false)
         }
     }
 
@@ -380,10 +400,7 @@
                     </TextField>
                   )}
                 />
-              </Grid>
-
-              {/* Crop Spacing Plant*/}
-              <Grid size={{ sm: 6, xs: 12 }}>
+                {/* Crop Spacing Plant*/}
                 <Controller
                   name="spacing_plant"
                   control={control}
@@ -392,27 +409,15 @@
                   )}
                 />
                 {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
-                <Controller
-                  name="unit"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField {...field} select label="Unit" >
-                      {measurement.map((option) => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  )}
-                />
               </Grid>
-
             </Grid>
           </CardContent>
           <Divider />
           <CardActions sx={{ justifyContent: 'flex-end' }}>
             <Button disabled={isPending} variant="contained" type="submit">Save Crop</Button>
           </CardActions>
+          {duplicateAlert&&<Alert  color="warning">Crop Already registred, map a new one</Alert>}
+          {failAlert&&<Alert  color="warning">Couldn't Register the Crop</Alert>}
         </Card>
       </form>
     );

@@ -10,9 +10,11 @@ import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Close';
 import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
-import Select, { SelectChangeEvent }  from '@mui/material/Select';
+import Select, { SelectChangeEvent } from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import { fetchCrops } from '@/lib/apifetch/cropFetch';
+import { Crop } from '@/types/crop';
+import { saveBPC } from '@/lib/apifetch/bpc';
 import {
   GridRowsProp,
   GridRowModesModel,
@@ -35,13 +37,13 @@ import {
 } from '@mui/x-data-grid-generator';
 
 // const roles = ['Market', 'Finance', 'Development'];
-const rownumber = ['1', '2', '3','4'];
-const number_of_nodes = ['12', '23', '34','42'];
-const number_of_flowers = ['23', '13', '32','21'];
-const number_of_leaves = ['13', '223', '123','432'];
-const number_of_fruits = ['13', '23', '2','43'];
-const plantWidth = ['21','231','34','55'];
-const plantHeight = ['21','231','34','55'];
+const rownumber = ['1', '2', '3', '4'];
+const number_of_nodes = ['12', '23', '34', '42'];
+const number_of_flowers = ['23', '13', '32', '21'];
+const number_of_leaves = ['13', '223', '123', '432'];
+const number_of_fruits = ['13', '23', '2', '43'];
+const plantWidth = ['21', '231', '34', '55'];
+const plantHeight = ['21', '231', '34', '55'];
 // const randomRole = () => {
 //   return randomArrayItem(roles);
 // };
@@ -49,93 +51,93 @@ const plantHeight = ['21','231','34','55'];
 const initialRows: GridRowsProp = [
   {
     id: randomId(),
-    rownumber: randomArrayItem(rownumber),
+    row_number: randomArrayItem(rownumber),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits:randomArrayItem(number_of_fruits),
-    plant_width:randomArrayItem(plantWidth),
-    plant_height:randomArrayItem(plantHeight)
+    number_of_fruits: randomArrayItem(number_of_fruits),
+    plant_width: randomArrayItem(plantWidth),
+    plant_height: randomArrayItem(plantHeight)
   },
   {
     id: randomId(),
-    rownumber: randomArrayItem(rownumber),
+    row_number: randomArrayItem(rownumber),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits:randomArrayItem(number_of_fruits),
-    plant_width:randomArrayItem(plantWidth),
-    plant_height:randomArrayItem(plantHeight)
+    number_of_fruits: randomArrayItem(number_of_fruits),
+    plant_width: randomArrayItem(plantWidth),
+    plant_height: randomArrayItem(plantHeight)
   },
   {
     id: randomId(),
-    rownumber: randomArrayItem(rownumber),
+    row_number: randomArrayItem(rownumber),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits:randomArrayItem(number_of_fruits),
-    plant_width:randomArrayItem(plantWidth),
-    plant_height:randomArrayItem(plantHeight)
+    number_of_fruits: randomArrayItem(number_of_fruits),
+    plant_width: randomArrayItem(plantWidth),
+    plant_height: randomArrayItem(plantHeight)
   },
   {
     id: randomId(),
-    rownumber: randomArrayItem(rownumber),
+    row_number: randomArrayItem(rownumber),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits:randomArrayItem(number_of_fruits),
-    plant_width:randomArrayItem(plantWidth),
-    plant_height:randomArrayItem(plantHeight)
+    number_of_fruits: randomArrayItem(number_of_fruits),
+    plant_width: randomArrayItem(plantWidth),
+    plant_height: randomArrayItem(plantHeight)
   },
   {
     id: randomId(),
-    rownumber: randomArrayItem(rownumber),
+    row_number: randomArrayItem(rownumber),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits:randomArrayItem(number_of_fruits),
-    plant_width:randomArrayItem(plantWidth),
-    plant_height:randomArrayItem(plantHeight)
+    number_of_fruits: randomArrayItem(number_of_fruits),
+    plant_width: randomArrayItem(plantWidth),
+    plant_height: randomArrayItem(plantHeight)
   },
   {
     id: randomId(),
-    rownumber: randomArrayItem(rownumber),
+    row_number: randomArrayItem(rownumber),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits:randomArrayItem(number_of_fruits),
-    plant_width:randomArrayItem(plantWidth),
-    plant_height:randomArrayItem(plantHeight)
+    number_of_fruits: randomArrayItem(number_of_fruits),
+    plant_width: randomArrayItem(plantWidth),
+    plant_height: randomArrayItem(plantHeight)
   },
   {
     id: randomId(),
-    rownumber: randomArrayItem(rownumber),
+    row_number: randomArrayItem(rownumber),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits:randomArrayItem(number_of_fruits),
-    plant_width:randomArrayItem(plantWidth),
-    plant_height:randomArrayItem(plantHeight)
+    number_of_fruits: randomArrayItem(number_of_fruits),
+    plant_width: randomArrayItem(plantWidth),
+    plant_height: randomArrayItem(plantHeight)
   },
   {
     id: randomId(),
-    rownumber: randomArrayItem(rownumber),
+    row_number: randomArrayItem(rownumber),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits:randomArrayItem(number_of_fruits),
-    plant_width:randomArrayItem(plantWidth),
-    plant_height:randomArrayItem(plantHeight)
+    number_of_fruits: randomArrayItem(number_of_fruits),
+    plant_width: randomArrayItem(plantWidth),
+    plant_height: randomArrayItem(plantHeight)
   },
   {
     id: randomId(),
-    rownumber: randomArrayItem(rownumber),
+    row_number: randomArrayItem(rownumber),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits:randomArrayItem(number_of_fruits),
-    plant_width:randomArrayItem(plantWidth),
-    plant_height:randomArrayItem(plantHeight)
+    number_of_fruits: randomArrayItem(number_of_fruits),
+    plant_width: randomArrayItem(plantWidth),
+    plant_height: randomArrayItem(plantHeight)
   },
 ];
 
@@ -145,30 +147,14 @@ interface EditToolbarProps {
     newModel: (oldModel: GridRowModesModel) => GridRowModesModel,
   ) => void;
 }
-interface Crop{
-  id:number,
-  farm_id:number,
-  farmer_id:number,
-  crop_name:string,
-  variety:string,
-  sowing_date:string,
-  plantation_date:string,
-  pruning_date:string,
-  avg_yield:number,
-  number_of_rows:number,
-  number_of_plants:number,
-  row_spacing:number,
-  plant_spacing:number,
-  assignee:number,
-  harversting_date:string,
-}
+
 
 function EditToolbar(props: EditToolbarProps) {
   const { setRows, setRowModesModel } = props;
 
   const handleClick = () => {
     const id = randomId();
-    setRows((oldRows) => [...oldRows, { id, rownumber: '', number_of_nodes: '', number_of_flowers:'',number_of_leaves:'', number_of_fruits:'',plant_width:'',plant_height:''}]);
+    setRows((oldRows) => [...oldRows, { id, row_number: '', number_of_nodes: '', number_of_flowers: '', number_of_leaves: '', number_of_fruits: '', plant_width: '', plant_height: '' }]);
     setRowModesModel((oldModel) => ({
       ...oldModel,
       [id]: { mode: GridRowModes.Edit, fieldToFocus: 'rownumber' },
@@ -185,8 +171,8 @@ function EditToolbar(props: EditToolbarProps) {
 
 export default function FullFeaturedCrudGrid() {
   const [rows, setRows] = React.useState(initialRows);
-  const[cropList,setCropList] =React.useState<Crop[]>()
-  const [crop,setCrop]=React.useState<number>();
+  const [cropList, setCropList] = React.useState<Crop[]>([])
+  const [crop, setCrop] = React.useState<string>();
   const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({});
 
   const handleRowEditStop: GridEventListener<'rowEditStop'> = (params, event) => {
@@ -228,19 +214,27 @@ export default function FullFeaturedCrudGrid() {
   const handleRowModesModelChange = (newRowModesModel: GridRowModesModel) => {
     setRowModesModel(newRowModesModel);
   };
-  useEffect(()=>{
-      const fetchCropFunc=async()=>{
-        const res=await fetchCrops(); 
-        setCropList(res);
-      }
-      fetchCropFunc();
-  },[])
-  const handleSubmitSave = async()=>{
-    console.log(rows);
+  useEffect(() => {
+    const fetchCropFunc = async () => {
+      const res = await fetchCrops();
+      setCropList(res);
+    }
+    fetchCropFunc();
+  }, [])
+  const handleSubmitSave = async () => {
+    console.log(rows, crop);
+    if(crop)
+    {
+      const res= await saveBPC(rows,crop); 
+    }
+    else
+    {
+      console.log("error message stating that the user didnt selected the crop")
+    }
   };
-  // const handleCropChange = (event: SelectChangeEvent) => {
-  //   setCrop(event.target.value);
-  // };
+  const handleCropChange = (event: SelectChangeEvent) => {
+    setCrop(event.target.value);
+  };
   const columns: GridColDef[] = [
     // { field: 'name', headerName: 'Name', width: 180, editable: true },
     {
@@ -361,25 +355,22 @@ export default function FullFeaturedCrudGrid() {
           color: 'text.primary',
         },
       }}
-    > 
+    >
       <FormControl fullWidth>
-        <InputLabel id="demo-simple-select-label">Age</InputLabel>
+        <InputLabel id="demo-simple-select-label">Crops</InputLabel>
         <Select
           labelId="demo-simple-select-label"
           id="demo-simple-select"
           value={crop}
-          label="Age"
-          // onChange={handleCropChange}
+          label="Crops"
+          onChange={handleCropChange}
         >
-          {/* {cropList.length > 0 ? cropList.map((el) => (
-                        <MenuItem key={el.id} value={el.id}>{el.farm_name}</MenuItem>
-                      )) : <MenuItem disabled>No Farmers Available</MenuItem>} */}
-          <MenuItem value={10}>Ten</MenuItem>
-          <MenuItem value={20}>Twenty</MenuItem>
-          <MenuItem value={30}>Thirty</MenuItem>
+          {cropList?.length > 0 ? cropList?.map((el) => (
+            <MenuItem key={el.id} value={el.id}>{el.farm_name}</MenuItem>
+          )) : <MenuItem disabled>No Farmers Available</MenuItem>}
         </Select>
-  </FormControl>
-     
+      </FormControl>
+
       <DataGrid
         rows={rows}
         columns={columns}

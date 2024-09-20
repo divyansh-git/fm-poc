@@ -63,10 +63,11 @@
     const [varietyList, setVarietyList] = useState<Variety[]>([]);
     const [cropType, setCropType] = useState<string>();
     const [isPending,setIsPending]=useState<boolean>();
+    const [successAlert,setSuccessAlert]=useState<boolean>(false);
     const [duplicateAlert,setDuplicateAlert]=useState<boolean>(false);
     const [failAlert,setFailAlert]=useState<boolean>(false);
 
-    const { control, handleSubmit, setValue,watch, formState: { errors } } = useForm<Values>({
+    const { control, handleSubmit,reset, setValue,watch, formState, formState: { isSubmitSuccessful }, formState: { errors } } = useForm<Values>({
       defaultValues: {
         farmer: '',
         currentFarmer: null,
@@ -77,10 +78,10 @@
         transplanting: null,
         pruning: null,
         ageofcrop: null,
-        rows: 0,
-        plants: 0,
-        spacing_row: 0,
-        spacing_plant:0,
+        rows: undefined,
+        plants: undefined,
+        spacing_row: undefined,
+        spacing_plant:undefined,
         unit: 'centimeter',
         farmName:''
       }, resolver: zodResolver(schema)
@@ -157,8 +158,18 @@
                 }
                 const res=await saveCrop(data);
                 console.log(res);
-                res?.data?.duplicates?setDuplicateAlert(true):setDuplicateAlert(false);
-                res?.data?.success?setFailAlert(false):setFailAlert(true);
+                if (res?.data?.success) {
+                  setSuccessAlert(true);
+                  setTimeout(() => setSuccessAlert(false), 5000); 
+                } else {
+                  setFailAlert(true);
+                  setTimeout(() => setFailAlert(false), 5000); 
+                }
+              
+                 if (res?.data?.duplicates) {
+                  setDuplicateAlert(true);
+                  setTimeout(() => setDuplicateAlert(false), 5000); 
+                }
         }
         catch(err)
         {
@@ -168,6 +179,28 @@
                 setIsPending(false)
         }
     }
+
+    React.useEffect(() => {
+      if (formState.isSubmitSuccessful) {
+        reset({
+          farmer: '',
+          currentFarmer: null,
+          currentFarm: null,
+          crop:'',
+          variety: '',
+          sowing: null,
+          transplanting: null,
+          pruning: null,
+          ageofcrop: null,
+          rows: undefined,
+          plants: undefined,
+          spacing_row: undefined,
+          spacing_plant:undefined,
+          unit: 'centimeter',
+          farmName:''
+        });
+      }
+    }, [formState.isSubmitSuccessful, reset])
 
     return (
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -346,7 +379,7 @@
                   name="ageofcrop"
                   control={control}
                   render={({ field }) => (
-                    <TextField {...field} label="Age of Crop (Years)" type="number" fullWidth />
+                    <TextField {...field} label="Age of Crop (Years)" type="number" fullWidth value={field.value ?? ''}/>
                   )}
                 />
                 {errors.ageofcrop && <FormHelperText>{errors.ageofcrop.message}</FormHelperText>}
@@ -359,7 +392,7 @@
                   name="rows"
                   control={control}
                   render={({ field }) => (
-                    <TextField {...field} label="Number of Rows" type="number" fullWidth />
+                    <TextField {...field} label="Number of Rows" type="number" fullWidth value={field.value ?? ''}/>
                   )}
                 />
                 {errors.rows && <FormHelperText>{errors.rows.message}</FormHelperText>}
@@ -371,7 +404,7 @@
                   name="plants"
                   control={control}
                   render={({ field }) => (
-                    <TextField {...field} label="Number of Plants" type="number" fullWidth />
+                    <TextField {...field} label="Number of Plants" type="number" fullWidth value={field.value ?? ''}/>
                   )}
                 />
                 {errors.plants && <FormHelperText>{errors.plants.message}</FormHelperText>}
@@ -383,7 +416,7 @@
                   name="spacing_row"
                   control={control}
                   render={({ field }) => (
-                    <TextField {...field} label="Crop Spacing (Row)" type="number"  />
+                    <TextField {...field} label="Crop Spacing (Row)" type="number"  value={field.value ?? ''}/>
                   )}
                 />
                 {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
@@ -405,7 +438,7 @@
                   name="spacing_plant"
                   control={control}
                   render={({ field }) => (
-                    <TextField {...field} label="Crop Spacing (Plant)" type="number"  />
+                    <TextField {...field} label="Crop Spacing (Plant)" type="number"  value={field.value ?? ''}/>
                   )}
                 />
                 {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
@@ -416,6 +449,7 @@
           <CardActions sx={{ justifyContent: 'flex-end' }}>
             <Button disabled={isPending} variant="contained" type="submit">Save Crop</Button>
           </CardActions>
+          {successAlert&&<Alert  color="success">Crop saved successfully</Alert>}
           {duplicateAlert&&<Alert  color="warning">Crop Already registred, map a new one</Alert>}
           {failAlert&&<Alert  color="warning">Couldn't Register the Crop</Alert>}
         </Card>

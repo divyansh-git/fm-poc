@@ -14,6 +14,7 @@ import Select, { SelectChangeEvent } from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import { fetchCrops } from '@/lib/apifetch/cropFetch';
 import { Crop } from '@/types/crop';
+import { Farm } from '@/types/farm';
 import { saveBPC } from '@/lib/apifetch/bpc';
 import {
   GridRowsProp,
@@ -37,7 +38,7 @@ import {
 } from '@mui/x-data-grid-generator';
 
 // const roles = ['Market', 'Finance', 'Development'];
-const rownumber = ['1', '2', '3', '4'];
+const row_number = ['1', '2', '3', '4'];
 const number_of_nodes = ['12', '23', '34', '42'];
 const number_of_flowers = ['23', '13', '32', '21'];
 const number_of_leaves = ['13', '223', '123', '432'];
@@ -51,7 +52,7 @@ const plantHeight = ['21', '231', '34', '55'];
 const initialRows: GridRowsProp = [
   {
     id: randomId(),
-    row_number: randomArrayItem(rownumber),
+    row_number: randomArrayItem(row_number),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
@@ -61,7 +62,7 @@ const initialRows: GridRowsProp = [
   },
   {
     id: randomId(),
-    row_number: randomArrayItem(rownumber),
+    row_number: randomArrayItem(row_number),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
@@ -71,7 +72,7 @@ const initialRows: GridRowsProp = [
   },
   {
     id: randomId(),
-    row_number: randomArrayItem(rownumber),
+    row_number: randomArrayItem(row_number),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
@@ -81,7 +82,7 @@ const initialRows: GridRowsProp = [
   },
   {
     id: randomId(),
-    row_number: randomArrayItem(rownumber),
+    row_number: randomArrayItem(row_number),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
@@ -91,7 +92,7 @@ const initialRows: GridRowsProp = [
   },
   {
     id: randomId(),
-    row_number: randomArrayItem(rownumber),
+    row_number: randomArrayItem(row_number),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
@@ -101,7 +102,7 @@ const initialRows: GridRowsProp = [
   },
   {
     id: randomId(),
-    row_number: randomArrayItem(rownumber),
+    row_number: randomArrayItem(row_number),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
@@ -111,7 +112,7 @@ const initialRows: GridRowsProp = [
   },
   {
     id: randomId(),
-    row_number: randomArrayItem(rownumber),
+    row_number: randomArrayItem(row_number),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
@@ -121,7 +122,7 @@ const initialRows: GridRowsProp = [
   },
   {
     id: randomId(),
-    row_number: randomArrayItem(rownumber),
+    row_number: randomArrayItem(row_number),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
@@ -131,7 +132,7 @@ const initialRows: GridRowsProp = [
   },
   {
     id: randomId(),
-    row_number: randomArrayItem(rownumber),
+    row_number: randomArrayItem(row_number),
     number_of_nodes: randomArrayItem(number_of_nodes),
     number_of_flowers: randomArrayItem(number_of_flowers),
     number_of_leaves: randomArrayItem(number_of_leaves),
@@ -157,7 +158,7 @@ function EditToolbar(props: EditToolbarProps) {
     setRows((oldRows) => [...oldRows, { id, row_number: '', number_of_nodes: '', number_of_flowers: '', number_of_leaves: '', number_of_fruits: '', plant_width: '', plant_height: '' }]);
     setRowModesModel((oldModel) => ({
       ...oldModel,
-      [id]: { mode: GridRowModes.Edit, fieldToFocus: 'rownumber' },
+      [id]: { mode: GridRowModes.Edit, fieldToFocus: 'row_number' },
     }));
   };
   return (
@@ -172,8 +173,34 @@ function EditToolbar(props: EditToolbarProps) {
 export default function FullFeaturedCrudGrid() {
   const [rows, setRows] = React.useState(initialRows);
   const [cropList, setCropList] = React.useState<Crop[]>([])
-  const [crop, setCrop] = React.useState<string>();
+  const [crop, setCrop] = React.useState<number>();
+  const [farm, setFarm] = React.useState<number>();
   const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({});
+
+  const handleAddClick = (id: GridRowId) => {
+    const index = rows.findIndex(row => row.id === id);
+    const newRow = {
+      id: randomId(),
+      row_number: rows[index]?.row_number,
+      number_of_nodes: '',
+      number_of_flowers: '',
+      number_of_leaves: '',
+      number_of_fruits: '',
+      plant_width: '',
+      plant_height: ''
+    };
+  
+    setRows((oldRows) => {
+      const updatedRows = [...oldRows];
+      updatedRows.splice(index + 1, 0, newRow); // Insert new row after the current row
+      return updatedRows;
+    });
+  
+    setRowModesModel((oldModel) => ({
+      ...oldModel,
+      [newRow.id]: { mode: GridRowModes.Edit, fieldToFocus: 'row_number' },
+    }));
+  };
 
   const handleRowEditStop: GridEventListener<'rowEditStop'> = (params, event) => {
     if (params.reason === GridRowEditStopReasons.rowFocusOut) {
@@ -214,6 +241,7 @@ export default function FullFeaturedCrudGrid() {
   const handleRowModesModelChange = (newRowModesModel: GridRowModesModel) => {
     setRowModesModel(newRowModesModel);
   };
+
   useEffect(() => {
     const fetchCropFunc = async () => {
       const res = await fetchCrops();
@@ -221,24 +249,26 @@ export default function FullFeaturedCrudGrid() {
     }
     fetchCropFunc();
   }, [])
+
+
   const handleSubmitSave = async () => {
-    console.log(rows, crop);
-    if(crop)
-    {
-      const res= await saveBPC(rows,crop); 
-    }
-    else
-    {
-      console.log("error message stating that the user didnt selected the crop")
-    }
+
+      // for(let i = 0; i<rows.length; i++){
+      //         delete rows[i].id;
+      //         rows[i].crop_id = crop;
+      //         rows[i].farm_id = farm;
+      // }
+      console.log(rows)
+      const bpc= rows.map(({id,...rest})=>
+        ({...rest,crop,farm}))
+
+    console.log(bpc);
   };
-  const handleCropChange = (event: SelectChangeEvent) => {
-    setCrop(event.target.value);
-  };
+  
   const columns: GridColDef[] = [
     // { field: 'name', headerName: 'Name', width: 180, editable: true },
     {
-      field: 'rownumber',
+      field: 'row_number',
       headerName: 'Row Number',
       type: 'number',
       width: 100,
@@ -293,6 +323,7 @@ export default function FullFeaturedCrudGrid() {
       headerAlign: 'left',
       width: 100,
       editable: true,
+      
     },
     {
       field: 'actions',
@@ -321,6 +352,7 @@ export default function FullFeaturedCrudGrid() {
               onClick={handleCancelClick(id)}
               color="inherit"
             />,
+            
           ];
         }
 
@@ -330,13 +362,19 @@ export default function FullFeaturedCrudGrid() {
             label="Edit"
             className="textPrimary"
             onClick={handleEditClick(id)}
-            color="inherit"
+            color="primary"
           />,
           <GridActionsCellItem
             icon={<DeleteIcon />}
             label="Delete"
             onClick={handleDeleteClick(id)}
-            color="inherit"
+            color="primary"
+          />,
+          <GridActionsCellItem
+            icon={<AddIcon />}
+            label="AddRow"
+            onClick={() => handleAddClick(id)}
+            color="primary"
           />,
         ];
       },
@@ -357,13 +395,15 @@ export default function FullFeaturedCrudGrid() {
       }}
     >
       <FormControl fullWidth>
-        <InputLabel id="demo-simple-select-label">Crops</InputLabel>
+        <InputLabel id="demo-simple-select-label">Select farm</InputLabel>
         <Select
-          labelId="demo-simple-select-label"
-          id="demo-simple-select"
-          value={crop}
-          label="Crops"
-          onChange={handleCropChange}
+          label="Select_farm"
+          onChange={(event)=>{
+            const cropid=event.target.value;
+            const farm=cropList.find(el=>el.id==cropid)
+            setFarm(farm?.farm_id);
+            setCrop(cropid as number)
+          }}
         >
           {cropList?.length > 0 ? cropList?.map((el) => (
             <MenuItem key={el.id} value={el.id}>{el.farm_name}</MenuItem>
@@ -390,3 +430,4 @@ export default function FullFeaturedCrudGrid() {
     </Box>
   );
 }
+

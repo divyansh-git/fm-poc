@@ -4,20 +4,20 @@ import { Values } from "@/app/dashboard/cropRegister/page";
 import { SaveCropResponse } from "@/types/crop";
 
 export const fetchcrops = async () => {
-    const res = await axios.get(`http://localhost:3302/dropdown/crops`)
+    const res = await axios.get(`http://35.85.216.76:3302/dropdown/crops`)
     console.log(res);
     return res;
   }
   
   export const fetchvariety = async (crop: string) => {
-    const res = await axios.get(`http://localhost:3302/dropdown/variety/${crop}`)
+    const res = await axios.get(`http://35.85.216.76:3302/dropdown/variety/${crop}`)
     console.log(res);
     return res;
   }
   
   export const saveCrop = async (data: Values):Promise<SaveCropResponse> => {
     console.log(data);
-    const res = await axios.post(`http://localhost:3302/crop`, {
+    const res = await axios.post(`http://35.85.216.76:3302/crop`, {
       farmer_id: data?.currentFarmer,
       farm_id: data?.currentFarm,
       crop_name: data?.crop,
@@ -40,7 +40,7 @@ export const fetchcrops = async () => {
   }
   export const fetchCrops = async () => {
     try{
-      const res = await axios.get(`http://localhost:3302/crop/`)
+      const res = await axios.get(`http://35.85.216.76:3302/crop/`)
       console.log(res?.data?.crop);
       return  res?.data?.crop;
     }

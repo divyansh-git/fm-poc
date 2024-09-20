@@ -16,6 +16,8 @@ import { fetchCrops } from '@/lib/apifetch/cropFetch';
 import { Crop } from '@/types/crop';
 import { Farm } from '@/types/farm';
 import { saveBPC } from '@/lib/apifetch/bpc';
+import Alert from '@mui/material/Alert'
+import '@/styles/rowColors.css';
 import {
   GridRowsProp,
   GridRowModesModel,
@@ -29,6 +31,7 @@ import {
   GridRowModel,
   GridRowEditStopReasons,
   GridSlots,
+  gridClasses
 } from '@mui/x-data-grid';
 import {
   randomCreatedDate,
@@ -36,146 +39,83 @@ import {
   randomId,
   randomArrayItem,
 } from '@mui/x-data-grid-generator';
+import { TextField } from '@mui/material';
 
 // const roles = ['Market', 'Finance', 'Development'];
-const row_number = ['1', '2', '3', '4'];
-const number_of_nodes = ['12', '23', '34', '42'];
-const number_of_flowers = ['23', '13', '32', '21'];
-const number_of_leaves = ['13', '223', '123', '432'];
-const number_of_fruits = ['13', '23', '2', '43'];
-const plantWidth = ['21', '231', '34', '55'];
-const plantHeight = ['21', '231', '34', '55'];
+// const row_number = ['1', '2', '3', '4'];
+// const number_of_nodes = ['12', '23', '34', '42'];
+// const number_of_flowers = ['23', '13', '32', '21'];
+// const number_of_leaves = ['13', '223', '123', '432'];
+// const number_of_fruits = ['13', '23', '2', '43'];
+// const plantWidth = ['21', '231', '34', '55'];
+// const plantHeight = ['21', '231', '34', '55'];
 // const randomRole = () => {
 //   return randomArrayItem(roles);
 // };
+const colorCycle = ['maroon', 'green','yellow','grey','purple'];
 
-const initialRows: GridRowsProp = [
-  {
-    id: randomId(),
-    row_number: randomArrayItem(row_number),
-    number_of_nodes: randomArrayItem(number_of_nodes),
-    number_of_flowers: randomArrayItem(number_of_flowers),
-    number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits: randomArrayItem(number_of_fruits),
-    plant_width: randomArrayItem(plantWidth),
-    plant_height: randomArrayItem(plantHeight)
-  },
-  {
-    id: randomId(),
-    row_number: randomArrayItem(row_number),
-    number_of_nodes: randomArrayItem(number_of_nodes),
-    number_of_flowers: randomArrayItem(number_of_flowers),
-    number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits: randomArrayItem(number_of_fruits),
-    plant_width: randomArrayItem(plantWidth),
-    plant_height: randomArrayItem(plantHeight)
-  },
-  {
-    id: randomId(),
-    row_number: randomArrayItem(row_number),
-    number_of_nodes: randomArrayItem(number_of_nodes),
-    number_of_flowers: randomArrayItem(number_of_flowers),
-    number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits: randomArrayItem(number_of_fruits),
-    plant_width: randomArrayItem(plantWidth),
-    plant_height: randomArrayItem(plantHeight)
-  },
-  {
-    id: randomId(),
-    row_number: randomArrayItem(row_number),
-    number_of_nodes: randomArrayItem(number_of_nodes),
-    number_of_flowers: randomArrayItem(number_of_flowers),
-    number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits: randomArrayItem(number_of_fruits),
-    plant_width: randomArrayItem(plantWidth),
-    plant_height: randomArrayItem(plantHeight)
-  },
-  {
-    id: randomId(),
-    row_number: randomArrayItem(row_number),
-    number_of_nodes: randomArrayItem(number_of_nodes),
-    number_of_flowers: randomArrayItem(number_of_flowers),
-    number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits: randomArrayItem(number_of_fruits),
-    plant_width: randomArrayItem(plantWidth),
-    plant_height: randomArrayItem(plantHeight)
-  },
-  {
-    id: randomId(),
-    row_number: randomArrayItem(row_number),
-    number_of_nodes: randomArrayItem(number_of_nodes),
-    number_of_flowers: randomArrayItem(number_of_flowers),
-    number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits: randomArrayItem(number_of_fruits),
-    plant_width: randomArrayItem(plantWidth),
-    plant_height: randomArrayItem(plantHeight)
-  },
-  {
-    id: randomId(),
-    row_number: randomArrayItem(row_number),
-    number_of_nodes: randomArrayItem(number_of_nodes),
-    number_of_flowers: randomArrayItem(number_of_flowers),
-    number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits: randomArrayItem(number_of_fruits),
-    plant_width: randomArrayItem(plantWidth),
-    plant_height: randomArrayItem(plantHeight)
-  },
-  {
-    id: randomId(),
-    row_number: randomArrayItem(row_number),
-    number_of_nodes: randomArrayItem(number_of_nodes),
-    number_of_flowers: randomArrayItem(number_of_flowers),
-    number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits: randomArrayItem(number_of_fruits),
-    plant_width: randomArrayItem(plantWidth),
-    plant_height: randomArrayItem(plantHeight)
-  },
-  {
-    id: randomId(),
-    row_number: randomArrayItem(row_number),
-    number_of_nodes: randomArrayItem(number_of_nodes),
-    number_of_flowers: randomArrayItem(number_of_flowers),
-    number_of_leaves: randomArrayItem(number_of_leaves),
-    number_of_fruits: randomArrayItem(number_of_fruits),
-    plant_width: randomArrayItem(plantWidth),
-    plant_height: randomArrayItem(plantHeight)
-  },
-];
+
+
 
 interface EditToolbarProps {
-  setRows: (newRows: (oldRows: GridRowsProp) => GridRowsProp) => void;
+  setRows: (newRows: (oldRows: GridRowsProp) => GridRowsProp) => void,
   setRowModesModel: (
     newModel: (oldModel: GridRowModesModel) => GridRowModesModel,
-  ) => void;
+  ) => void,
+  rowNumber:number,
+  setShowAlert:(val:boolean) => void,
+  setRowNumber:(val:number)=>void
+}
+
+function customRows(inputRows:number,rowNumber:number)
+{
+  var temp=[]
+  for(var i=0;i<inputRows;i++)
+  {
+    const id = randomId();
+    temp.push({ id, row_number: rowNumber, number_of_nodes: '', number_of_flowers: '', number_of_leaves: '', number_of_fruits: '', plant_width: '', plant_height: '',backgroundColor:colorCycle[rowNumber%colorCycle.length]})
+  }
+  return temp;
 }
 
 
-function EditToolbar(props: EditToolbarProps) {
-  const { setRows, setRowModesModel } = props;
 
+function EditToolbar(props: EditToolbarProps) {
+  const { setRows, setRowModesModel,rowNumber,setShowAlert,setRowNumber } = props;
+  const [inputRows,setInputRows]= React.useState<number>(1);
   const handleClick = () => {
-    const id = randomId();
-    setRows((oldRows) => [...oldRows, { id, row_number: '', number_of_nodes: '', number_of_flowers: '', number_of_leaves: '', number_of_fruits: '', plant_width: '', plant_height: '' }]);
+    const generatedRows = customRows(inputRows,rowNumber);
+    setRows((oldRows) => [...oldRows, ...generatedRows]);
     setRowModesModel((oldModel) => ({
       ...oldModel,
-      [id]: { mode: GridRowModes.Edit, fieldToFocus: 'row_number' },
+      [generatedRows[0].id]: { mode: GridRowModes.View },
     }));
   };
   return (
     <GridToolbarContainer>
-      <Button color="primary" startIcon={<AddIcon />} onClick={handleClick}>
-        Add record
-      </Button>
+      <TextField
+          required
+          id="outlined-required"
+          label="Required"
+          defaultValue={1}
+          value={inputRows}
+          type='number'
+          onChange={(e)=>setInputRows(parseInt(e.target.value))}
+        />
+      <Button color="primary" variant="contained" startIcon={<AddIcon />} onClick={handleClick}>Add record</Button>
+      <Button onClick={()=>setShowAlert(true)} variant="contained" color="primary">Done Row</Button>
     </GridToolbarContainer>
   );
 }
 
 export default function FullFeaturedCrudGrid() {
-  const [rows, setRows] = React.useState(initialRows);
+  const [rows, setRows] = React.useState<GridRowsProp>([]);
   const [cropList, setCropList] = React.useState<Crop[]>([])
-  const [crop, setCrop] = React.useState<number>();
-  const [farm, setFarm] = React.useState<number>();
+  const [crop_id, setCropId] = React.useState<number>();
+  const [farm_id, setFarmId] = React.useState<number>();
   const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({});
+  const [rowNumber, setRowNumber] = React.useState(1); // To track current color index
+  const [showAlert,setShowAlert] = React.useState(false);
 
   const handleAddClick = (id: GridRowId) => {
     const index = rows.findIndex(row => row.id === id);
@@ -212,9 +152,10 @@ export default function FullFeaturedCrudGrid() {
     setRowModesModel({ ...rowModesModel, [id]: { mode: GridRowModes.Edit } });
   };
 
-  const handleSaveClick = (id: GridRowId) => () => {
-    setRowModesModel({ ...rowModesModel, [id]: { mode: GridRowModes.View } });
+  const handleSaveClick = (Id: GridRowId) => () => {
+    setRowModesModel({ ...rowModesModel, [Id]: { mode: GridRowModes.View } });
   };
+  
 
   const handleDeleteClick = (id: GridRowId) => () => {
     setRows(rows.filter((row) => row.id !== id));
@@ -233,7 +174,11 @@ export default function FullFeaturedCrudGrid() {
   };
 
   const processRowUpdate = (newRow: GridRowModel) => {
-    const updatedRow = { ...newRow, isNew: false };
+    const updatedRow = {
+      ...newRow,
+      isNew: false,
+      backgroundColor: colorCycle[Number(newRow.row_number) % colorCycle.length],
+    };
     setRows(rows.map((row) => (row.id === newRow.id ? updatedRow : row)));
     return updatedRow;
   };
@@ -245,26 +190,24 @@ export default function FullFeaturedCrudGrid() {
   useEffect(() => {
     const fetchCropFunc = async () => {
       const res = await fetchCrops();
+      console.log(res);
       setCropList(res);
     }
     fetchCropFunc();
   }, [])
 
-
   const handleSubmitSave = async () => {
-
-      // for(let i = 0; i<rows.length; i++){
-      //         delete rows[i].id;
-      //         rows[i].crop_id = crop;
-      //         rows[i].farm_id = farm;
-      // }
-      console.log(rows)
-      const bpc= rows.map(({id,...rest})=>
-        ({...rest,crop,farm}))
-
-    console.log(bpc);
+    console.log(rows, crop_id,farm_id);
+    if(crop_id)
+    {
+      const bpc = rows.map(({id,...rest})=>({...rest,crop_id,farm_id}))
+      const res= await saveBPC(bpc); 
+    }
+    else
+    {
+      console.log("error message stating that the user didnt selected the crop")
+    }
   };
-  
   const columns: GridColDef[] = [
     // { field: 'name', headerName: 'Name', width: 180, editable: true },
     {
@@ -380,7 +323,10 @@ export default function FullFeaturedCrudGrid() {
       },
     },
   ];
-
+  const incrementRowNumber = async()=>{
+    setRowNumber((prev)=>(prev+1));
+    setShowAlert(false);
+  }
   return (
     <Box
       sx={{
@@ -391,41 +337,52 @@ export default function FullFeaturedCrudGrid() {
         },
         '& .textPrimary': {
           color: 'text.primary',
-        },
+        }
       }}
     >
       <FormControl fullWidth>
         <InputLabel id="demo-simple-select-label">Select farm</InputLabel>
         <Select
-          label="Select_farm"
-          onChange={(event)=>{
-            const cropid=event.target.value;
-            const farm=cropList.find(el=>el.id==cropid)
-            setFarm(farm?.farm_id);
-            setCrop(cropid as number)
-          }}
-        >
+          labelId="demo-simple-select-label"
+          id="demo-simple-select"
+          value={crop_id}
+          label="Crops"
+          onChange={(event) => {
+            const selectedFarm = cropList.find(crop => crop.id === event.target.value);
+            console.log(selectedFarm);
+            setCropId(selectedFarm?.id);
+            setFarmId(selectedFarm?.farm_id);
+          }}>
           {cropList?.length > 0 ? cropList?.map((el) => (
             <MenuItem key={el.id} value={el.id}>{el.farm_name}</MenuItem>
           )) : <MenuItem disabled>No Farmers Available</MenuItem>}
         </Select>
       </FormControl>
-
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        editMode="row"
-        rowModesModel={rowModesModel}
-        onRowModesModelChange={handleRowModesModelChange}
-        onRowEditStop={handleRowEditStop}
-        processRowUpdate={processRowUpdate}
-        slots={{
-          toolbar: EditToolbar as GridSlots['toolbar'],
-        }}
-        slotProps={{
-          toolbar: { setRows, setRowModesModel },
-        }}
-      />
+      
+      {showAlert &&<Alert severity="success" action={[<Button color="inherit" size="small" onClick={incrementRowNumber}>Continue</Button>,
+      <Button color="inherit" size="small" onClick={()=>setShowAlert(false)}>Decline</Button>]}>
+          Do you want to add for row {rowNumber+1} ?
+      </Alert>}
+        <DataGrid
+          rows={rows}
+          columns={columns}
+          editMode="row"
+          rowModesModel={rowModesModel}
+          onRowModesModelChange={handleRowModesModelChange}
+          onRowEditStop={handleRowEditStop}
+          processRowUpdate={processRowUpdate}
+          slots={{
+            toolbar: EditToolbar as GridSlots['toolbar']
+          }}
+          slotProps={{
+            toolbar: { setRows, setRowModesModel,rowNumber,setShowAlert, setRowNumber },
+          }}
+          getRowClassName={(params) =>
+            params.row.backgroundColor
+              ? `color-${params.row.backgroundColor}` // apply background class from the color cycle
+              : '' // Apply nothing color class
+          }
+        />
       <Button onClick={handleSubmitSave} variant="contained">Submit</Button>
     </Box>
   );

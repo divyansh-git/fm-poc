@@ -10,11 +10,10 @@ import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Close';
 import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
-import Select, { SelectChangeEvent } from '@mui/material/Select';
+import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import { fetchCrops } from '@/lib/apifetch/cropFetch';
 import { Crop } from '@/types/crop';
-import { Farm } from '@/types/farm';
 import { saveBPC } from '@/lib/apifetch/bpc';
 import Alert from '@mui/material/Alert'
 import '@/styles/rowColors.css';
@@ -31,13 +30,9 @@ import {
   GridRowModel,
   GridRowEditStopReasons,
   GridSlots,
-  gridClasses
 } from '@mui/x-data-grid';
 import {
-  randomCreatedDate,
-  randomTraderName,
   randomId,
-  randomArrayItem,
 } from '@mui/x-data-grid-generator';
 import { TextField } from '@mui/material';
 
@@ -64,12 +59,11 @@ interface EditToolbarProps {
   ) => void,
   rowNumber:number,
   setShowAlert:(val:boolean) => void,
-  setRowNumber:(val:number)=>void
 }
 
 function customRows(inputRows:number,rowNumber:number)
 {
-  var temp=[]
+  let temp=[]
   for(var i=0;i<inputRows;i++)
   {
     const id = randomId();
@@ -81,7 +75,7 @@ function customRows(inputRows:number,rowNumber:number)
 
 
 function EditToolbar(props: EditToolbarProps) {
-  const { setRows, setRowModesModel,rowNumber,setShowAlert,setRowNumber } = props;
+  const { setRows, setRowModesModel,rowNumber,setShowAlert } = props;
   const [inputRows,setInputRows]= React.useState<number>(1);
   const handleClick = () => {
     const generatedRows = customRows(inputRows,rowNumber);
@@ -103,7 +97,7 @@ function EditToolbar(props: EditToolbarProps) {
           onChange={(e)=>setInputRows(parseInt(e.target.value))}
         />
       <Button color="primary" variant="contained" startIcon={<AddIcon />} onClick={handleClick}>Add record</Button>
-      <Button onClick={()=>setShowAlert(true)} variant="contained" color="primary">Done Row</Button>
+      <Button onClick={()=>{setShowAlert(true)}} variant="contained" color="primary">Done Row</Button>
     </GridToolbarContainer>
   );
 }

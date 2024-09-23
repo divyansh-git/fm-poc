@@ -90,13 +90,13 @@ function EditToolbar(props: EditToolbarProps) {
       <TextField
           required
           id="outlined-required"
-          label="Required"
+          label="Number of plants in a row"
           defaultValue={1}
           value={inputRows}
           type='number'
           onChange={(e)=>setInputRows(parseInt(e.target.value))}
         />
-      <Button color="primary" variant="contained" startIcon={<AddIcon />} onClick={handleClick}>Add record</Button>
+      <Button color="primary" variant="contained" startIcon={<AddIcon />} onClick={handleClick}>Add Data</Button>
       <Button onClick={()=>{setShowAlert(true)}} variant="contained" color="primary">Done Row</Button>
     </GridToolbarContainer>
   );
@@ -361,6 +361,7 @@ export default function FullFeaturedCrudGrid() {
           rows={rows}
           columns={columns}
           editMode="row"
+          sx={{paddingTop:"10px"}}
           rowModesModel={rowModesModel}
           onRowModesModelChange={handleRowModesModelChange}
           onRowEditStop={handleRowEditStop}

@@ -34,7 +34,7 @@ import {
 import {
   randomId,
 } from '@mui/x-data-grid-generator';
-import { TextField } from '@mui/material';
+import { TextField, Typography } from '@mui/material';
 
 // const roles = ['Market', 'Finance', 'Development'];
 // const row_number = ['1', '2', '3', '4'];
@@ -86,7 +86,7 @@ function EditToolbar(props: EditToolbarProps) {
     }));
   };
   return (
-    <GridToolbarContainer>
+    <GridToolbarContainer sx={{display:'flex'}}>
       <TextField
           required
           id="outlined-required"
@@ -98,10 +98,10 @@ function EditToolbar(props: EditToolbarProps) {
         />
       <Button color="primary" variant="contained" startIcon={<AddIcon />} onClick={handleClick}>Add Data</Button>
       <Button onClick={()=>{setShowAlert(true)}} variant="contained" color="primary">Done Row</Button>
+      <Typography style={{marginLeft:'auto',marginRight:'10px'}}>{`Current Row: ${rowNumber}`}</Typography>
     </GridToolbarContainer>
   );
 }
-
 export default function FullFeaturedCrudGrid() {
   const [rows, setRows] = React.useState<GridRowsProp>([]);
   const [cropList, setCropList] = React.useState<Crop[]>([])
@@ -361,11 +361,13 @@ export default function FullFeaturedCrudGrid() {
           rows={rows}
           columns={columns}
           editMode="row"
-          sx={{paddingTop:"10px"}}
+          sx={{paddingTop:"10px",boxShadow:2,}}
           rowModesModel={rowModesModel}
           onRowModesModelChange={handleRowModesModelChange}
           onRowEditStop={handleRowEditStop}
           processRowUpdate={processRowUpdate}
+          showCellVerticalBorder= {true}
+          showColumnVerticalBorder= {true}
           slots={{
             toolbar: EditToolbar as GridSlots['toolbar']
           }}

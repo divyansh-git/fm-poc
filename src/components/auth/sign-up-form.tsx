@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import RouterLink from 'next/link';
-import { useRouter } from 'next/navigation';
+import { redirect, useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -23,6 +23,7 @@ import { z as zod } from 'zod';
 import { paths } from '@/paths';
 import { authClient } from '@/lib/auth/client';
 import { useUser } from '@/hooks/use-user';
+import { Loader } from '../loader/laoder';
 
 const schema = zod.object({
   firstName: zod.string().min(1, { message: 'First name is required' }),
@@ -65,16 +66,18 @@ export function SignUpForm(): React.JSX.Element {
       setIsPending(true);
 
       const { error } = await authClient.signUp(values);
-
+      console.log("1");
       if (error) {
         setError('root', { type: 'server', message: error });
         setIsPending(false);
         return;
       }
+      console.log("2");
+      setIsPending(false);
 
       // Refresh the auth state
       await checkSession?.();
-
+      await router.push('/auth/sign-in');
       // UserProvider, for this case, will not refresh the router
       // After refresh, GuestGuard will handle the redirect
       router.refresh();
@@ -191,6 +194,7 @@ export function SignUpForm(): React.JSX.Element {
         </Stack>
       </form>
       <Alert color="warning">Wait for admin approval once sign up is done</Alert>
+      {isPending&&<Loader />}
     </Stack>
   );
 }

@@ -21,6 +21,7 @@ import { z as zod } from 'zod';
 import { paths } from '@/paths';
 import { authClient } from '@/lib/auth/client';
 import { useUser } from '@/hooks/use-user';
+import { Loader } from '../loader/laoder';
 
 const schema = zod.object({
   email: zod.string().min(1, { message: 'Email is required' }).email().refine((email)=>email.endsWith('escortskubota.com'), {
@@ -141,6 +142,7 @@ export function SignInForm(): React.JSX.Element {
         </Stack>
       </form>
       <Alert color="warning">Sign in allowed only after admin approval.</Alert>
+      {isPending&&<Loader/>}
     </Stack>
   );
 }

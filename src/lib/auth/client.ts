@@ -9,21 +9,21 @@ function generateToken(): string {
   return Array.from(arr, (v) => v.toString(16).padStart(2, '0')).join('');
 }
 
-const user = {
-  id: 'USR-000',
-  avatar: '/assets/avatar.png',
-  firstName: 'Sofia',
-  lastName: 'Rivers',
-  email: 'sofia@devias.io',
-} satisfies User;
+// const user = {
+//   id: 'USR-000',
+//   avatar: '/assets/avatar.png',
+//   firstName: 'Sofia',
+//   lastName: 'Rivers',
+//   email: 'sofia@devias.io',
+// } satisfies User;
 
 export interface SignUpParams {
   firstName: string;
   lastName: string;
   email: string;
   password: string;
-  ein:string,
-  role:string
+  ein: string,
+  role: string
 }
 
 export interface SignInWithOAuthParams {
@@ -42,23 +42,23 @@ export interface ResetPasswordParams {
 class AuthClient {
   async signUp(params: SignUpParams): Promise<{ error?: string }> {
     const { firstName, lastName, ein, role, password, email } = params;
-    console.log( firstName, lastName, ein, role, password, email )
+    console.log(firstName, lastName, ein, role, password, email)
 
     try {
       // Make API request
-      const res = await axios.post('http://35.85.216.76:3302/authenticate/register', {
+      const res = await axios.post('http://localhost:3302/authenticate/register', {
         email,
         ein,
         role,
         firstName,
-        lastName, 
+        lastName,
         password,
       });
 
       if (res?.data?.success) {
         return {};  // Successful sign up, no error
       } else {
-        return { error: 'Sign up failed' };  // Handle sign-up failure
+        return { error: res?.data?.message };  // Handle sign-up failure
       }
     } catch (err) {
       console.error('Error during sign-up:', err);  // Log the error for debugging
@@ -72,26 +72,24 @@ class AuthClient {
 
   async signInWithPassword(params: SignInWithPasswordParams): Promise<{ error?: string }> {
     const { email, password } = params;
-    try{
-      const res  = await axios.post('http://35.85.216.76:3302/authenticate/login',{
-        email,password
+    try {
+      const res = await axios.post('http://localhost:3302/authenticate/login', {
+        email, password
       })
-      if(res?.data?.success)
-      {
-        const {token,role} = res?.data;
+      if (res?.data?.success) {
+        const { token, role } = res?.data;
         localStorage.removeItem("authToken");
         localStorage.removeItem("role");
-        localStorage.setItem("authToken",token)
+        localStorage.setItem("authToken", token)
         localStorage.setItem("role", role)
         return {};
       }
       else
-      return {error:"Login failed, check credentials"}
+        return { error: "Login failed, check credentials" }
     }
-    catch(err)
-    {
+    catch (err) {
       console.log(err);
-      return {error:"Login failed"}
+      return { error: "Login failed" }
     }
   }
 
@@ -104,16 +102,20 @@ class AuthClient {
   }
 
   async getUser(): Promise<{ data?: User | null; error?: string }> {
-    // Make API request
-
     // We do not handle the API, so just check if we have a token in localStorage.
-    const token = localStorage.getItem('authToken');
-
-    if (!token) {
-      return { data: null };
+    try {
+      const token = localStorage.getItem('authToken');
+      if (!token) {
+        return { data: null };
+      }
+      // Make API request
+      const res = await axios.get(`http://localhost:3302/authenticate/${token}`)
+      console.log(res)
+      return { data: res?.data?.data?.at(0) };
     }
-
-    return { data: user };
+    catch (err) {
+      return {}
+    }
   }
 
   async signOut(): Promise<{ error?: string }> {

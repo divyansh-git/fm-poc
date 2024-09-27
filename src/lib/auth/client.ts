@@ -73,7 +73,7 @@ class AuthClient {
   async signInWithPassword(params: SignInWithPasswordParams): Promise<{ error?: string }> {
     const { email, password } = params;
     try {
-      const res = await axios.post('http://35.85.216.76:3302/authenticate/login', {
+      const res = await axios.post('https://35.85.216.76:3302/authenticate/login', {
         email, password
       })
       if (res?.data?.success) {

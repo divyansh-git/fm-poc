@@ -32,3 +32,10 @@ export interface Cropnames {
       duplicates: boolean;
     };
   }
+
+  export interface FetchCropTypeResponse {
+    data: {
+      success: boolean;
+      crop_type: string;
+    };
+  }

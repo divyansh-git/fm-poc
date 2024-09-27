@@ -1,7 +1,7 @@
 
 import  axios from "axios";
 import { Values } from "@/components/dashboard/cropRegister/registerCrop";
-import { SaveCropResponse } from "@/types/crop";
+import { SaveCropResponse,FetchCropTypeResponse } from "@/types/crop";
 
 export const fetchcrops = async () => {
     const authToken=localStorage.getItem('authToken')
@@ -56,7 +56,7 @@ export const fetchcrops = async () => {
   export const fetchCrops = async () => {
     const authToken=localStorage.getItem('authToken')
     try{
-      const res = await axios.get(`http://35.85.216.76:3302/crop/`,{
+      const res = await axios.get(`http://localhost:3302/crop/`,{
         headers:{
           'Authorization':`bearer ${authToken}`
         }
@@ -68,4 +68,15 @@ export const fetchcrops = async () => {
     {
       return err;
     }
+  }
+
+  export const fetchCropType=async(crop_id:number):Promise<FetchCropTypeResponse>=>{
+    const authToken=localStorage.getItem('authToken');
+      const res = await axios.get(`http://localhost:3302/crop/cropType/${crop_id}`,{
+        headers:{
+          'Authorization':`bearer ${authToken}`
+        }
+      })
+      console.log(res);
+      return res;
   }

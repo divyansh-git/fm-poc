@@ -18,6 +18,8 @@ import { saveBPC, fetchOldBpc } from '@/lib/apifetch/bpc';
 import Alert from '@mui/material/Alert'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { fetchCropType } from '@/lib/apifetch/cropFetch';
+import { coloumnFetch } from './headers';
 // import LinearProgress from '@mui/material/LinearProgress';
 // import User from '@/types/user'
 import '@/styles/rowColors.css';
@@ -107,6 +109,64 @@ function EditToolbar(props: EditToolbarProps) {
   );
 }
 export default function BpcTable() {
+  const initalColumnState: GridColDef[] = [
+    {
+      field: 'actions',
+      type: 'actions',
+      headerName: 'Actions',
+      width: 100,
+      align: 'center',
+      headerAlign: 'center',
+      cellClassName: 'actions',
+      getActions: ({ id }) => {
+        const isInEditMode = rowModesModel[id]?.mode === GridRowModes.Edit;
+        console.log(id,isInEditMode)
+
+        if (isInEditMode) {
+          return [
+            <GridActionsCellItem
+              icon={<SaveIcon />}
+              label="Save"
+              sx={{
+                color: 'primary.main',
+              }}
+              onClick={handleSaveClick(id)}
+            />,
+            <GridActionsCellItem
+              icon={<CancelIcon />}
+              label="Cancel"
+              className="textPrimary"
+              onClick={handleCancelClick(id)}
+              color="inherit"
+            />,
+
+          ];
+        }
+
+        return [
+          <GridActionsCellItem
+            icon={<EditIcon />}
+            label="Edit"
+            className="textPrimary"
+            onClick={handleEditClick(id)}
+            color="primary"
+          />,
+          <GridActionsCellItem
+            icon={<DeleteIcon />}
+            label="Delete"
+            onClick={handleDeleteClick(id)}
+            color="primary"
+          />,
+          <GridActionsCellItem
+            icon={<AddIcon />}
+            label="AddRow"
+            onClick={() => handleAddClick(id)}
+            color="primary"
+          />,
+        ];
+      },
+    },
+  ];
   const [rows, setRows] = React.useState<GridRowsProp>([]);
   const [cropList, setCropList] = React.useState<Crop[]>([])
   const [crop_id, setCropId] = React.useState<number>();
@@ -117,8 +177,8 @@ export default function BpcTable() {
   const [showSaveAlert, setSaveShowAlert] = React.useState(false);
   const [date, setDate] = React.useState<Dayjs | null>();
   const [isPending, setIsPending] = React.useState<boolean>();
-
-  // const {user}=useUser();
+  const [coloum , setColoum]= React.useState<GridColDef[]>(initalColumnState);
+  // const   {user}=useUser();
 
   const handleAddClick = (id: GridRowId) => {
     const index = rows.findIndex(row => row.id === id);
@@ -152,6 +212,7 @@ export default function BpcTable() {
   };
 
   const handleEditClick = (id: GridRowId) => () => {
+    console.log(id);
     setRowModesModel({ ...rowModesModel, [id]: { mode: GridRowModes.Edit } });
   };
 
@@ -204,6 +265,10 @@ export default function BpcTable() {
       console.log(date, crop_id);
       if (crop_id != undefined && date != undefined) {
         setIsPending(true);
+        const crop_type= await fetchCropType(crop_id);
+        console.log(crop_type?.data?.crop_type)
+        const Cols=coloumnFetch(crop_type?.data?.crop_type);
+        setColoum([...Cols,...initalColumnState]);
         const res = await fetchOldBpc(crop_id, date?.format('DD/MM/YY'));
         let largest = 1;
         const backgroundColorAdded = res.map((el) => {
@@ -219,6 +284,7 @@ export default function BpcTable() {
       }
     }
     fetchOldData();
+    console.log(coloum)
   }, [crop_id, date]);
 
   const handleSubmitSave = async () => {
@@ -240,126 +306,7 @@ export default function BpcTable() {
       setSaveShowAlert(false);
     }
   };
-  const columns: GridColDef[] = [
-    {
-      field: 'row_number',
-      headerName: 'Row No.',
-      type: 'number',
-      width: 90,
-      align: 'center',
-      headerAlign: 'center',
-      editable: true,
-    },
-    {
-      field: 'number_of_nodes',
-      headerName: 'No. of Nodes',
-      type: 'number',
-      width: 110,
-      align: 'center',
-      headerAlign: 'center',
-      editable: true,
-    },
-    {
-      field: 'number_of_leaves',
-      headerName: 'No. of Leaves',
-      type: 'number',
-      align: 'center',
-      headerAlign: 'center',
-      width: 120,
-      editable: true,
-    },
-    {
-      field: 'number_of_flowers',
-      headerName: 'No. of Flowers',
-      type: 'number',
-      align: 'center',
-      headerAlign: 'center',
-      width: 120,
-      editable: true,
-    },
-    {
-      field: 'number_of_fruits',
-      headerName: 'No. of Fruits',
-      type: 'number',
-      align: 'center',
-      headerAlign: 'left',
-      width: 105,
-      editable: true,
-    },
-    {
-      field: 'plant_height',
-      headerName: 'Plant Height',
-      type: 'number',
-      width: 115,
-      align: 'center',
-      headerAlign: 'left',
-      editable: true,
-    },
-    {
-      field: 'plant_width',
-      headerName: 'Plant Width',
-      type: 'number',
-      align: 'center',
-      headerAlign: 'center',
-      width: 105,
-      editable: true,
-    },
-    {
-      field: 'actions',
-      type: 'actions',
-      headerName: 'Actions',
-      width: 100,
-      align: 'center',
-      headerAlign: 'center',
-      cellClassName: 'actions',
-      getActions: ({ id }) => {
-        const isInEditMode = rowModesModel[id]?.mode === GridRowModes.Edit;
 
-        if (isInEditMode) {
-          return [
-            <GridActionsCellItem
-              icon={<SaveIcon />}
-              label="Save"
-              sx={{
-                color: 'primary.main',
-              }}
-              onClick={handleSaveClick(id)}
-            />,
-            <GridActionsCellItem
-              icon={<CancelIcon />}
-              label="Cancel"
-              className="textPrimary"
-              onClick={handleCancelClick(id)}
-              color="inherit"
-            />,
-
-          ];
-        }
-
-        return [
-          <GridActionsCellItem
-            icon={<EditIcon />}
-            label="Edit"
-            className="textPrimary"
-            onClick={handleEditClick(id)}
-            color="primary"
-          />,
-          <GridActionsCellItem
-            icon={<DeleteIcon />}
-            label="Delete"
-            onClick={handleDeleteClick(id)}
-            color="primary"
-          />,
-          <GridActionsCellItem
-            icon={<AddIcon />}
-            label="AddRow"
-            onClick={() => handleAddClick(id)}
-            color="primary"
-          />,
-        ];
-      },
-    },
-  ];
   const incrementRowNumber = async () => {
     setRowNumber((prev) => (prev + 1));
     setShowAlert(false);
@@ -411,7 +358,7 @@ export default function BpcTable() {
       </Alert>}
       <DataGrid
         rows={rows}
-        columns={columns}
+        columns={coloum}
         editMode="row"
         sx={{paddingTop: "10px", boxShadow: 2,fontWeight:'bold' }}
         rowModesModel={rowModesModel}

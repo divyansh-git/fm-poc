@@ -15,3 +15,7 @@
 .color-purple {
   background-color: rgb(227, 164, 240) !important;
 }
+
+.gridcol{
+  width:fit-content !important;
+}

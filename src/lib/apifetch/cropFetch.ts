@@ -56,7 +56,7 @@ export const fetchcrops = async () => {
   export const fetchCrops = async () => {
     const authToken=localStorage.getItem('authToken')
     try{
-      const res = await axios.get(`http://localhost:3302/crop/`,{
+      const res = await axios.get(`http://35.85.216.76:3302/crop/`,{
         headers:{
           'Authorization':`bearer ${authToken}`
         }

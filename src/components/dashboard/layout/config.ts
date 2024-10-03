@@ -4,8 +4,18 @@ import { paths } from '@/paths';
 export const navItems = [
   { key: 'overview', title: 'Overview', href: paths.dashboard.overview, icon: 'chart-pie' },
   { key: 'cropRegister', title: 'Register Crop', href: paths.dashboard.cropregister, icon: 'chart-pie' },
-  { key: 'bpc', title: 'BPC', href: paths.dashboard.bpc, icon: 'chart-pie' },
-  // { key: 'customers', title: 'Customers', href: paths.dashboard.customers, icon: 'users' },
+  {
+    key: 'bpc',
+    title: 'BPC',
+    icon: 'chart-pie',
+    children: [
+      { key: 'chilli', title: 'Chilli', href: paths.dashboard.bpc.chilli, icon: 'chart-pie' },
+      { key: 'grape', title: 'Grapes', href: paths.dashboard.bpc.grapes, icon: 'chart-pie' }
+    ]
+  },
+
+  // { key: 'grape', title: 'Grape', href: paths.dashboard.grape, icon: 'users' },
+  // { key: 'chilli', title: 'Chilli', href: paths.dashboard.grape, icon: 'users' },
   // { key: 'integrations', title: 'Integrations', href: paths.dashboard.integrations, icon: 'plugs-connected' },
   // { key: 'settings', title: 'Settings', href: paths.dashboard.settings, icon: 'gear-six' },
   // { key: 'account', title: 'Account', href: paths.dashboard.account, icon: 'user' },

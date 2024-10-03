@@ -14,12 +14,11 @@ import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import { fetchCrops } from '@/lib/apifetch/cropFetch';
 import { Crop } from '@/types/crop';
-import { saveBPC, fetchOldBpc } from '@/lib/apifetch/bpc';
+import { saveBPCChilli, fetchOldBpcChilli } from '@/lib/apifetch/bpc';
 import Alert from '@mui/material/Alert'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { fetchCropType } from '@/lib/apifetch/cropFetch';
-import { coloumnFetch } from './headers';
 // import LinearProgress from '@mui/material/LinearProgress';
 // import User from '@/types/user'
 import '@/styles/rowColors.css';
@@ -45,21 +44,7 @@ import Grid from '@mui/system/Grid';
 import { DatePicker } from '@mui/x-date-pickers';
 import dayjs, { Dayjs } from 'dayjs';
 import { Loader } from '@/components/loader/laoder';
-// import { useUser } from '@/hooks/use-user';
-
-// const roles = ['Market', 'Finance', 'Development'];
-// const row_number = ['1', '2', '3', '4'];
-// const number_of_nodes = ['12', '23', '34', '42'];
-// const number_of_flowers = ['23', '13', '32', '21'];
-// const number_of_leaves = ['13', '223', '123', '432'];
-// const number_of_fruits = ['13', '23', '2', '43'];
-// const plantWidth = ['21', '231', '34', '55'];
-// const plantHeight = ['21', '231', '34', '55'];
-// const randomRole = () => {
-//   return randomArrayItem(roles);
-// };
 const colorCycle = ['maroon', 'green', 'yellow', 'grey', 'purple'];
-
 interface EditToolbarProps {
   setRows: (newRows: (oldRows: GridRowsProp) => GridRowsProp) => void,
   setRowModesModel: (
@@ -73,7 +58,7 @@ function customRows(inputRows: number, rowNumber: number) {
   let temp = []
   for (var i = 0; i < inputRows; i++) {
     const id = randomId();
-    temp.push({ id, row_number: rowNumber, number_of_nodes: '', number_of_flowers: '', number_of_leaves: '', number_of_fruits: '', plant_width: '', plant_height: '', backgroundColor: colorCycle[rowNumber % colorCycle.length] })
+    temp.push({ id, row_number: rowNumber, number_of_nodes: null, number_of_flowers: null, number_of_leaves: null, number_of_fruits: null, plant_width: null, plant_height: null, backgroundColor: colorCycle[rowNumber % colorCycle.length] })
   }
   return temp;
 }
@@ -108,8 +93,81 @@ function EditToolbar(props: EditToolbarProps) {
     </GridToolbarContainer>
   );
 }
-export default function BpcTable() {
-  const initalColumnState: GridColDef[] = [
+export default function Chilli() {
+  const [rows, setRows] = React.useState<GridRowsProp>([]);
+  const [cropList, setCropList] = React.useState<Crop[]>([])
+  const [crop_id, setCropId] = React.useState<number>();
+  const [farm_id, setFarmId] = React.useState<number>();
+  const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({});
+  const [rowNumber, setRowNumber] = React.useState(1); // To track current color index
+  const [showAlert, setShowAlert] = React.useState(false);
+  const [showSaveAlert, setSaveShowAlert] = React.useState(false);
+  const [date, setDate] = React.useState<Dayjs | null>();
+  const [isPending, setIsPending] = React.useState<boolean>();
+  const coloumn: GridColDef[] = [
+    {
+      field: 'row_number',
+      headerName: 'Row No.',
+      type: 'number',
+      width:100,
+      align: 'center',
+      headerAlign: 'center',
+      editable: true,
+    },
+    {
+      field: 'number_of_nodes',
+      headerName: 'No. of Nodes',
+      type: 'number',
+      width: 110,
+      align: 'center',
+      headerAlign: 'center',
+      editable: true,
+    },
+    {
+      field: 'number_of_leaves',
+      headerName: 'No. of Leaves',
+      type: 'number',
+      align: 'center',
+      headerAlign: 'center',
+      width: 120,
+      editable: true,
+    },
+    {
+      field: 'number_of_flowers',
+      headerName: 'No. of Flowers',
+      type: 'number',
+      align: 'center',
+      headerAlign: 'center',
+      width: 120,
+      editable: true,
+    },
+    {
+      field: 'number_of_fruits',
+      headerName: 'No. of Fruits',
+      type: 'number',
+      align: 'center',
+      headerAlign: 'left',
+      width: 105,
+      editable: true,
+    },
+    {
+      field: 'plant_height',
+      headerName: 'Plant Height',
+      type: 'number',
+      width: 115,
+      align: 'center',
+      headerAlign: 'left',
+      editable: true,
+    },
+    {
+      field: 'plant_width',
+      headerName: 'Plant Width',
+      type: 'number',
+      align: 'center',
+      headerAlign: 'center',
+      width: 105,
+      editable: true,
+    },
     {
       field: 'actions',
       type: 'actions',
@@ -121,7 +179,7 @@ export default function BpcTable() {
       getActions: ({ id }) => {
         const isInEditMode = rowModesModel[id]?.mode === GridRowModes.Edit;
         console.log(id,isInEditMode)
-
+  
         if (isInEditMode) {
           return [
             <GridActionsCellItem
@@ -139,10 +197,10 @@ export default function BpcTable() {
               onClick={handleCancelClick(id)}
               color="inherit"
             />,
-
+  
           ];
         }
-
+  
         return [
           <GridActionsCellItem
             icon={<EditIcon />}
@@ -167,30 +225,18 @@ export default function BpcTable() {
       },
     },
   ];
-  const [rows, setRows] = React.useState<GridRowsProp>([]);
-  const [cropList, setCropList] = React.useState<Crop[]>([])
-  const [crop_id, setCropId] = React.useState<number>();
-  const [farm_id, setFarmId] = React.useState<number>();
-  const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({});
-  const [rowNumber, setRowNumber] = React.useState(1); // To track current color index
-  const [showAlert, setShowAlert] = React.useState(false);
-  const [showSaveAlert, setSaveShowAlert] = React.useState(false);
-  const [date, setDate] = React.useState<Dayjs | null>();
-  const [isPending, setIsPending] = React.useState<boolean>();
-  const [coloum , setColoum]= React.useState<GridColDef[]>(initalColumnState);
-  // const   {user}=useUser();
 
   const handleAddClick = (id: GridRowId) => {
     const index = rows.findIndex(row => row.id === id);
     const newRow = {
       id: randomId(),
       row_number: rows[index]?.row_number,
-      number_of_nodes: '',
-      number_of_flowers: '',
-      number_of_leaves: '',
-      number_of_fruits: '',
-      plant_width: '',
-      plant_height: ''
+      number_of_nodes: null,
+      number_of_flowers: null,
+      number_of_leaves: null,
+      number_of_fruits: null,
+      plant_width: null,
+      plant_height: null
     };
 
     setRows((oldRows) => {
@@ -263,20 +309,19 @@ export default function BpcTable() {
   useEffect(() => {
     const fetchOldData = async () => {
       console.log(date, crop_id);
+      // setRowNumber(1);
       if (crop_id != undefined && date != undefined) {
         setIsPending(true);
         const crop_type= await fetchCropType(crop_id);
         console.log(crop_type?.data?.crop_type)
-        const Cols=coloumnFetch(crop_type?.data?.crop_type);
-        setColoum([...Cols,...initalColumnState]);
-        const res = await fetchOldBpc(crop_id, date?.format('DD/MM/YY'));
+        const res = await fetchOldBpcChilli(crop_id, date?.format('DD/MM/YY'));
         let largest = 1;
-        const backgroundColorAdded = res.map((el) => {
+        const backgroundColorAdded = res?.map((el) => {
           if (el.row_number > largest)
             largest = el.row_number;
           return { ...el, backgroundColor: colorCycle[el?.row_number % colorCycle.length] }
         })
-        setRows(backgroundColorAdded);
+        setRows(backgroundColorAdded?backgroundColorAdded:[]);
         console.log(backgroundColorAdded);
         console.log(largest);
         setRowNumber(largest);
@@ -284,7 +329,6 @@ export default function BpcTable() {
       }
     }
     fetchOldData();
-    console.log(coloum)
   }, [crop_id, date]);
 
   const handleSubmitSave = async () => {
@@ -294,7 +338,7 @@ export default function BpcTable() {
     try {
       if (crop_id && bpc_date) {
         const bpc = rows.map(({ id, backgroundColor, ...rest }) => ({ ...rest, crop_id, farm_id, bpc_date }));
-        const res = await saveBPC(bpc);
+        const res = await saveBPCChilli(bpc);
         console.log("Saved BPC:", res);
       } else {
         console.log("Error: Please select a crop.");
@@ -358,9 +402,11 @@ export default function BpcTable() {
       </Alert>}
       <DataGrid
         rows={rows}
-        columns={coloum}
+        columns={coloumn}
         editMode="row"
-        sx={{paddingTop: "10px", boxShadow: 2,fontWeight:'bold' }}
+        rowHeight={40}
+        columnHeaderHeight={30}
+        sx={{ paddingTop: "10px", boxShadow: 2, fontWeight: 'bold', height: '90%' }}
         rowModesModel={rowModesModel}
         onRowModesModelChange={handleRowModesModelChange}
         onRowEditStop={handleRowEditStop}

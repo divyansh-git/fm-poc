@@ -8,8 +8,10 @@ export const paths = {
     integrations: '/dashboard/integrations',
     settings: '/dashboard/settings',
     cropregister:'/dashboard/cropRegister',
-    bpc:'/dashboard/bpc'
-
+    bpc: {
+      chilli: '/dashboard/bpc/chilli',
+      grapes: '/dashboard/bpc/grape',
+    }
   },
   errors: { notFound: '/errors/not-found' },
 } as const;

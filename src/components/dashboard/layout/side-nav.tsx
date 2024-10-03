@@ -18,6 +18,7 @@ import { Logo } from '@/components/core/logo';
 
 import { navItems } from './config';
 import { navIcons } from './nav-icons';
+import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 
 export function SideNav(): React.JSX.Element {
   const pathname = usePathname();
@@ -46,7 +47,7 @@ export function SideNav(): React.JSX.Element {
         scrollbarWidth: 'none',
         top: 0,
         width: 'var(--SideNav-width)',
-        zIndex: 'var(--SideNav-zIndex)',
+        zIndex: '',
         '&::-webkit-scrollbar': { display: 'none' },
       }}
     >
@@ -116,10 +117,64 @@ export function SideNav(): React.JSX.Element {
 }
 
 function renderNavItems({ items = [], pathname }: { items?: NavItemConfig[]; pathname: string }): React.JSX.Element {
-  const children = items.reduce((acc: React.ReactNode[], curr: NavItemConfig): React.ReactNode[] => {
-    const { key, ...item } = curr;
-
-    acc.push(<NavItem key={key} pathname={pathname} {...item} />);
+    const children = items.reduce((acc: React.ReactNode[], curr: NavItemConfig): React.ReactNode[] => {
+    const { key, title, icon, href, children, disabled, external, matcher } = curr;
+    const active = isNavItemActive({ disabled, external, href, matcher, pathname });
+    const Icon = icon ? navIcons[icon] : null;
+    if (children && children.length > 0) {
+      // Render an Accordion for items with a sub-menu
+      acc.push(
+        <Accordion key={key} disableGutters>
+          <AccordionSummary 
+            expandIcon={<CaretUpDownIcon />}
+            aria-controls={`${key}-content`}
+            id={`${key}-header`}
+            sx={{bgcolor: 'var(--SideNav-background)',color: 'var(--mui-palette-neutral-400)',}}
+          >
+            <>
+            {Icon ? (
+            <Icon
+              fill={active ? 'var(--NavItem-icon-active-color)' : 'var(--NavItem-icon-color)'}
+              fontSize="var(--icon-fontSize-md)"
+              weight={active ? 'fill' : undefined}
+            />
+          ) : null}
+            <Typography sx={{marginLeft:'7px'}}>{title}</Typography>
+            </>
+          </AccordionSummary>
+          <AccordionDetails  sx={{bgcolor: 'var(--SideNav-background)',color: 'var(--mui-palette-neutral-400)',}}>
+            <Stack spacing={1}>
+              {children.map((child) => (
+                <NavItem
+                  key={child.key}
+                  pathname={pathname}
+                  title={child.title}
+                  icon={child.icon}
+                  href={child.href}
+                  disabled={child.disabled}
+                  external={child.external}
+                  matcher={child.matcher}
+                />
+              ))}
+            </Stack>
+          </AccordionDetails>
+        </Accordion>
+      );
+    } else {
+      // Render normal items
+      acc.push(
+        <NavItem
+          key={key}
+          pathname={pathname}
+          title={title}
+          icon={icon}
+          href={href}
+          disabled={disabled}
+          external={external}
+          matcher={matcher}
+        />
+      );
+    }
 
     return acc;
   }, []);

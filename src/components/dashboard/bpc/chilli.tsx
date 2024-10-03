@@ -44,6 +44,9 @@ import Grid from '@mui/system/Grid';
 import { DatePicker } from '@mui/x-date-pickers';
 import dayjs, { Dayjs } from 'dayjs';
 import { Loader } from '@/components/loader/laoder';
+import { User } from '@/types/user';
+import { authClient } from '@/lib/auth/client';
+import { fetchUserFromId } from '@/lib/apifetch/userFetch';
 const colorCycle = ['maroon', 'green', 'yellow', 'grey', 'purple'];
 interface EditToolbarProps {
   setRows: (newRows: (oldRows: GridRowsProp) => GridRowsProp) => void,
@@ -104,6 +107,8 @@ export default function Chilli() {
   const [showSaveAlert, setSaveShowAlert] = React.useState(false);
   const [date, setDate] = React.useState<Dayjs | null>();
   const [isPending, setIsPending] = React.useState<boolean>();
+  const [userId,setUserId] =React.useState<string>();
+    const [bpcUser,setBpcUser] = React.useState<User>();
   const coloumn: GridColDef[] = [
     {
       field: 'row_number',
@@ -303,6 +308,8 @@ export default function Chilli() {
       const chiliCrops = res?.filter((crop: Crop) => crop.crop_name === 'Chilli');
       console.log(res);
       setCropList(chiliCrops);
+      const user =await authClient.getUser();
+      setUserId(user.data?.id)
     }
     fetchCropFunc();
   }, [])
@@ -327,6 +334,11 @@ export default function Chilli() {
         console.log(largest);
         setRowNumber(largest);
         setIsPending(false);
+        if(res.length)
+          {
+              const assing=await fetchUserFromId(res?.at(0)?.assignee)
+              setBpcUser(assing);
+          }
       }
     }
     fetchOldData();

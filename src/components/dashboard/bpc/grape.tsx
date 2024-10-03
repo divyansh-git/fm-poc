@@ -447,14 +447,17 @@ export default function Grape() {
                         largest_plant=el.plant_number
                     return { ...el, backgroundColor: colorCycle[el?.row_number % colorCycle.length] }
                 })
-                const assing=await fetchUserFromId(res?.at(0)?.assignee)
-                setBpcUser(assing);
                 setRows(backgroundColorAdded);
                 console.log(backgroundColorAdded);
                 console.log(largest_row);
                 setRowNumber(largest_row);
                 setPlantNumber(largest_plant);
                 setIsPending(false);
+                if(res.length)
+                {
+                    const assing=await fetchUserFromId(res?.at(0)?.assignee)
+                    setBpcUser(assing);
+                }
             }
         }
         fetchOldData();

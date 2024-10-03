@@ -39,3 +39,12 @@ export interface Cropnames {
       crop_type: string;
     };
   }
+
+  export interface FetchUser {
+    success: boolean;
+    data: [
+      {
+      userDetails: object;
+    }
+  ]
+  }

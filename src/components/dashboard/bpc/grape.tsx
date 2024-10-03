@@ -14,6 +14,7 @@ import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import { fetchCrops } from '@/lib/apifetch/cropFetch';
 import { Crop } from '@/types/crop';
+import { User } from '@/types/user';
 import { saveBPCGrape, fetchOldBpcGrape } from '@/lib/apifetch/bpc';
 import Alert from '@mui/material/Alert'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -40,11 +41,13 @@ import {
 import {
     randomId,
 } from '@mui/x-data-grid-generator';
-import { TextField, Typography } from '@mui/material';
+import { Avatar, TextField, Typography } from '@mui/material';
 import Grid from '@mui/system/Grid';
 import { DatePicker } from '@mui/x-date-pickers';
 import dayjs, { Dayjs } from 'dayjs';
 import { Loader } from '@/components/loader/laoder';
+import { authClient } from '@/lib/auth/client';
+import { fetchUserFromId } from '@/lib/apifetch/userFetch';
 const colorCycle = ['maroon', 'green', 'yellow', 'grey', 'purple'];
 interface EditToolbarProps {
     setRows: (newRows: (oldRows: GridRowsProp) => GridRowsProp) => void,
@@ -55,6 +58,7 @@ interface EditToolbarProps {
     plantNumber: number,
     setShowAlert: (val: boolean) => void,
     setShowPlantAddAlert: (val: boolean) => void,
+    bpcUser:User
 }
 
 function customRows(rowNumber: number, plantNumber: number) {
@@ -65,9 +69,17 @@ function customRows(rowNumber: number, plantNumber: number) {
     }
     return temp;
 }
-
+function stringAvatar(name: string) {
+    return {
+      sx: {
+        bgcolor: 'lightgreen',
+        cursor: 'pointer' 
+      },
+      children: `${name.split(' ')[0][0]}${name.split(' ')[1][0]}`,
+    };
+  }
 function EditToolbar(props: EditToolbarProps) {
-    const { setRows, setRowModesModel, rowNumber, setShowAlert, plantNumber, setShowPlantAddAlert } = props;
+    const { setRows, setRowModesModel, rowNumber, setShowAlert, plantNumber, setShowPlantAddAlert,bpcUser } = props;
     return (
         <GridToolbarContainer sx={{ display: 'flex' }}>
             {/* <TextField
@@ -84,7 +96,8 @@ function EditToolbar(props: EditToolbarProps) {
             {/* <Button onClick={() => { setShowPlantAddAlert(true) }} variant="contained" color="primary">Done Plant</Button> */}
             <Button onClick={() => { setShowAlert(true) }} variant="contained" color="primary">Done Row</Button>
             <Typography style={{ marginLeft: 'auto', marginRight: '10px' }}>{`Current Row: ${rowNumber}`}</Typography>
-            <Typography style={{ marginLeft: 'auto', marginRight: '10px' }}>{`Current Plant: ${plantNumber - 1}`}</Typography>
+            <Typography style={{ marginLeft: 'auto', marginRight: '10px' }}>{`Current Plant: ${plantNumber }`}</Typography>
+            {bpcUser&&<Avatar {...stringAvatar(`${bpcUser?.first_name} ${bpcUser?.last_name}`)} />}
         </GridToolbarContainer>
     );
 }
@@ -95,12 +108,14 @@ export default function Grape() {
     const [farm_id, setFarmId] = React.useState<number>();
     const [rowModesModel, setRowModesModel] = React.useState<GridRowModesModel>({});
     const [rowNumber, setRowNumber] = React.useState(1); // To track current color index
-    const [plantNumber, setPlantNumber] = React.useState(1); // To track current color index
+    const [plantNumber, setPlantNumber] = React.useState(0); // To track current color index
     const [showAlert, setShowAlert] = React.useState(false);
     const [showSaveAlert, setSaveShowAlert] = React.useState(false);
     const [showPlantAddAlert, setShowPlantAddAlert] = React.useState(false);
     const [date, setDate] = React.useState<Dayjs | null>();
     const [isPending, setIsPending] = React.useState<boolean>();
+    const [userId,setUserId] =React.useState<string>();
+    const [bpcUser,setBpcUser] = React.useState<User>();
     const coloumn: GridColDef[] = [
         {
             field: 'row_number',
@@ -305,7 +320,7 @@ export default function Grape() {
     ];
 
     const handleClick = () => {
-        const generatedRows = customRows(rowNumber, plantNumber);
+        const generatedRows = customRows(rowNumber, plantNumber+1);
         setRows((oldRows) => [...oldRows, ...generatedRows]);
         setRowModesModel((oldModel) => ({
             ...oldModel,
@@ -405,9 +420,11 @@ export default function Grape() {
     useEffect(() => {
         const fetchCropFunc = async () => {
             const res = await fetchCrops();
-            const chiliCrops = res.filter((crop: Crop) => crop.crop_name === 'Grape');
-            console.log(chiliCrops);
-            setCropList(chiliCrops);
+            const grapeCrops = res?.filter((crop: Crop) => crop.crop_name === 'Grape');
+            console.log(grapeCrops);
+            setCropList(grapeCrops);
+            const user =await authClient.getUser();
+            setUserId(user.data?.id) 
         }
         fetchCropFunc();
     }, [])
@@ -430,11 +447,13 @@ export default function Grape() {
                         largest_plant=el.plant_number
                     return { ...el, backgroundColor: colorCycle[el?.row_number % colorCycle.length] }
                 })
+                const assing=await fetchUserFromId(res?.at(0)?.assignee)
+                setBpcUser(assing);
                 setRows(backgroundColorAdded);
                 console.log(backgroundColorAdded);
                 console.log(largest_row);
                 setRowNumber(largest_row);
-                setRowNumber(largest_plant);
+                setPlantNumber(largest_plant);
                 setIsPending(false);
             }
         }
@@ -447,7 +466,7 @@ export default function Grape() {
         console.log(rows, crop_id, farm_id, bpc_date);
         try {
             if (crop_id && bpc_date) {
-                const bpc = rows.map(({ id, backgroundColor, ...rest }) => ({ ...rest, crop_id, farm_id, bpc_date }));
+                const bpc = rows.map(({ id, backgroundColor, ...rest }) => ({ ...rest, crop_id, farm_id, bpc_date,assignee:userId }));
                 const res = await saveBPCGrape(bpc);
                 console.log("Saved BPC:", res);
             } else {
@@ -463,7 +482,7 @@ export default function Grape() {
 
     const incrementRowNumber = async () => {
         setRowNumber((prev) => (prev + 1));
-        setPlantNumber(1);
+        setPlantNumber(0);
         setShowAlert(false);
     }
     return (
@@ -512,7 +531,7 @@ export default function Grape() {
                 Do you want to add for row {rowNumber + 1} ?
             </Alert>}
             {showPlantAddAlert && <Alert severity="success" action={[<Button color="inherit" size="small" onClick={() => setShowPlantAddAlert(false)}>Decline</Button>, <Button color="inherit" size="small" onClick={handleClick}>Continue</Button>]}>
-                Do you want to add for plant {plantNumber} ?
+                Do you want to add for plant {plantNumber+1} ?
             </Alert>}
             <DataGrid
                 rows={rows}
@@ -535,7 +554,7 @@ export default function Grape() {
                     toolbar: EditToolbar as GridSlots['toolbar']
                 }}
                 slotProps={{
-                    toolbar: { setRows, setRowModesModel, rowNumber, setShowAlert, setRowNumber, plantNumber, setPlantNumber, setShowPlantAddAlert },
+                    toolbar: { setRows, setRowModesModel, rowNumber, setShowAlert, setRowNumber, plantNumber, setPlantNumber, setShowPlantAddAlert,bpcUser },
                 }}
                 getRowClassName={(params) =>
                     params.row.backgroundColor

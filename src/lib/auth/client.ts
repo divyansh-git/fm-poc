@@ -109,7 +109,9 @@ class AuthClient {
         return { data: null };
       }
       // Make API request
-      const res = await axios.get(`http://localhost:3302/authenticate/${token}`)
+      const res = await axios.post(`http://localhost:3302/authenticate`,{
+        token
+      })
       console.log(res)
       return { data: res?.data?.data?.at(0) };
     }

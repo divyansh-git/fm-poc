@@ -15,14 +15,27 @@ import { TasksProgress } from '@/components/dashboard/overview/tasks-progress';
 import { TotalCustomers } from '@/components/dashboard/overview/total-customers';
 import { TotalProfit } from '@/components/dashboard/overview/total-profit';
 import { Traffic } from '@/components/dashboard/overview/traffic';
+import { Overview } from '@/components/dashboard/overview/bpc-overview';
+import { CropOverview } from '@/components/dashboard/overview/crop-overview';
 
 
 export const metadata = { title: `Overview | Dashboard | ${config.site.name}` } satisfies Metadata;
 
 export default function Page(): React.JSX.Element {
   return (
+    // <Stack spacing={3}>
+    //   <CropOverview/>
+    //   <Overview/>
+    // </Stack>
     <Stack spacing={3}>
-     <p>Click on farm initialisation or BPC</p>
-    </Stack>
+      <Grid container spacing={3}>
+        <Grid size={{lg:6,sm:6,xs:12}}>
+          <CropOverview/>
+        </Grid>
+        <Grid size={{lg:6,sm:6,xs:12}}>
+          <Overview/>   
+        </Grid>
+      </Grid>
+  </Stack>
   );
 }

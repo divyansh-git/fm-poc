@@ -51,3 +51,23 @@ export const fetchOldBpcGrape=async(crop_id:number,date:string):Promise<GridRows
 console.log(res.data?.bpc);
 return res.data?.bpc;
 }
+
+export const fetchAllCropBPC = async ():Promise<any>=>{
+  const authToken = localStorage.getItem('authToken');
+  const res= await axios.get('http://localhost:3302/bpc',{
+    headers:{
+      'Authorization':`bearer ${authToken}`
+    }
+  })
+  return res.data;
+}
+export const fetchOldPrimaryData=async(crop_id:number|undefined):Promise<GridRowsProp>=>{
+  const authToken = localStorage.getItem('authToken');
+  const res = await axios.get(`http://localhost:3302/bpc/grape/primary?crop_id=${crop_id}`,{
+  headers:{
+    'Authorization':`bearer ${authToken}`
+  }
+})
+console.log(res.data?.bpc);
+return res.data?.bpc;
+}

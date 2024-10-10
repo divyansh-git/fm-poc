@@ -350,7 +350,7 @@ export default function Chilli() {
     console.log(rows, crop_id, farm_id, bpc_date);
     try {
       if (crop_id && bpc_date) {
-        const bpc = rows.map(({ id, backgroundColor, ...rest }) => ({ ...rest, crop_id, farm_id, bpc_date }));
+        const bpc = rows.map(({ id, backgroundColor, ...rest }) => ({ ...rest, crop_id, farm_id, bpc_date,Assignee:userId  }));
         const res = await saveBPCChilli(bpc);
         console.log("Saved BPC:", res);
       } else {

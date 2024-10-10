@@ -48,6 +48,7 @@ import dayjs, { Dayjs } from 'dayjs';
 import { Loader } from '@/components/loader/laoder';
 import { authClient } from '@/lib/auth/client';
 import { fetchUserFromId } from '@/lib/apifetch/userFetch';
+import RegisterGrape from './grape-primary';
 const colorCycle = ['maroon', 'green', 'yellow', 'grey', 'purple'];
 interface EditToolbarProps {
     setRows: (newRows: (oldRows: GridRowsProp) => GridRowsProp) => void,
@@ -72,7 +73,7 @@ function customRows(rowNumber: number, plantNumber: number) {
 function stringAvatar(name: string) {
     return {
       sx: {
-        bgcolor: 'lightgreen',
+        bgcolor: 'lightblue',
         cursor: 'pointer' 
       },
       children: `${name.split(' ')[0][0]}${name.split(' ')[1][0]}`,
@@ -97,7 +98,7 @@ function EditToolbar(props: EditToolbarProps) {
             <Button onClick={() => { setShowAlert(true) }} variant="contained" color="primary">Done Row</Button>
             <Typography style={{ marginLeft: 'auto', marginRight: '10px' }}>{`Current Row: ${rowNumber}`}</Typography>
             <Typography style={{ marginLeft: 'auto', marginRight: '10px' }}>{`Current Plant: ${plantNumber }`}</Typography>
-            {bpcUser&&<Avatar {...stringAvatar(`${bpcUser?.first_name} ${bpcUser?.last_name}`)} />}
+            {bpcUser&&<Avatar alt={`${bpcUser?.first_name} ${bpcUser?.last_name}`}  {...stringAvatar(`${bpcUser?.first_name} ${bpcUser?.last_name}`)} />}
         </GridToolbarContainer>
     );
 }
@@ -116,12 +117,17 @@ export default function Grape() {
     const [isPending, setIsPending] = React.useState<boolean>();
     const [userId,setUserId] =React.useState<string>();
     const [bpcUser,setBpcUser] = React.useState<User>();
+    const [modal, setModal] = React.useState(false);
+    const [primarySaveAlert, setPrimarySaveAlert] = React.useState(false);
+    const [primaryFailAlert, setPrimaryFailAlert] = React.useState(false);
+    const [bpcSaveAlert, setBpcSaveAlert] = React.useState(false);
+    const [bpcFailAlert, setBpcFailAlert] = React.useState(false);
     const coloumn: GridColDef[] = [
         {
             field: 'row_number',
             headerName: 'Row No.',
             type: 'number',
-            width: 100,
+            width: 70,
             align: 'center',
             headerAlign: 'center',
             editable: true,
@@ -130,7 +136,7 @@ export default function Grape() {
             field: 'plant_number',
             headerName: 'Plant No. ',
             type: 'number',
-            width: 110,
+            width: 75,
             align: 'center',
             headerAlign: 'center',
             editable: true,
@@ -141,7 +147,7 @@ export default function Grape() {
             type: 'number',
             align: 'center',
             headerAlign: 'center',
-            width: 120,
+            width: 80,
             editable: true,
         },
         {
@@ -150,7 +156,7 @@ export default function Grape() {
             type: 'number',
             align: 'center',
             headerAlign: 'center',
-            width: 120,
+            width: 110,
             editable: true,
         },
         {
@@ -159,14 +165,14 @@ export default function Grape() {
             type: 'number',
             align: 'center',
             headerAlign: 'left',
-            width: 65,
+            width: 70,
             editable: true,
         },
         {
             field: 'l1_width',
             headerName: 'Width ',
             type: 'number',
-            width: 65,
+            width: 70,
             align: 'center',
             headerAlign: 'left',
             editable: true,
@@ -177,14 +183,14 @@ export default function Grape() {
             type: 'number',
             align: 'center',
             headerAlign: 'left',
-            width: 65,
+            width: 70,
             editable: true,
         },
         {
             field: 'l2_width',
             headerName: 'Width ',
             type: 'number',
-            width: 65,
+            width: 70,
             align: 'center',
             headerAlign: 'left',
             editable: true,
@@ -195,14 +201,14 @@ export default function Grape() {
             type: 'number',
             align: 'center',
             headerAlign: 'left',
-            width: 65,
+            width: 70,
             editable: true,
         },
         {
             field: 'l3_width',
             headerName: 'Width ',
             type: 'number',
-            width: 65,
+            width: 70,
             align: 'center',
             headerAlign: 'left',
             editable: true,
@@ -213,14 +219,14 @@ export default function Grape() {
             type: 'number',
             align: 'center',
             headerAlign: 'left',
-            width: 65,
+            width: 70,
             editable: true,
         },
         {
             field: 'l4_width',
             headerName: 'Width ',
             type: 'number',
-            width: 65,
+            width: 70,
             align: 'center',
             headerAlign: 'left',
             editable: true,
@@ -231,23 +237,23 @@ export default function Grape() {
             type: 'number',
             align: 'center',
             headerAlign: 'left',
-            width: 65,
+            width: 70,
             editable: true,
         },
         {
             field: 'l5_width',
             headerName: 'Width ',
             type: 'number',
-            width: 65,
+            width: 70,
             align: 'center',
             headerAlign: 'left',
             editable: true,
         },
         {
             field: 'cluster_number',
-            headerName: 'Cluster Number ',
+            headerName: 'Cluster No. ',
             type: 'number',
-            width: 115,
+            width: 90,
             align: 'center',
             headerAlign: 'left',
             editable: true,
@@ -256,7 +262,7 @@ export default function Grape() {
             field: 'number_of_berries',
             headerName: 'No. of Berries',
             type: 'number',
-            width: 115,
+            width: 110,
             align: 'center',
             headerAlign: 'left',
             editable: true,
@@ -265,7 +271,7 @@ export default function Grape() {
             field: 'actions',
             type: 'actions',
             headerName: 'Actions',
-            width: 100,
+            width: 170,
             align: 'center',
             headerAlign: 'center',
             cellClassName: 'actions',
@@ -395,6 +401,10 @@ export default function Grape() {
     const handleRowModesModelChange = (newRowModesModel: GridRowModesModel) => {
         setRowModesModel(newRowModesModel);
     };
+
+    const handlePrimaryData= ()=>{
+        setModal(true);
+    }
     const coloumnGroupingModel: GridColumnGroupingModel = [
         {
             groupId: 'First Leaf',
@@ -458,6 +468,8 @@ export default function Grape() {
                     const assing=await fetchUserFromId(res?.at(0)?.assignee)
                     setBpcUser(assing);
                 }
+                else
+                setBpcUser(undefined);
             }
         }
         fetchOldData();
@@ -472,11 +484,13 @@ export default function Grape() {
                 const bpc = rows.map(({ id, backgroundColor, ...rest }) => ({ ...rest, crop_id, farm_id, bpc_date,assignee:userId }));
                 const res = await saveBPCGrape(bpc);
                 console.log("Saved BPC:", res);
+                setBpcSaveAlert(true)
             } else {
                 console.log("Error: Please select a crop.");
             }
         } catch (error) {
             console.error("Error saving BPC:", error);
+            setBpcFailAlert(true)
         } finally {
             setIsPending(false);
             setSaveShowAlert(false);
@@ -568,10 +582,19 @@ export default function Grape() {
             {showSaveAlert && <Alert severity="success" action={[<Button color="inherit" size="small" onClick={() => setSaveShowAlert(false)}>Decline</Button>, <Button color="inherit" size="small" onClick={handleSubmitSave}>Continue</Button>]}>
                 Do you want to submit the data?
             </Alert>}
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginTop: 1, marginBottom: 2 }}>
-                <Button onClick={() => setSaveShowAlert(true)} variant="contained">Submit</Button>
-                {isPending && <Loader />}
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end',gap:2, marginTop: 1, marginBottom: 2 }}>
+                <Button onClick={handlePrimaryData} variant="contained">
+                    Save Primary Data
+                </Button>
+                {modal && <RegisterGrape setModal={setModal} setPrimarySaveAlert={setPrimarySaveAlert} setPrimaryFailAlert={setPrimaryFailAlert}/>}
+
+                    <Button onClick={() => setSaveShowAlert(true)} variant="contained">Submit</Button>
+                    {isPending && <Loader />}
             </Box>
+            {primarySaveAlert&&<Alert color='success'>Primary Data Saved Successfully</Alert>}
+            {primaryFailAlert&&<Alert color='error'>Failed to save primary data</Alert>}
+            {bpcSaveAlert&&<Alert color='success'>BPC saved succesfully</Alert>}
+            {bpcFailAlert&&<Alert color='error'>BPC data failed to save</Alert>}
         </Box>
     );
 }

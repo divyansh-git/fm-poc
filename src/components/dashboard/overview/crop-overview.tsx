@@ -33,9 +33,9 @@ export const CropOverview: React.FC = () => {
       try {
         const response = await fetchCrops();
         console.log(response);
-        if (response) {
+        if (response?.success) {
             console.log(response)
-            setFarms(response)
+            setFarms(response?.crop)
         } else {
           setError('Failed to fetch farm data');
           setFarms([]);
@@ -71,7 +71,7 @@ export const CropOverview: React.FC = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {farms && farms.map((farm) => {
+            {farms && farms?.map((farm) => {
               console.log(farm)
               return(
               <TableRow key={farm.id}>

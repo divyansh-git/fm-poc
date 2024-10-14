@@ -12,6 +12,7 @@ export const paths = {
       chilli: '/dashboard/bpc/chilli',
       grapes: '/dashboard/bpc/grape',
     }
+    
   },
   errors: { notFound: '/errors/not-found' },
 } as const;

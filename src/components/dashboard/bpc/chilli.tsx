@@ -305,7 +305,7 @@ export default function Chilli() {
   useEffect(() => {
     const fetchCropFunc = async () => {
       const res = await fetchCrops();
-      const chiliCrops = res?.filter((crop: Crop) => crop.crop_name === 'Chilli');
+      const chiliCrops = res?.crop?.filter((crop: Crop) => crop.crop_name === 'Chilli');
       console.log(res);
       setCropList(chiliCrops);
       const user =await authClient.getUser();

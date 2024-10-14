@@ -12,6 +12,14 @@ export const navItems = [
       { key: 'chilli', title: 'Chilli', href: paths.dashboard.bpc.chilli, icon: 'chart-pie' },
       { key: 'grape', title: 'Grapes', href: paths.dashboard.bpc.grapes, icon: 'chart-pie' }
     ]
+  },{
+    key: 'Field Activity',
+    title: 'Field Activity',
+    icon: 'chart-pie',
+    children: [
+      { key: 'chilli', title: 'Chilli', href: paths.dashboard.bpc.chilli, icon: 'chart-pie' },
+      { key: 'grape', title: 'Grapes', href: paths.dashboard.bpc.grapes, icon: 'chart-pie' }
+    ]
   },
 
   // { key: 'grape', title: 'Grape', href: paths.dashboard.grape, icon: 'users' },

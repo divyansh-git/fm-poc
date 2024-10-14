@@ -61,8 +61,8 @@ export const fetchcrops = async () => {
           'Authorization':`bearer ${authToken}`
         }
       })
-      console.log(res?.data?.crop);
-      return  res?.data?.crop;
+      console.log(res?.data);
+      return  res?.data;
     }
     catch(err)
     {

@@ -66,7 +66,7 @@ interface RegisterGrapeProps {
   useEffect(() => {
     const fetchCropFunc = async () => {
         const res = await fetchCrops();
-        const grapeCrops = res?.filter((crop: Crop) => crop.crop_name === 'Grape');
+        const grapeCrops = res?.crop?.filter((crop: Crop) => crop.crop_name === 'Grape');
         console.log(grapeCrops);
         setCropList(grapeCrops);
         const user =await authClient.getUser();

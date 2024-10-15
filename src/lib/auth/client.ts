@@ -46,7 +46,7 @@ class AuthClient {
 
     try {
       // Make API request
-      const res = await axios.post('https://localhost:3302/authenticate/register', {
+      const res = await axios.post('https://35.85.216.76:3302/authenticate/register', {
         email,
         ein,
         role,
@@ -73,7 +73,7 @@ class AuthClient {
   async signInWithPassword(params: SignInWithPasswordParams): Promise<{ error?: string }> {
     const { email, password } = params;
     try {
-      const res = await axios.post('https://localhost:3302/authenticate/login', {
+      const res = await axios.post('https://35.85.216.76:3302/authenticate/login', {
         email, password
       })
       if (res?.data?.success) {
@@ -109,7 +109,7 @@ class AuthClient {
         return { data: null };
       }
       // Make API request
-      const res = await axios.post(`https://localhost:3302/authenticate`,{
+      const res = await axios.post(`https://35.85.216.76:3302/authenticate`,{
         token
       })
       console.log(res)

@@ -11,6 +11,10 @@ export const paths = {
     bpc: {
       chilli: '/dashboard/bpc/chilli',
       grapes: '/dashboard/bpc/grape',
+    },
+    fieldactivity: {
+      chilli: '/dashboard/fieldactivity/chilli',
+      grapes: '/dashboard/fieldactivity/grape',
     }
     
   },

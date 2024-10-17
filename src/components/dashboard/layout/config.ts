@@ -17,8 +17,8 @@ export const navItems = [
     title: 'Field Activity',
     icon: 'chart-pie',
     children: [
-      { key: 'chilli', title: 'Chilli', href: paths.dashboard.bpc.chilli, icon: 'chart-pie' },
-      { key: 'grape', title: 'Grapes', href: paths.dashboard.bpc.grapes, icon: 'chart-pie' }
+      { key: 'chilli', title: 'Chilli', href: paths.dashboard.fieldactivity.chilli, icon: 'chart-pie' },
+      { key: 'grape', title: 'Grapes', href: paths.dashboard.fieldactivity.grapes, icon: 'chart-pie' }
     ]
   },
 

@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export const fetchUserFromId=async(id:string)=>{
     const authToken=localStorage.getItem('authToken')
-    const res=await axios.get(`https://35.85.216.76:3302/user/${id}`,{
+    const res=await axios.get(`https://fdcserver.escortskubota.comuser/${id}`,{
         headers:{
           'Authorization':`bearer ${authToken}`
         }

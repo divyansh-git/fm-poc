@@ -73,6 +73,7 @@ export const Overview: React.FC = () => {
         {/* <CardHeader  title="BPC History" /> */}
         <Divider />
         <Table stickyHeader>
+        {!farms.length?<caption>No BCP data present</caption>:<></>}
           <TableHead sx={{ position: 'sticky', top: 0}}>
             <TableRow>
               <TableCell sx={{fontWeight:'bold' }}  align="center" colSpan={4}>

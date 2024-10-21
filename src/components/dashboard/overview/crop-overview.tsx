@@ -60,6 +60,7 @@ export const CropOverview: React.FC = () => {
       <Card sx={{overflow:'scroll', height:'40vh'}}>
         <Divider />
         <Table stickyHeader>
+        {!farms.length?<caption>Crops are not mapped</caption>:<></>}
           <TableHead sx={{ position: 'sticky', top: 0}}>
           <TableRow>
               <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={4}>Registered Crop</TableCell>

@@ -15,6 +15,10 @@ export const paths = {
     fieldactivity: {
       chilli: '/dashboard/fieldactivity/chilli',
       grapes: '/dashboard/fieldactivity/grape',
+    },
+    scouting: {
+      chilli: '/dashboard/scouting/chilli',
+      grapes: '/dashboard/scouting/grape',
     }
     
   },

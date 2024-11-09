@@ -18,16 +18,16 @@ export interface LogoProps {
   width?: number;
 }
 
-export function Logo({ color = 'dark', emblem, height = HEIGHT, width = WIDTH }: LogoProps): React.JSX.Element {
+export function Logo({ color = 'dark', emblem, height = 152, width = 207 }: LogoProps): React.JSX.Element {
   let url: string;
 
   if (emblem) {
-    url = color === 'light' ? '/assets/EscortsLogo.png' : '/assets/EscortsLogo.png';
+    url = color === 'light' ? '/assets/escorts-kubota-logo.png' : '/assets/escorts-kubota-logo.png';
   } else {
-    url = color === 'light' ? '/assets/EscortsLogo.png' : '/assets/EscortsLogo.png';
+    url = color === 'light' ? '/assets/escorts-kubota-logo.png' : '/assets/escorts-kubota-logo.png';
   }
 
-  return <Box alt="logo" component="img" height={height} src={url} width={width} />;
+  return <Box alt="logo" component="img" height={70} src={url} width={228} />;
 }
 
 export interface DynamicLogoProps {

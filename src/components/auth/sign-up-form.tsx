@@ -43,8 +43,8 @@ const defaultValues = { firstName: '', lastName: '', email: '', ein:'' ,role:'' 
 
 const roles = [
   { value: 'Admin', label: 'Admin' },
-  { value: 'Field Inspector', label: 'Field Inspector' },
-  { value: 'Spectator', label: 'Spectator' },
+  { value: 'Field Operator', label: 'Field Operator' },
+  { value: 'Member', label: 'Member' },
 ] as const;
 
 export function SignUpForm(): React.JSX.Element {

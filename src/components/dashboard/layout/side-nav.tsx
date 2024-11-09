@@ -19,6 +19,7 @@ import { Logo } from '@/components/core/logo';
 import { navItems } from './config';
 import { navIcons } from './nav-icons';
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
+import { fontSize } from '@mui/system';
 
 export function SideNav(): React.JSX.Element {
   const pathname = usePathname();
@@ -27,17 +28,16 @@ export function SideNav(): React.JSX.Element {
     <Box
       sx={{
         '--SideNav-background': 'var(--mui-palette-neutral-950)',
-        '--SideNav-color': 'var(--mui-palette-common-white)',
-        '--NavItem-color': 'var(--mui-palette-neutral-300)',
+        '--NavItem-color': 'var(--mui-palette-black)',
         '--NavItem-hover-background': 'rgba(255, 255, 255, 0.04)',
         '--NavItem-active-background': 'var(--mui-palette-primary-main)',
         '--NavItem-active-color': 'var(--mui-palette-primary-contrastText)',
         '--NavItem-disabled-color': 'var(--mui-palette-neutral-500)',
-        '--NavItem-icon-color': 'var(--mui-palette-neutral-400)',
+        '--NavItem-icon-color': 'black',
         '--NavItem-icon-active-color': 'var(--mui-palette-primary-contrastText)',
         '--NavItem-icon-disabled-color': 'var(--mui-palette-neutral-600)',
-        bgcolor: 'var(--SideNav-background)',
-        color: 'var(--SideNav-color)',
+        bgcolor: 'lightgray',
+        color: 'black',
         display: { xs: 'none', lg: 'flex' },
         flexDirection: 'column',
         height: '100%',
@@ -78,11 +78,11 @@ export function SideNav(): React.JSX.Element {
         </Box> */}
       </Stack>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
-      <Box component="nav" sx={{ flex: '1 1 auto', p: '12px' }}>
+      <Box  component="nav" sx={{ flex: '1 1 auto', p: '12px' }}>
         {renderNavItems({ pathname, items: navItems })}
       </Box>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
-      <h5>@ 2024 Escorts Kubota Ltd. All rights reserved.</h5>
+      <p style={{fontSize:'12px', fontWeight: '700'}}>@ 2024 Escorts Kubota Ltd. All rights reserved.</p>
       {/* <Stack spacing={2} sx={{ p: '12px' }}>
         <div>
           <Typography color="var(--mui-palette-neutral-100)" variant="subtitle2">
@@ -129,12 +129,12 @@ function renderNavItems({ items = [], pathname }: { items?: NavItemConfig[]; pat
             expandIcon={<CaretUpDownIcon />}
             aria-controls={`${key}-content`}
             id={`${key}-header`}
-            sx={{bgcolor: 'var(--SideNav-background)',color: 'var(--mui-palette-neutral-400)',}}
+            sx={{bgcolor: 'white',color: 'black',borderRadius:'10px'}}
           >
             <>
             {Icon ? (
             <Icon
-              fill={active ? 'var(--NavItem-icon-active-color)' : 'var(--NavItem-icon-color)'}
+              fill={active ? 'var(--NavItem-icon-active-color)' : 'black'}
               fontSize="var(--icon-fontSize-md)"
               weight={active ? 'fill' : undefined}
             />
@@ -142,7 +142,7 @@ function renderNavItems({ items = [], pathname }: { items?: NavItemConfig[]; pat
             <Typography sx={{marginLeft:'7px'}}>{title}</Typography>
             </>
           </AccordionSummary>
-          <AccordionDetails  sx={{bgcolor: 'var(--SideNav-background)',color: 'var(--mui-palette-neutral-400)',}}>
+          <AccordionDetails  sx={{bgcolor: 'white',color: 'black',borderRadius:'10px'}}>
             <Stack spacing={1}>
               {children.map((child) => (
                 <NavItem

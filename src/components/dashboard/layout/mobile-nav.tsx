@@ -33,19 +33,18 @@ export function MobileNav({ open, onClose }: MobileNavProps): React.JSX.Element 
   return (
     <Drawer
       PaperProps={{
-        sx: {
-          '--MobileNav-background': 'var(--mui-palette-neutral-950)',
-          '--MobileNav-color': 'var(--mui-palette-common-white)',
-          '--NavItem-color': 'var(--mui-palette-neutral-300)',
-          '--NavItem-hover-background': 'rgba(255, 255, 255, 0.04)',
-          '--NavItem-active-background': 'var(--mui-palette-primary-main)',
-          '--NavItem-active-color': 'var(--mui-palette-primary-contrastText)',
-          '--NavItem-disabled-color': 'var(--mui-palette-neutral-500)',
-          '--NavItem-icon-color': 'var(--mui-palette-neutral-400)',
-          '--NavItem-icon-active-color': 'var(--mui-palette-primary-contrastText)',
-          '--NavItem-icon-disabled-color': 'var(--mui-palette-neutral-600)',
-          bgcolor: 'var(--MobileNav-background)',
-          color: 'var(--MobileNav-color)',
+        sx:{
+        '--SideNav-background': 'var(--mui-palette-neutral-950)',
+        '--NavItem-color': 'var(--mui-palette-black)',
+        '--NavItem-hover-background': 'rgba(255, 255, 255, 0.04)',
+        '--NavItem-active-background': 'var(--mui-palette-primary-main)',
+        '--NavItem-active-color': 'var(--mui-palette-primary-contrastText)',
+        '--NavItem-disabled-color': 'var(--mui-palette-neutral-500)',
+        '--NavItem-icon-color': 'black',
+        '--NavItem-icon-active-color': 'var(--mui-palette-primary-contrastText)',
+        '--NavItem-icon-disabled-color': 'var(--mui-palette-neutral-600)',
+        bgcolor: 'lightgray',
+        color: 'black',
           display: 'flex',
           flexDirection: 'column',
           maxWidth: '100%',
@@ -136,7 +135,7 @@ function renderNavItems({ items = [], pathname }: { items?: NavItemConfig[]; pat
             expandIcon={<CaretUpDownIcon />}
             aria-controls={`${key}-content`}
             id={`${key}-header`}
-            sx={{ bgcolor: 'var(--SideNav-background)', color: 'var(--mui-palette-neutral-400)', }}
+            sx={{ bgcolor: 'white', color: 'black',borderRadius:'10px' }}
           >
             <>
               {Icon ? (
@@ -149,7 +148,7 @@ function renderNavItems({ items = [], pathname }: { items?: NavItemConfig[]; pat
               <Typography sx={{ marginLeft: '7px' }}>{title}</Typography>
             </>
           </AccordionSummary>
-          <AccordionDetails sx={{ bgcolor: 'var(--SideNav-background)', color: 'var(--mui-palette-neutral-400)', }}>
+          <AccordionDetails sx={{ bgcolor: 'white', color: 'black',borderRadius:'10px'  }}>
             <Stack spacing={1}>
               {children.map((child) => (
                 <NavItem

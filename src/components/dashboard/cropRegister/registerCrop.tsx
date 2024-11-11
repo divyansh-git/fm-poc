@@ -339,7 +339,7 @@ export default function RegisterCrop() {
  )}
  />
  </Grid>
- {cropType === 'ST' ? (
+ {cropType === 'ST' || cropType==='MT' ? (
  <>
  {/* Sowing Date */}
  <Grid size={{ sm: 6, xs: 12 }}>
@@ -363,7 +363,7 @@ export default function RegisterCrop() {
  )
  : <></>
  }
- {cropType === 'ST' || cropType === 'MT' ? (
+ {cropType === 'ST' ? (
  <>
  {/* Transplanting Date */}
  <Grid size={{ sm: 6, xs: 12 }}>
@@ -386,7 +386,7 @@ export default function RegisterCrop() {
  : <></>
  }
 
- {cropType === 'LT' || cropType === 'MT' ? (<>
+ {cropType === 'LT' ? (<>
  {/* Pruning Month */}
  <Grid size={{ sm: 6, xs: 12 }}>
  <Controller
@@ -395,7 +395,7 @@ export default function RegisterCrop() {
  render={({ field }) => (
  <LocalizationProvider dateAdapter={AdapterDayjs}>
  <DatePicker {...field}
- label="Pruning Date"
+ label="Foundation Pruning Date"
  onChange={(date) => field.onChange(date ? date.toDate() : null)}
  value={field.value ? dayjs(field.value) : null} />
  </LocalizationProvider>
@@ -403,6 +403,7 @@ export default function RegisterCrop() {
  />
  {errors.pruning && <FormHelperText>{errors.pruning.message}</FormHelperText>}
  </Grid></>) : <></>}
+
  {cropType === 'LT' || cropType === 'MT' ? (<>
  {/* Age of Crop */}
  <Grid size={{ sm: 6, xs: 12 }}>

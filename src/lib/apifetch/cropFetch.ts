@@ -72,7 +72,7 @@ export const fetchcrops = async () => {
 
   export const fetchCropById = async (farm_id:number)=> {
     const authToken=localStorage.getItem('authToken')
-      const res = await axios.get(`http://localhost:3302/crop/${farm_id}`,{
+      const res = await axios.get(`https://fdcserver.escortskubota.com/crop/${farm_id}`,{
         headers:{
           'Authorization':`bearer ${authToken}`
         }

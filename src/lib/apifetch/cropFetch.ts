@@ -69,6 +69,19 @@ export const fetchcrops = async () => {
       return err;
     }
   }
+
+  export const fetchCropById = async (farm_id:number)=> {
+    const authToken=localStorage.getItem('authToken')
+      const res = await axios.get(`http://localhost:3302/crop/${farm_id}`,{
+        headers:{
+          'Authorization':`bearer ${authToken}`
+        }
+      })
+      console.log(res?.data);
+      return  res?.data;
+  }
+
+
   export const fetchCropType=async(crop_id:number):Promise<FetchCropTypeResponse>=>{
     const authToken=localStorage.getItem('authToken');
       const res = await axios.get(`https://fdcserver.escortskubota.com/crop/cropType/${crop_id}`,{

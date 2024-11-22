@@ -2,7 +2,8 @@ import type { NavItemConfig } from '@/types/nav';
 import { paths } from '@/paths';
 
 export const navItems = [
-  { key: 'overview', title: 'Activity Overview', href: paths.dashboard.overview, icon: 'chart-pie' },
+  { key: 'Home', title: 'Home', href: paths.dashboard.Home, icon: 'chart-pie' },
+  { key: 'ActivityOverview', title: 'Activity Overview', href: paths.dashboard.ActivityOverview, icon: 'chart-pie' },
   { key: 'cropRegister', title: 'Register Crop', href: paths.dashboard.cropregister, icon: 'chart-pie' },
   {
     key: 'bpc',

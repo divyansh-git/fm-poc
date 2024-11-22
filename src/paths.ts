@@ -2,12 +2,14 @@ export const paths = {
   home: '/',
   auth: { signIn: '/auth/sign-in', signUp: '/auth/sign-up', resetPassword: '/auth/reset-password' },
   dashboard: {
-    overview: '/dashboard',
+    Home: '/dashboard',
+    FarmReport:'/dashboard/farmReport',
     account: '/dashboard/account',
     customers: '/dashboard/customers',
     integrations: '/dashboard/integrations',
     settings: '/dashboard/settings',
     cropregister:'/dashboard/cropRegister',
+    ActivityOverview: '/dashboard/ActivityOverview',
     bpc: {
       chilli: '/dashboard/bpc/chilli',
       grapes: '/dashboard/bpc/grape',

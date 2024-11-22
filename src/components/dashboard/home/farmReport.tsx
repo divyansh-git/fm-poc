@@ -269,9 +269,9 @@ interface FarmData {
               </Card>
 
                 {/* NDMI and NDVI image */}
-                <Grid></Grid>
+               
                 <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },border:1, borderRadius:2}}>
+                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
                           <Typography sx={{padding:1}} variant="h5">NDVI</Typography>
                           <Button variant="contained" color='primary' onClick={()=>SetShowNdvi(true)}>View</Button>              
@@ -291,7 +291,7 @@ interface FarmData {
                         </Grid>
                     </Grid>
 
-                    <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },border:1, borderRadius:2}} >
+                    <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
                     <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
                         <Typography sx={{padding:1}} variant="h5">NDMI</Typography>
                         <Button variant="contained" color='primary' onClick={()=>SetShowNdmi(true)}>View</Button>              
@@ -312,7 +312,7 @@ interface FarmData {
                     </Grid>
               </Grid>
 
-              <Grid sx={{borderRadius: 1, boxShadow: 1, backgroundColor: '#f5f5f5', padding:2}}>
+              <Grid>
               <Grid sx={{display:'flex', justifyContent:'right', margin:2} }>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <DatePicker
@@ -324,8 +324,8 @@ interface FarmData {
               </Grid>
 
               {/*Histogram*/}
-              <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49.9%' },border:1, borderRadius:2}}>
+              <Grid  display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
+                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
                           <Typography sx={{padding:1}} variant="h5">NDVI</Typography>
                       </Grid> 
@@ -347,7 +347,7 @@ interface FarmData {
                       </div>
                     </Grid>
 
-                    <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49.9%' },border:1, borderRadius:2}} >
+                    <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
                     <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
                         <Typography sx={{padding:1}} variant="h5">NDMI</Typography>      
                     </Grid> 
@@ -368,8 +368,8 @@ interface FarmData {
 
               {/* average NDMI & NDVI*/}
 
-              <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49.9%' },border:1, borderRadius:2}}>
+              <Grid marginTop={2} display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
+                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
                           <Typography sx={{padding:1}} variant="h5">NDVI</Typography>
                       </Grid> 
@@ -416,7 +416,7 @@ interface FarmData {
                         </div>
                     </Grid>
 
-                    <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49.9%' },border:1, borderRadius:2}} >
+                    <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
                     <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
                         <Typography sx={{padding:1}} variant="h5">NDMI</Typography>      
                     </Grid> 

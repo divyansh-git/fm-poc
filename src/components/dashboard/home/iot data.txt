@@ -1,0 +1,4 @@
+1. Made a single variable (array of objects) data.
+2. Appended {parameter:"",readings:[],timestamp:[],header:"",limit:[]} 
+3. Whenever any filter is put to any of the parameter, this data variable will be manipulated.
+4. data variable is renderd using map and hence single UI component is being called over and over for each of the object (IoT parameter) present in the data array.

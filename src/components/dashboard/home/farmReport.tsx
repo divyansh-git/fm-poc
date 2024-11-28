@@ -61,9 +61,6 @@ interface FarmData {
     const [dateNdvi, setDateNdvi] = useState<number[]>();
     const [avgNdvi, setAvgNdvi] = useState<number[]>([]);
 
-    const [fixMargin, setFixMargin] = React.useState(true);
-  const [fixLabel, setFixLabel] = React.useState(true);
-
       useEffect(()=>{
         const farmName = farms[0]?.farm_name || "Unknown"; 
         const getFarmData = async() =>{
@@ -312,18 +309,122 @@ interface FarmData {
                     </Grid>
               </Grid>
 
+             
               <Grid>
+
+              
+              {/* average NDMI & NDVI*/}
+
+              <Grid marginTop={2} display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
+                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
+                      <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
+                          <Typography sx={{padding:1}} variant="h5">NDVI</Typography>
+                      </Grid> 
+                      <div style={{ width: '105%', height: 'auto' }}>
+                          <LineChart
+                            series={[
+                              {
+                                
+                                data: avgNdvi || [], 
+                                color: 'green',
+                              },
+                            ]}
+                            xAxis={[
+                              {
+                                
+                                scaleType: 'band',
+                                data: dateNdvi || [], 
+                                label: 'DATE',
+                                labelStyle:{
+                                  transform:'translateY(60px)'
+                                },
+                                tickLabelStyle:{
+                                  transform: 'rotate(-90deg) translate(-55px )', 
+                                }
+                              },
+                            ]}
+                            yAxis={[
+                              {
+                                
+                                scaleType: 'linear',
+                                label: 'Average',
+                              },
+                            ]}
+                            margin={{bottom:100 }}
+                            sx={
+                             {
+                                    [`.${axisClasses.left} .${axisClasses.label}`]: {
+    
+                                      transform: 'translateX(-9px)',
+                                    },
+                                  }
+                               
+                            }
+                            height={390}
+                          />
+                        </div>
+                    </Grid>
+                    
+
+                    <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
+                    <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
+                        <Typography sx={{padding:1}} variant="h5">NDMI</Typography>      
+                    </Grid> 
+                    <div style={{ width: '105%', height: 'auto' }}>
+                          <LineChart
+                            series={[
+                              {
+                                data: avgNdmi || [], 
+                                color: 'skyblue',
+                              },
+                            ]}
+                            xAxis={[
+                              {
+                                
+                                scaleType: 'band',
+                                data: dateNdmi || [], 
+                                label: 'DATE',
+                                labelStyle:{
+                                  transform:'translateY(60px)'
+                                },
+                                tickLabelStyle:{
+                                  transform: 'rotate(-90deg) translate(-55px)', 
+                                }
+                              },
+                            ]}
+                            yAxis={[
+                              {
+                                scaleType: 'linear',
+                                label: 'Average',
+                              },
+                            ]}
+                          margin={{bottom:100 }}
+                          sx={
+                           {
+                                  [`.${axisClasses.left} .${axisClasses.label}`]: {
+  
+                                    transform: 'translateX(-9px)',
+                                  },
+                                }
+                             
+                          }
+                            height={390}
+                          />
+                        </div>
+                    </Grid>
+              </Grid>
+                
+                 {/*Histogram*/}
               <Grid sx={{display:'flex', justifyContent:'right', margin:2} }>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <DatePicker
-                  label="Basic date picker"
+                  label="MM/DD/YYYY"
                   value={date}
                   onChange={(newDate) => setDate(newDate)}
                   />
               </LocalizationProvider>
               </Grid>
 
-              {/*Histogram*/}
               <Grid  display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
                     <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
@@ -366,103 +467,6 @@ interface FarmData {
                     </Grid>
               </Grid>
 
-              {/* average NDMI & NDVI*/}
-
-              <Grid marginTop={2} display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
-                      <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                          <Typography sx={{padding:1}} variant="h5">NDVI</Typography>
-                      </Grid> 
-                      <div style={{ width: '105%', height: 'auto' }}>
-                          <LineChart
-                            series={[
-                              {
-                                data: avgNdvi || [], 
-                                color: 'green',
-                              },
-                            ]}
-                            xAxis={[
-                              {
-                                scaleType: 'band',
-                                data: dateNdvi || [], 
-                                label: 'DATE',
-                                labelStyle:{
-                                  transform:'translateY(60px)'
-                                },
-                                tickLabelStyle:{
-                                  transform: 'rotate(-90deg) translate(-50px,-8px)', 
-                                }
-                              },
-                            ]}
-                            yAxis={[
-                              {
-                                scaleType: 'linear',
-                                label: 'Average',
-                              },
-                            ]}
-                          margin={fixLabel ? {bottom:100 } : undefined}
-                          sx={
-                            fixLabel
-                              ? {
-                                  [`.${axisClasses.left} .${axisClasses.label}`]: {
-  
-                                    transform: 'translateX(-9px)',
-                                  },
-                                }
-                              : {}
-                          }
-                            height={390}
-                          />
-                        </div>
-                    </Grid>
-
-                    <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
-                    <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                        <Typography sx={{padding:1}} variant="h5">NDMI</Typography>      
-                    </Grid> 
-                    <div style={{ width: '105%', height: 'auto' }}>
-                          <LineChart
-                            series={[
-                              {
-                                data: avgNdmi || [], 
-                                color: 'skyblue',
-                              },
-                            ]}
-                            xAxis={[
-                              {
-                                scaleType: 'band',
-                                data: dateNdmi || [], 
-                                label: 'DATE',
-                                labelStyle:{
-                                  transform:'translateY(60px)'
-                                },
-                                tickLabelStyle:{
-                                  transform: 'rotate(-90deg) translate(-50px,-8px)', 
-                                }
-                              },
-                            ]}
-                            yAxis={[
-                              {
-                                scaleType: 'linear',
-                                label: 'Average',
-                              },
-                            ]}
-                          margin={fixMargin ? {bottom:100 } : undefined}
-                          sx={
-                            fixLabel
-                              ? {
-                                  [`.${axisClasses.left} .${axisClasses.label}`]: {
-  
-                                    transform: 'translateX(-9px)',
-                                  },
-                                }
-                              : {}
-                          }
-                            height={390}
-                          />
-                        </div>
-                    </Grid>
-              </Grid>
             </Grid>
 
 

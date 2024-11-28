@@ -40,13 +40,10 @@ const schema = zod.object({
  export type Values = zod.infer<typeof schema>;
 export const Home: React.FC = () => {
   const [farmerList, setFarmerList] = useState<Farmer[]>([]);
-  const [farmList, setFarmList] = useState<Farm[]>([]);
   const [farms, setFarms] = useState<FarmData[]>([]);
   const [userfarms, setUserFarms] = useState<FarmData[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [cropList, setCropList] = React.useState<Crop[]>([]);
-  const [userId, setUserId] = React.useState<string>();
   const [currFarmer, setCurrFarmer] = React.useState<number | null>(null);
   const router = useRouter();
 
@@ -72,23 +69,18 @@ export const Home: React.FC = () => {
           setFarms(response?.crop);
         } 
         else if(currentFarmer!==null && response?.success){
-          for(let i = 0 ; i<response.crop.length;i++){
-            if(response.crop[i].farmer_id==currentFarmer){
-              setUserFarms([response?.crop[i]]);
-              console.log(response?.crop[i])
-            }
-        }
+          const filtered= response?.crop?.filter((e:any)=>e.farmer_id==currentFarmer)
+          console.log(filtered);
+          setFarms(filtered);
         }
         else {
           setError('Failed to fetch farm data');
-          setFarms([]);
-          setUserFarms([]);
+          setFarms([]); 
         }
       } catch (error) {
         console.error('Error fetching farm data:', error);
         setError('Failed to fetch farm data');
         setFarms([]);
-        setUserFarms([]);
       } finally {
         setLoading(false);
       }
@@ -96,11 +88,6 @@ export const Home: React.FC = () => {
     getFarmData();
   }, [watch('currentFarmer')]);
   console.log(userfarms)
-
-
-
-
-
 
   const fetchFarmer = async (farmer: string) => {
     const res = await fetchfarmer(farmer);
@@ -112,11 +99,9 @@ export const Home: React.FC = () => {
     }
   };
 
-
   if (loading) {
     return <Loader />;
   }
-
 
   return (
     <Box sx={{ padding: 2 }}>
@@ -166,11 +151,11 @@ export const Home: React.FC = () => {
       <Card sx={{ overflow: 'scroll', height: '70vh' }}>
         <Divider />
         <Table stickyHeader>
-          {!farms.length ? <caption>Crops are not mapped</caption> : null}
-          {currFarmer != null && userfarms.length ==0 ? <caption style={{textAlign:'center',marginTop:10}}>No farm Found</caption>:<></>}
+          {!farms.length && currFarmer==null ? <caption>Crops are not mapped</caption> : null}
+          {farms.length ==0 && currFarmer!=null ? <caption style={{textAlign:'center',marginTop:10}}>No farm Found</caption>:<></>}
           <TableHead sx={{ position: 'sticky', top: 0 }}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 'bold' }} align="center" colSpan={5}>
+              <TableCell sx={{ fontWeight: 'bold' }} align="center" colSpan={6}>
                 Registered Crop
               </TableCell>
             </TableRow>
@@ -180,11 +165,12 @@ export const Home: React.FC = () => {
               <TableCell>Crop Name</TableCell>
               <TableCell>Created Date</TableCell>
               <TableCell>View Details</TableCell>
+              <TableCell>IoT Data</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
 
-          {currFarmer != null && userfarms.length ? userfarms.map((farm) => (
+          {farms.map((farm) => (
                   <TableRow key={farm.id}>
                     <TableCell>{farm.farm_id}</TableCell>
                     <TableCell>{farm.farm_name}</TableCell>
@@ -201,9 +187,20 @@ export const Home: React.FC = () => {
                         View
                       </Button>
                     </TableCell>
-                  </TableRow>)):<></>}
+                    <TableCell>
+                      <Button
+                      onClick={() => {
+                        router.push(`/dashboard/iotData/${farm?.farm_id}`);
+                      }}
+                      variant="contained"
+                      startIcon={<ViewIcon />}
+                    >
+                      IoT data
+                    </Button>
+                    </TableCell>
+                  </TableRow>))}
 
-          {currFarmer === null && !userfarms.length ? farms.map((farm) => (
+          {/* {currFarmer === null && !userfarms.length ? farms.map((farm) => (
                   <TableRow key={farm.id}>
                     <TableCell>{farm.farm_id}</TableCell>
                     <TableCell>{farm.farm_name}</TableCell>
@@ -220,49 +217,19 @@ export const Home: React.FC = () => {
                         View
                       </Button>
                     </TableCell>
-                  </TableRow>
-                )):<></>}
-
-          {/* {userfarms.length
-              ? userfarms.map((farm) => (
-                  <TableRow key={farm.id}>
-                    <TableCell>{farm.farm_id}</TableCell>
-                    <TableCell>{farm.farm_name}</TableCell>
-                    <TableCell>{farm.crop_name}</TableCell>
-                    <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell>
                     <TableCell>
                       <Button
-                        onClick={() => {
-                          router.push(`/dashboard/farmReport/${farm?.farm_id}`);
-                        }}
-                        variant="contained"
-                        startIcon={<ViewIcon />}
-                      >
-                        View
-                      </Button>
+                      onClick={() => {
+                        router.push(`/dashboard/iotData/${farm?.farm_id}`);
+                      }}
+                      variant="contained"
+                      startIcon={<ViewIcon />}
+                    >
+                      IoT data
+                    </Button>
                     </TableCell>
                   </TableRow>
-                ))
-              : farms.map((farm) => (
-                  <TableRow key={farm.id}>
-                    <TableCell>{farm.farm_id}</TableCell>
-                    <TableCell>{farm.farm_name}</TableCell>
-                    <TableCell>{farm.crop_name}</TableCell>
-                    <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell>
-                    <TableCell>
-                      <Button
-                        onClick={() => {
-                          router.push(`/dashboard/farmReport/${farm?.farm_id}`);
-                        }}
-                        variant="contained"
-                        startIcon={<ViewIcon />}
-                      >
-                        View
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
-            } */}
+                )):<></>} */}
           </TableBody>
         </Table>
       </Card>

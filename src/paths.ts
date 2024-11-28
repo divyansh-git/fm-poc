@@ -4,6 +4,7 @@ export const paths = {
   dashboard: {
     Home: '/dashboard',
     FarmReport:'/dashboard/farmReport',
+    IoTData:'/dashboard/iotData',
     account: '/dashboard/account',
     customers: '/dashboard/customers',
     integrations: '/dashboard/integrations',

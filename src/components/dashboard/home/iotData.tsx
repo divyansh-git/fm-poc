@@ -1,0 +1,422 @@
+'use client';
+
+import * as React from 'react';
+import { useState, useEffect } from 'react';
+import Card from '@mui/material/Card';
+import { fetchCropById } from '@/lib/apifetch/cropFetch';
+import { Box, Grid, Stack, width } from '@mui/system';
+import { Button, Typography } from '@mui/material';
+import { Loader } from '@/components/loader/laoder';
+import dayjs, { Dayjs } from 'dayjs';
+import { fetchAllIoTData } from '@/lib/apifetch/fetchIoTData';
+import { LineChart } from '@mui/x-charts/LineChart';
+import { axisClasses } from '@mui/x-charts';
+import axios from 'axios';
+
+interface FarmDetailsProps {
+  farm_id: number;
+}
+
+interface DataItem {
+  reading: number;
+  timestamp: string;
+}
+
+type ReadingData = {
+    obj: {
+      reading: number;
+      timestamp: string;
+    };
+  };
+  
+
+interface FarmData {
+  id: number;
+  farm_id: number;
+  farm_name: string;
+  farmer_id: number;
+  crop_name: string;
+  age_of_crop: number;
+  variety: string;
+  sowing_date: string;
+  plantation_date: string;
+  pruning_date: string;
+  number_of_rows: number;
+  number_of_plants: number;
+  row_spacing: number;
+  plant_spacing: number;
+  createdAt: string;
+}
+
+interface ApiResponse {
+    [key: string]: Array<Object>; // Allows any key with array values
+  }
+interface dataType{
+    parameter:string,
+    reading:number[],
+    timestamp:string[],
+    limit:number[],
+    header:string,
+    label:string,
+    color:string
+}
+type RangeType = {
+    [key: string]: number[]; // or any other type if needed
+  };
+  
+  type HeadersType = {
+    [key: string]: string; // or any other type if needed
+  };
+  type LabelType = {
+    [key: string]: string; // or any other type if needed
+  };
+
+  type ColorType = {
+    [key: string]: string; // or any other type if needed
+  };
+const headers:HeadersType={
+    rain_guage_readings:"Rain Guage",
+    battery_voltage_readings:"Battery Voltage",
+    atmospheric_tempratrature_readings:"Atmospheric Temperature",
+    atmospheric_pressure_redings:"Atmospheric Pressure",
+    atmospheric_humidity_readings:"Atmospheric Humidity",
+    soil_temprature_readings:"Soil Temperature",
+    lux_readings:"Lux Readings",
+    wind_speed_readings:"Wind Speed",
+    soil_moisture_reading_1:"Soil Moisture 1",
+    soil_moistre_readings_2:"Soil Moisture 2",
+    soil_humidity_readings:"Soil Humidity",
+    leaf_wetness_readings:"Leaf Wetness",
+    solar_voltage_readings:"Solar Voltage"
+}
+const label:LabelType={
+    rain_guage_readings:"mm",
+    battery_voltage_readings:"Voltage",
+    atmospheric_tempratrature_readings:"°Celcius",
+    atmospheric_pressure_redings:"hPa",
+    atmospheric_humidity_readings:"%RH",
+    soil_temprature_readings:"°Celcius",
+    lux_readings:"w/m²",
+    wind_speed_readings:"km/hr",
+    soil_moisture_reading_1:"cb",
+    soil_moistre_readings_2:"cb",
+    soil_humidity_readings:"%RH",
+    leaf_wetness_readings:"%RH",
+    solar_voltage_readings:"Voltage"
+}
+
+const color:ColorType={
+  rain_guage_readings:"#1f77b4",
+  battery_voltage_readings:"#bcbd22",
+  atmospheric_tempratrature_readings:"red",
+  atmospheric_pressure_redings:"blue",
+  atmospheric_humidity_readings:"lightgreen",
+  soil_temprature_readings:"orange",
+  lux_readings:"black",
+  wind_speed_readings:"gray",
+  soil_moisture_reading_1:"brown",
+  soil_moistre_readings_2:"brown",
+  soil_humidity_readings:"purple",
+  leaf_wetness_readings:"green",
+  solar_voltage_readings:"pink"
+}
+
+const range:RangeType={
+    rain_guage_readings:[0,2],
+    battery_voltage_readings:[0,20],
+    atmospheric_tempratrature_readings:[0,60],
+    atmospheric_pressure_redings:[850,1150],
+    atmospheric_humidity_readings:[0,500],
+    soil_temprature_readings:[0,60],
+    lux_readings:[0,50000],
+    wind_speed_readings:[0,20],
+    soil_moisture_reading_1:[0,40],
+    soil_moistre_readings_2:[0,40],
+    soil_humidity_readings:[0,200],
+    leaf_wetness_readings:[0,20],
+    solar_voltage_readings:[0,30]
+}
+const parameter_list=[
+    "rain_guage_readings","battery_voltage_readings","atmospheric_tempratrature_readings","atmospheric_pressure_redings","atmospheric_humidity_readings","soil_temprature_readings","lux_readings","wind_speed_readings","soil_moisture_reading_1","soil_moistre_readings_2","soil_humidity_readings","leaf_wetness_readings","solar_voltage_readings"
+]
+const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [farms, setFarms] = useState<FarmData[]>([]);
+  const [crop, setCrop] = useState<string>();
+  const [row, setRow] = useState<number>();
+  const [plant, setPlant] = useState<number>();
+    const [data,setData] = React.useState<dataType[]>()
+  const [reading, setReading]= useState<ApiResponse>({})
+  const [airTemp, setAirTemp] = useState<number[]>([]);
+  const [airTempTimestamp, setAirTempTimestamp] = useState<string[]>([]);
+
+  const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
+    const endDate = dayjs().format('YYYY/MM/DD');
+  const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
+  const oneWeekData = await axios.get<{ result: ReadingData[] }>(
+      `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
+  );
+  const filteredData = oneWeekData.data.result.filter(
+    (item) => (item.obj.reading <= Range[1] && Range[0] <= item.obj.reading)
+);
+console.log(filteredData)
+const Readings = filteredData.map((item) => item.obj.reading);
+const Timestamps = filteredData.map((item) => {
+    const formattedTime = dayjs(item.obj.timestamp).format('HH:mm');
+    const formattedDate = dayjs(item.obj.timestamp).format('DD MMM');
+    return `${formattedTime}, ${formattedDate}`;
+});
+  setData((prev) =>
+    prev?.map((el: dataType) => {
+      if (el.parameter === Parameter) {
+        return {
+          ...el,          // Spread the existing properties of 'el'
+          reading: Readings,  // Update 'reading'
+          timestamp: Timestamps,  // Update 'timestamp'
+        };
+      }
+      return el;  // Return the unchanged object if it doesn't match
+    })
+  );
+ 
+}
+const getFarmData = async () => {
+    setLoading(true);
+    try {
+      const response = await fetchCropById(farm_id);
+      if (response?.success) {
+        setCrop(response?.crop[0]?.crop_name);
+        setRow(response?.crop[0]?.row_spacing / 10);
+        setPlant(response?.crop[0]?.plant_spacing / 10);
+        setFarms(response?.crop);
+        const res = await fetchAllIoTData(farm_id);
+        console.log(res.data.readings)
+        setReading(res.data.readings)
+        
+      }
+      setLoading(false);
+  } catch (err) {
+      console.log("Failed to load data");
+      setLoading(false);
+  }
+};         
+
+  const oneDayData  = (Parameter:string,Range:number[]) =>{
+          const airTempReading = reading[Parameter];
+          console.log(airTempReading)
+          const filteredAirTempData = airTempReading.filter(
+            (item: any) => item.reading <=Range[1] && item.reading >= Range[0]
+          );
+          const Readings: number[] = filteredAirTempData.map((item: any) => item.reading);
+          const Timestamps: string[] = filteredAirTempData.map((item: any) => {
+            const formattedTime = dayjs(item.timestamp).format('HH:mm');
+            const formattedDate = dayjs(item.timestamp).format('DD MMM'); 
+            return `${formattedTime}, ${formattedDate}`;
+          });
+          setData((prev) =>
+            prev?.map((el: dataType) => {
+              if (el.parameter === Parameter) {
+                return {
+                  ...el,          // Spread the existing properties of 'el'
+                  reading: Readings,  // Update 'reading'
+                  timestamp: Timestamps,  // Update 'timestamp'
+                };
+              }
+              return el;  // Return the unchanged object if it doesn't match
+            })
+          );
+  }
+useEffect(() => {
+  const fetchData = async () => {
+    let data:dataType[]=[];
+    const endDate = dayjs().format('YYYY/MM/DD');
+    const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
+    for (let el of parameter_list) {
+        let tempObj: dataType = {} as dataType;
+      const oneWeekData = await axios.get<{ result: ReadingData[] }>(
+        `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${el}`
+      );
+      let Range=range
+      console.log(range[el][1])
+      const filteredData = oneWeekData.data.result.filter(
+        (item) => (item.obj.reading <=range[el][1] && range[el][0] <= item.obj.reading)
+    );     
+      Object.assign(tempObj, { ["parameter"]: el });
+      Object.assign(tempObj, { ['reading']: filteredData.map((item) => item.obj.reading) });
+      Object.assign(tempObj, { ['timestamp']: filteredData.map((item) => {
+            const formattedTime = dayjs(item.obj.timestamp).format('HH:mm');
+            const formattedDate = dayjs(item.obj.timestamp).format('DD MMM'); 
+            return `${formattedTime}, ${formattedDate}`;
+      }) 
+    });
+      Object.assign(tempObj, { ['limit']: range[el] });
+      Object.assign(tempObj, { ['header']: headers[el] });
+      Object.assign(tempObj, { ['label']: label[el] });
+      Object.assign(tempObj, { color: color[el] });
+      data.push(tempObj);
+    }
+    console.log(data);
+    setData(data)
+
+  };
+  getFarmData();
+  fetchData();
+}, [])
+
+
+
+
+  return (
+    <>
+      {/* Crop Details */}
+      <Card sx={{ padding: 2 }}>
+        <Box sx={{ padding: 2 }}>
+          <Typography variant="h5">Crop Details</Typography>
+          <Typography>
+            <b>Farm ID : {farm_id}</b>
+          </Typography>
+        </Box>
+        <Box
+          display="flex"
+          justifyContent="space-between"
+          flexDirection={{ xs: 'column', sm: 'row' }}
+          sx={{ borderRadius: 1, boxShadow: 1, backgroundColor: '#f5f5f5', padding: 2 }}
+        >
+          <Box sx={{ width: '100%' }}>
+            {farms.length > 0 ? (
+              farms.map((farm) => (
+                <Box key={farm.id}>
+                  <Typography>
+                    <b>Crop name : </b>
+                    {farm.crop_name}
+                  </Typography>
+                  {crop === 'Chilli' && (
+                    <>
+                      <Typography>
+                        <b>Sowing date : </b>
+                        {dayjs(farm.sowing_date).format('DD-MM-YYYY')}
+                      </Typography>
+                      <Typography>
+                        <b>Plantation date : </b>
+                        {dayjs(farm.plantation_date).format('DD-MM-YYYY')}
+                      </Typography>
+                    </>
+                  )}
+                  {crop === 'Grape' && (
+                    <Typography>
+                      <b>Pruning date : </b>
+                      {dayjs(farm.pruning_date).format('DD-MM-YYYY')}
+                    </Typography>
+                  )}
+                  <Typography>
+                    <b>Variety : </b>
+                    {farm.variety}
+                  </Typography>
+                  <Typography>
+                    <b>Crop registered date : </b>
+                    {dayjs(farm.createdAt).format('DD-MM-YYYY')}
+                  </Typography>
+                </Box>
+              ))
+            ) : (
+              <Typography>No farm data available.</Typography>
+            )}
+          </Box>
+          <Box sx={{ width: '100%' }}>
+            {farms.length > 0 ? (
+              farms.map((farm) => (
+                <Box key={farm.id}>
+                  {crop === 'Grape' && (
+                    <Typography>
+                      <b>Age of Crop : </b>
+                      {farm.age_of_crop} years
+                    </Typography>
+                  )}
+                  <Typography>
+                    <b>Spacing (R*P) : </b>
+                    {row}cm * {plant}cm
+                  </Typography>
+                  <Typography>
+                    <b>Plant population : </b>
+                    {farm.number_of_plants}
+                  </Typography>
+                  <Typography>
+                    <b>Number of rows : </b>
+                    {farm.number_of_rows}
+                  </Typography>
+                </Box>
+              ))
+            ) : (
+              <Typography>No farm data available.</Typography>
+            )}
+          </Box>
+        </Box>
+        {loading && <Loader />}
+      </Card>
+
+      {
+        data?.map(el=>{
+            return(
+                <Grid sx={{ marginTop: 1, width: '100%', borderRadius: 1, boxShadow: 5, backgroundColor: 'white' }}>
+                <Grid>
+                  <Typography sx={{ display: 'flex', justifyContent: 'center' }} variant="h5">
+                    {`${el.header}`}
+                  </Typography>
+                  <Button onClick={() => oneDayData(el.parameter,el.limit)} variant="outlined">
+                    {'1 Day'}
+                  </Button>
+        
+                  <Button onClick={() => oneWeekData(el.parameter,farm_id,el.limit)} variant="outlined">
+                    {'1 week'}
+                  </Button>
+                </Grid>
+        
+                <div style={{ margin: '5px', width: '100%', height: 'auto' }}>
+                  <LineChart
+                    series={[
+                      {
+                        data: el.reading || [],
+                        color: el.color,
+
+                      },
+                    ]}
+                    xAxis={[
+                      {
+                        scaleType: 'band',
+                        data: el.timestamp || [],
+                        label: 'Timestamp',
+                        labelStyle: {
+                          transform: 'translateY(80px)',
+                        },
+                        tickLabelStyle: {
+                          transform: 'rotate(-90deg) translate(-66px)',
+                        },
+                      },
+                    ]}
+                    yAxis={[
+                      {
+                        scaleType: 'linear',
+                        label: `${el.label}`,
+                      },
+                    ]}
+                    margin={ {bottom: 122} }
+                    sx={
+                     {
+                            [`.${axisClasses.left} .${axisClasses.label}`]: {
+                              transform: 'translateX(-9px)',
+                            },
+                          }
+                      
+                    }
+                    height={390}
+                  />
+                </div>
+              </Grid>
+            )
+        })
+      }
+    </>
+  );
+};
+
+export default IoTData;

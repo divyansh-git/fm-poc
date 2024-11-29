@@ -178,6 +178,7 @@ export const Home: React.FC = () => {
                     <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell>
                     <TableCell>
                       <Button
+                      
                         onClick={() => {
                           router.push(`/dashboard/farmReport/${farm?.farm_id}`);
                         }}
@@ -199,37 +200,6 @@ export const Home: React.FC = () => {
                     </Button>
                     </TableCell>
                   </TableRow>))}
-
-          {/* {currFarmer === null && !userfarms.length ? farms.map((farm) => (
-                  <TableRow key={farm.id}>
-                    <TableCell>{farm.farm_id}</TableCell>
-                    <TableCell>{farm.farm_name}</TableCell>
-                    <TableCell>{farm.crop_name}</TableCell>
-                    <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell>
-                    <TableCell>
-                      <Button
-                        onClick={() => {
-                          router.push(`/dashboard/farmReport/${farm?.farm_id}`);
-                        }}
-                        variant="contained"
-                        startIcon={<ViewIcon />}
-                      >
-                        View
-                      </Button>
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                      onClick={() => {
-                        router.push(`/dashboard/iotData/${farm?.farm_id}`);
-                      }}
-                      variant="contained"
-                      startIcon={<ViewIcon />}
-                    >
-                      IoT data
-                    </Button>
-                    </TableCell>
-                  </TableRow>
-                )):<></>} */}
           </TableBody>
         </Table>
       </Card>

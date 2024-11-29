@@ -17,18 +17,26 @@ interface FarmDetailsProps {
   farm_id: number;
 }
 
-interface DataItem {
-  reading: number;
+type DataItem = {
+  reading: number | {[key:string]:number};
   timestamp: string;
 }
 
 type ReadingData = {
     obj: {
-      reading: number;
-      timestamp: string;
+      reading: number | {[key:string]:number};
+      timestamp?: string;
     };
   };
-  
+
+  type OneDayReadingData = {
+    [key:string]:
+     [{
+      reading: number | {[key:string]:number};
+      timestamp?: string;
+     }
+    ]
+  }
 
 interface FarmData {
   id: number;
@@ -139,6 +147,8 @@ const range:RangeType={
 const parameter_list=[
     "rain_guage_readings","battery_voltage_readings","atmospheric_tempratrature_readings","atmospheric_pressure_redings","atmospheric_humidity_readings","soil_temprature_readings","lux_readings","wind_speed_readings","soil_moisture_reading_1","soil_moistre_readings_2","soil_humidity_readings","leaf_wetness_readings","solar_voltage_readings"
 ]
+
+
 const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [farms, setFarms] = useState<FarmData[]>([]);
@@ -152,32 +162,50 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
 
   const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     const endDate = dayjs().format('YYYY/MM/DD');
-  const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
-  const oneWeekData = await axios.get<{ result: ReadingData[] }>(
-      `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
-  );
-  const filteredData = oneWeekData.data.result.filter(
-    (item) => (item.obj.reading <= Range[1] && Range[0] <= item.obj.reading)
-);
-console.log(filteredData)
-const Readings = filteredData.map((item) => item.obj.reading);
-const Timestamps = filteredData.map((item) => {
+    const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
+
+    const oneWeekData = await axios.get<{ result: ReadingData[] }>(
+        `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
+    );
+        const filteredOneWeekData = oneWeekData.data.result.filter((item) => {
+          if (typeof item.obj.reading === 'object') {
+            const leafHumi = item.obj.reading["leaf_humi"];
+            
+            return (leafHumi <= range[Parameter][1] && leafHumi >= range[Parameter][0]);
+        }
+        else{
+          return (item.obj.reading <=range[Parameter][1] && range[Parameter][0] <= item.obj.reading)
+        }
+      });
+        console.log(filteredOneWeekData)
+
+        const Readings = filteredOneWeekData.map((item) => {
+          if (typeof item.obj.reading === 'object'){
+            const leafHumi = item.obj.reading["leaf_humi"];
+            return leafHumi;
+          }
+          else{
+            return item.obj.reading
+          }
+       });
+ 
+    const Timestamps = filteredOneWeekData.map((item) => {
     const formattedTime = dayjs(item.obj.timestamp).format('HH:mm');
     const formattedDate = dayjs(item.obj.timestamp).format('DD MMM');
     return `${formattedTime}, ${formattedDate}`;
-});
-  setData((prev) =>
-    prev?.map((el: dataType) => {
-      if (el.parameter === Parameter) {
-        return {
-          ...el,          // Spread the existing properties of 'el'
-          reading: Readings,  // Update 'reading'
-          timestamp: Timestamps,  // Update 'timestamp'
-        };
-      }
-      return el;  // Return the unchanged object if it doesn't match
-    })
-  );
+    });
+    setData((prev) =>
+      prev?.map((el: dataType) => {
+        if (el.parameter === Parameter) {
+          return {
+            ...el,          // Spread the existing properties of 'el'
+            reading: Readings,  // Update 'reading'
+            timestamp: Timestamps,  // Update 'timestamp'
+          };
+        }
+        return el;  // Return the unchanged object if it doesn't match
+      })
+    );
  
 }
 const getFarmData = async () => {
@@ -189,26 +217,47 @@ const getFarmData = async () => {
         setRow(response?.crop[0]?.row_spacing / 10);
         setPlant(response?.crop[0]?.plant_spacing / 10);
         setFarms(response?.crop);
-        const res = await fetchAllIoTData(farm_id);
+        const res = await axios.get<{ readings: OneDayReadingData }>(`https://fmserver.escorts.co.in/admin/farmer/farm/${farm_id}`, {
+          headers: {
+            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`
+          }
+        })
         console.log(res.data.readings)
         setReading(res.data.readings)
         
       }
-      setLoading(false);
+     
   } catch (err) {
       console.log("Failed to load data");
-      setLoading(false);
+     
   }
 };         
 
   const oneDayData  = (Parameter:string,Range:number[]) =>{
-          const airTempReading = reading[Parameter];
-          console.log(airTempReading)
-          const filteredAirTempData = airTempReading.filter(
-            (item: any) => item.reading <=Range[1] && item.reading >= Range[0]
-          );
-          const Readings: number[] = filteredAirTempData.map((item: any) => item.reading);
-          const Timestamps: string[] = filteredAirTempData.map((item: any) => {
+          const oneDayReading = reading[Parameter] || [];
+          console.log(oneDayReading)
+
+          const filteredOneDayData = oneDayReading.filter(
+            (item: any) =>{
+              if (typeof item.reading === 'object') {
+              const leafHumi = item.reading["leaf_humi"];
+              return leafHumi <= Range[1] && leafHumi >= Range[0];
+            } else {
+              return item.reading <= Range[1] && item.reading >= Range[0];
+            }
+          });
+          console.log(filteredOneDayData)
+          const Readings = filteredOneDayData.map((item: any) => {
+            if (typeof item.reading === 'object'){
+              const leafHumi = item.reading["leaf_humi"];
+              return leafHumi;
+            }
+            else{
+              return item.reading
+            }
+          });
+          console.log(Readings)
+          const Timestamps: string[] = filteredOneDayData.map((item: any) => {
             const formattedTime = dayjs(item.timestamp).format('HH:mm');
             const formattedDate = dayjs(item.timestamp).format('DD MMM'); 
             return `${formattedTime}, ${formattedDate}`;
@@ -228,9 +277,12 @@ const getFarmData = async () => {
   }
 useEffect(() => {
   const fetchData = async () => {
+    setLoading(true);
     let data:dataType[]=[];
     const endDate = dayjs().format('YYYY/MM/DD');
     const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
+    let filteredData: ReadingData[] = [];
+    let Readings: number[] = [];
     for (let el of parameter_list) {
         let tempObj: dataType = {} as dataType;
       const oneWeekData = await axios.get<{ result: ReadingData[] }>(
@@ -238,26 +290,45 @@ useEffect(() => {
       );
       let Range=range
       console.log(range[el][1])
-      const filteredData = oneWeekData.data.result.filter(
-        (item) => (item.obj.reading <=range[el][1] && range[el][0] <= item.obj.reading)
-    );     
-      Object.assign(tempObj, { ["parameter"]: el });
-      Object.assign(tempObj, { ['reading']: filteredData.map((item) => item.obj.reading) });
-      Object.assign(tempObj, { ['timestamp']: filteredData.map((item) => {
-            const formattedTime = dayjs(item.obj.timestamp).format('HH:mm');
-            const formattedDate = dayjs(item.obj.timestamp).format('DD MMM'); 
-            return `${formattedTime}, ${formattedDate}`;
-      }) 
-    });
+        filteredData = oneWeekData.data.result.filter((item) => {
+          if (typeof item.obj.reading === 'object') {
+            const leafHumi = item.obj.reading["leaf_humi"];
+            
+            return leafHumi <= Range[el][1] && leafHumi >= Range[el][0];
+        }
+        else{
+          return (item.obj.reading <=range[el][1] && range[el][0] <= item.obj.reading)
+        }
+      });
+        Readings = filteredData.map((item) => {
+          if (typeof item.obj.reading === 'object'){
+            const leafHumi = item.obj.reading["leaf_humi"];
+            return leafHumi;
+          }
+          else{
+            return item.obj.reading
+          }
+       });
+        const Timestamps = filteredData.map((item) => {
+        const formattedTime = dayjs(item.obj.timestamp).format('HH:mm');
+        const formattedDate = dayjs(item.obj.timestamp).format('DD MMM');
+        return `${formattedTime}, ${formattedDate}`;
+        });
+  
+      Object.assign(tempObj, { ['parameter']: el});
+      Object.assign(tempObj, { ['reading']:  Readings});
+      Object.assign(tempObj, { ['timestamp']:  Timestamps});
       Object.assign(tempObj, { ['limit']: range[el] });
       Object.assign(tempObj, { ['header']: headers[el] });
       Object.assign(tempObj, { ['label']: label[el] });
       Object.assign(tempObj, { color: color[el] });
       data.push(tempObj);
     }
+    
     console.log(data);
     setData(data)
-
+    setLoading(false);
+    
   };
   getFarmData();
   fetchData();
@@ -377,7 +448,7 @@ useEffect(() => {
                       {
                         data: el.reading || [],
                         color: el.color,
-
+                        
                       },
                     ]}
                     xAxis={[
@@ -405,9 +476,11 @@ useEffect(() => {
                             [`.${axisClasses.left} .${axisClasses.label}`]: {
                               transform: 'translateX(-9px)',
                             },
+                          
                           }
                       
                     }
+                    
                     height={390}
                   />
                 </div>

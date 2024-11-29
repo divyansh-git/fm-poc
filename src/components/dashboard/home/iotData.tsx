@@ -147,6 +147,8 @@ const range:RangeType={
 const parameter_list=[
     "rain_guage_readings","battery_voltage_readings","atmospheric_tempratrature_readings","atmospheric_pressure_redings","atmospheric_humidity_readings","soil_temprature_readings","lux_readings","wind_speed_readings","soil_moisture_reading_1","soil_moistre_readings_2","soil_humidity_readings","leaf_wetness_readings","solar_voltage_readings"
 ]
+
+
 const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [farms, setFarms] = useState<FarmData[]>([]);

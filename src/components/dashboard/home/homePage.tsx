@@ -153,7 +153,7 @@ export const Home: React.FC = () => {
         <Table stickyHeader>
           {!farms.length && currFarmer==null ? <caption>Crops are not mapped</caption> : null}
           {farms.length ==0 && currFarmer!=null ? <caption style={{textAlign:'center',marginTop:10}}>No farm Found</caption>:<></>}
-          <TableHead sx={{ position: 'sticky', top: 0 }}>
+          <TableHead sx={{ position: 'sticky', top: 0 , zIndex:999}}>
             <TableRow>
               <TableCell sx={{ fontWeight: 'bold' }} align="center" colSpan={6}>
                 Registered Crop
@@ -171,7 +171,7 @@ export const Home: React.FC = () => {
           <TableBody>
 
           {farms.map((farm) => (
-                  <TableRow key={farm.id}>
+                  <TableRow sx={{zIndex:1}} key={farm.id}>
                     <TableCell>{farm.farm_id}</TableCell>
                     <TableCell>{farm.farm_name}</TableCell>
                     <TableCell>{farm.crop_name}</TableCell>
@@ -189,7 +189,8 @@ export const Home: React.FC = () => {
                       </Button>
                     </TableCell>
                     <TableCell>
-                      <Button
+                      {farm.crop_name==="Grape" && <Button
+                      
                       onClick={() => {
                         router.push(`/dashboard/iotData/${farm?.farm_id}`);
                       }}
@@ -197,40 +198,9 @@ export const Home: React.FC = () => {
                       startIcon={<ViewIcon />}
                     >
                       IoT data
-                    </Button>
+                    </Button>}
                     </TableCell>
                   </TableRow>))}
-
-          {/* {currFarmer === null && !userfarms.length ? farms.map((farm) => (
-                  <TableRow key={farm.id}>
-                    <TableCell>{farm.farm_id}</TableCell>
-                    <TableCell>{farm.farm_name}</TableCell>
-                    <TableCell>{farm.crop_name}</TableCell>
-                    <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell>
-                    <TableCell>
-                      <Button
-                        onClick={() => {
-                          router.push(`/dashboard/farmReport/${farm?.farm_id}`);
-                        }}
-                        variant="contained"
-                        startIcon={<ViewIcon />}
-                      >
-                        View
-                      </Button>
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                      onClick={() => {
-                        router.push(`/dashboard/iotData/${farm?.farm_id}`);
-                      }}
-                      variant="contained"
-                      startIcon={<ViewIcon />}
-                    >
-                      IoT data
-                    </Button>
-                    </TableCell>
-                  </TableRow>
-                )):<></>} */}
           </TableBody>
         </Table>
       </Card>

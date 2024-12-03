@@ -10,7 +10,7 @@ import { Loader } from '@/components/loader/laoder';
 import dayjs, { Dayjs } from 'dayjs';
 import { fetchAllIoTData } from '@/lib/apifetch/fetchIoTData';
 import { LineChart } from '@mui/x-charts/LineChart';
-import { axisClasses } from '@mui/x-charts';
+import { axisClasses, BarChart } from '@mui/x-charts';
 import axios from 'axios';
 
 interface FarmDetailsProps {
@@ -115,7 +115,6 @@ const label:LabelType={
 
 const color:ColorType={
   rain_guage_readings:"#1f77b4",
-  battery_voltage_readings:"#bcbd22",
   atmospheric_tempratrature_readings:"red",
   atmospheric_pressure_redings:"blue",
   atmospheric_humidity_readings:"lightgreen",
@@ -126,15 +125,15 @@ const color:ColorType={
   soil_moistre_readings_2:"brown",
   soil_humidity_readings:"purple",
   leaf_wetness_readings:"green",
-  solar_voltage_readings:"pink"
+  solar_voltage_readings:"pink",
+  battery_voltage_readings:"#bcbd22",
 }
 
 const range:RangeType={
     rain_guage_readings:[0,2],
-    battery_voltage_readings:[0,20],
     atmospheric_tempratrature_readings:[0,60],
     atmospheric_pressure_redings:[850,1150],
-    atmospheric_humidity_readings:[0,500],
+    atmospheric_humidity_readings:[0,100],
     soil_temprature_readings:[0,60],
     lux_readings:[0,50000],
     wind_speed_readings:[0,20],
@@ -142,11 +141,14 @@ const range:RangeType={
     soil_moistre_readings_2:[0,40],
     soil_humidity_readings:[0,200],
     leaf_wetness_readings:[0,20],
-    solar_voltage_readings:[0,30]
+    solar_voltage_readings:[0,30],
+    battery_voltage_readings:[0,20],
 }
 const parameter_list=[
-    "rain_guage_readings","battery_voltage_readings","atmospheric_tempratrature_readings","atmospheric_pressure_redings","atmospheric_humidity_readings","soil_temprature_readings","lux_readings","wind_speed_readings","soil_moisture_reading_1","soil_moistre_readings_2","soil_humidity_readings","leaf_wetness_readings","solar_voltage_readings"
+    "rain_guage_readings","atmospheric_tempratrature_readings","atmospheric_pressure_redings","atmospheric_humidity_readings","soil_temprature_readings","lux_readings","wind_speed_readings","soil_moisture_reading_1","soil_moistre_readings_2","soil_humidity_readings","leaf_wetness_readings","solar_voltage_readings","battery_voltage_readings"
 ]
+
+
 const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [farms, setFarms] = useState<FarmData[]>([]);
@@ -155,8 +157,8 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
   const [plant, setPlant] = useState<number>();
     const [data,setData] = React.useState<dataType[]>()
   const [reading, setReading]= useState<ApiResponse>({})
-  const [airTemp, setAirTemp] = useState<number[]>([]);
-  const [airTempTimestamp, setAirTempTimestamp] = useState<string[]>([]);
+  const [rainData, setRainData] = useState<number[]>([]);
+  const [rainTimestamp, setRainTimestamp] = useState<string[]>([]);
 
   const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     const endDate = dayjs().format('YYYY/MM/DD');
@@ -313,6 +315,11 @@ useEffect(() => {
         return `${formattedTime}, ${formattedDate}`;
         });
   
+     if(el==="rain_guage_readings"){
+        setRainData(Readings)
+        setRainTimestamp(Timestamps)
+     }
+     else{
       Object.assign(tempObj, { ['parameter']: el});
       Object.assign(tempObj, { ['reading']:  Readings});
       Object.assign(tempObj, { ['timestamp']:  Timestamps});
@@ -321,6 +328,7 @@ useEffect(() => {
       Object.assign(tempObj, { ['label']: label[el] });
       Object.assign(tempObj, { color: color[el] });
       data.push(tempObj);
+     }
     }
     
     console.log(data);
@@ -423,6 +431,8 @@ useEffect(() => {
         {loading && <Loader />}
       </Card>
 
+      
+
       {
         data?.map(el=>{
             return(
@@ -486,6 +496,43 @@ useEffect(() => {
             )
         })
       }
+      <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '100%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
+                      <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
+                          <Typography sx={{padding:1, display: 'flex', justifyContent: 'center'}} variant="h5">Precipitation</Typography>
+                      </Grid> 
+                      <div style={{ width: '100%', height: 'auto', }}>
+                        <BarChart
+                          xAxis={[{ scaleType: 'band', data: rainTimestamp, label: "Timestamp" ,labelStyle: {
+                            transform: 'translateY(80px)',
+                          },
+                          tickLabelStyle: {
+                            transform: 'rotate(-90deg) translate(-66px)',
+                          },
+                        }]}
+                          yAxis={[{ scaleType: 'linear', label:"mm"}]}
+                          series={[
+                            
+                            { data: rainData,
+                              color: 'Blue',
+                              
+                              
+                            }
+                          ]}
+                          margin={ {bottom: 122} }
+                    sx={
+                     {
+                            [`.${axisClasses.left} .${axisClasses.label}`]: {
+                              transform: 'translateX(-9px)',
+                            },
+                          
+                          }
+                      
+                    }
+                          height={400}
+                          
+                          />
+                      </div>
+                    </Grid>
     </>
   );
 };

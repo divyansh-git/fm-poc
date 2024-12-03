@@ -454,10 +454,10 @@ export default function RegisterCrop() {
     type="text"
     value={field.value ?? ''}
     onChange={(e) => {
-     
+      // Allow numbers and decimal point
       const value = e.target.value;
       if (/^\d*\.?\d*$/.test(value)) {
-        field.onChange(e);  
+        field.onChange(e);  // Pass the valid value to the field
       }
     }}
   />
@@ -487,6 +487,7 @@ export default function RegisterCrop() {
   />
  )}
  />
+ 
  {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
  <Controller
  name="unit"

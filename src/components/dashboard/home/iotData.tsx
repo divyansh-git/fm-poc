@@ -100,10 +100,10 @@ const headers:HeadersType={
 const label:LabelType={
     rain_guage_readings:"mm",
     battery_voltage_readings:"Voltage",
-    atmospheric_tempratrature_readings:"°Celcius",
+    atmospheric_tempratrature_readings:"°Celsius",
     atmospheric_pressure_redings:"hPa",
     atmospheric_humidity_readings:"%RH",
-    soil_temprature_readings:"°Celcius",
+    soil_temprature_readings:"°Celsius",
     lux_readings:"w/m²",
     wind_speed_readings:"km/hr",
     soil_moisture_reading_1:"cb",

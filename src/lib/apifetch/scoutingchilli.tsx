@@ -2,7 +2,7 @@ import axios from "axios";
 export const saveScoutingChilli = async(scoutingdata:object) => {
     const authToken = localStorage.getItem('authToken');
     console.log(scoutingdata);
-    const res = await axios.post(`http://localhost:3302/scouting/chilli`, {
+    const res = await axios.post(`https://fdcserver.escortskubota.com/scouting/chilli`, {
         scoutingdata
     },{
       headers:{
@@ -15,7 +15,7 @@ export const saveScoutingChilli = async(scoutingdata:object) => {
 
   export const fetchCropStageChilli = async (crop_id: string, date: string) =>{
     const authToken = localStorage.getItem('authToken');
-    const res = await axios.get(`http://localhost:3302/scouting/chilli?crop_id=${crop_id}&date=${date}`,{
+    const res = await axios.get(`https://fdcserver.escortskubota.com/scouting/chilli?crop_id=${crop_id}&date=${date}`,{
     headers:{
       'Authorization':`bearer ${authToken}`
     }

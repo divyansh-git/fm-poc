@@ -40,15 +40,18 @@ const schema = zod.object({
   ndvi1: zod.coerce
     .number()
     .min(0.1, { message: 'NDVI 1 must be at least 0.1' })
-    .max(0.9, { message: 'NDVI 1 must not exceed 0.9' }),
+    .max(0.9, { message: 'NDVI 1 must not exceed 0.9' })
+    .optional(),
   ndvi2: zod.coerce
     .number()
     .min(0.1, { message: 'NDVI 1 must be at least 0.1' })
-    .max(0.9, { message: 'NDVI 1 must not exceed 0.9' }),
+    .max(0.9, { message: 'NDVI 1 must not exceed 0.9' })
+    .optional(),
   ndvi3: zod.coerce
     .number()
     .min(0.1, { message: 'NDVI 1 must be at least 0.1' })
-    .max(0.9, { message: 'NDVI 1 must not exceed 0.9' }),
+    .max(0.9, { message: 'NDVI 1 must not exceed 0.9' })
+    .optional(),
 }).passthrough();
 
 export type Values = zod.infer<typeof schema> & {

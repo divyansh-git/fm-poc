@@ -83,8 +83,12 @@ export default function Grape() {
 
 
   const cropStageOption = ['Transplanting' , 'Vegetative',  'Flowering and fruiting',  'Harvest & Post-harvest']
-  const diseaseOptions = ['Aphids', 'Thrips', 'Whitefly','Mites', 'Fruit borer', 'Pod borer','Leaf miner', 'Cutworms', 'Shoot and fruit borer','Jassids', 'Jassids', 'Anthracnose/Die-back','Fusarium wilt', 'Powdery mildew', 'Cercospora leaf spot','Alternaria blight', 'Collar rot', 'Sclerotinia rot','Bacterial leaf spot', 'Bacterial wilt', 'Bacterial soft rot','Grape leaf curl virus ', 'Tobacco mosaic virus', 'Cucumber mosaic virus','Tomato spotted wilt virus', 'Pepper vein banding virus', 'Grape veinal mottle virus'];
-  
+  // const diseaseOptions = ['Aphids', 'Thrips', 'Whitefly','Mites', 'Fruit borer', 'Pod borer','Leaf miner', 'Cutworms', 'Shoot and fruit borer','Jassids', 'Jassids', 'Anthracnose/Die-back','Fusarium wilt', 'Powdery mildew', 'Cercospora leaf spot','Alternaria blight', 'Collar rot', 'Sclerotinia rot','Bacterial leaf spot', 'Bacterial wilt', 'Bacterial soft rot','Grape leaf curl virus ', 'Tobacco mosaic virus', 'Cucumber mosaic virus','Tomato spotted wilt virus', 'Pepper vein banding virus', 'Grape veinal mottle virus'];
+  const diseaseOptions=['Mealybugs','Thrips','Grapevine flea beetle','Stem borer','Jassids','Aphids','Mites','Fruit flies','Stem girdler','Leafhoppers','Leaf eating catterpillars','Grape Leaf Roller & Folder',
+    'Powdery mildew','Downy mildew','Anthracnose','Black rot','Alternaria rot','Fusarium wilt','Botrytis bunch rot/ grey mold',
+    'Rust disease','Cercospora leaf spot','Bacterial canker','Crown gall','Pierce’s disease','Bacterial leaf spot',
+    'Grapevine fan leaf virus','Grapevine leafroll associated virus','Grapevine fleck virus','Grapevine virus A','Grapevine virus B'
+  ]
   
 
 

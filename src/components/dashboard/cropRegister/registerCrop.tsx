@@ -447,7 +447,21 @@ export default function RegisterCrop() {
  name="spacing_row"
  control={control}
  render={({ field }) => (
- <TextField slotProps={{htmlInput:{min:1}}} {...field} label="Crop Spacing (Row)" type="number" value={field.value ?? ''} />
+    <TextField
+    slotProps={{ htmlInput: { min: 1 } }}
+    {...field}
+    label="Crop Spacing (Row)"
+    type="text"
+    value={field.value ?? ''}
+    onChange={(e) => {
+     
+      const value = e.target.value;
+      if (/^\d*\.?\d*$/.test(value)) {
+        field.onChange(e);  
+      }
+    }}
+  />
+  
  )}
  />
  {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}
@@ -457,7 +471,20 @@ export default function RegisterCrop() {
  name="spacing_plant"
  control={control}
  render={({ field }) => (
- <TextField slotProps={{htmlInput:{min:1}}} {...field} label="Crop Spacing (Plant)" type="number" value={field.value ?? ''} />
+    <TextField
+    slotProps={{ htmlInput: { min: 1 } }}
+    {...field}
+    label="Crop Spacing (Plant)"
+    type="text"
+    value={field.value ?? ''}
+    onChange={(e) => {
+      // Allow numbers and decimal point
+      const value = e.target.value;
+      if (/^\d*\.?\d*$/.test(value)) {
+        field.onChange(e);  // Pass the valid value to the field
+      }
+    }}
+  />
  )}
  />
  {errors.spacing_row && <FormHelperText>{errors.spacing_row.message}</FormHelperText>}

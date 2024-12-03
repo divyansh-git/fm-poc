@@ -83,7 +83,7 @@ export default function Chilli() {
 
 
   const cropStageOption = ['Transplanting' , 'Vegetative',  'Flowering and fruiting',  'Harvest & Post-harvest']
-  const diseaseOptions = ['Aphids', 'Thrips', 'Whitefly','Mites', 'Fruit borer', 'Pod borer','Leaf miner', 'Cutworms', 'Shoot and fruit borer','Jassids', 'Jassids', 'Anthracnose/Die-back','Fusarium wilt', 'Powdery mildew', 'Cercospora leaf spot','Alternaria blight', 'Collar rot', 'Sclerotinia rot','Bacterial leaf spot', 'Bacterial wilt', 'Bacterial soft rot','Chilli leaf curl virus ', 'Tobacco mosaic virus', 'Cucumber mosaic virus','Tomato spotted wilt virus', 'Pepper vein banding virus', 'Chilli veinal mottle virus'];
+  const diseaseOptions = ['Aphids', 'Thrips', 'Whitefly','Mites', 'Fruit borer', 'Pod borer','Leaf miner', 'Cutworms', 'Shoot and fruit borer', 'Jassids', 'Anthracnose/Die-back','Fusarium wilt', 'Powdery mildew', 'Cercospora leaf spot','Alternaria blight', 'Collar rot', 'Sclerotinia rot','Bacterial leaf spot', 'Bacterial wilt', 'Bacterial soft rot','Chilli leaf curl virus ', 'Tobacco mosaic virus', 'Cucumber mosaic virus','Tomato spotted wilt virus', 'Pepper vein banding virus', 'Chilli veinal mottle virus'];
   
   useEffect(() => {
     const crop_id = watch('crop_id');

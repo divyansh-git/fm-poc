@@ -436,12 +436,13 @@ useEffect(() => {
       {
         data?.map(el=>{
             return(
-                <Grid sx={{ marginTop: 1, width: '100%', borderRadius: 1, boxShadow: 5, backgroundColor: 'white' }}>
-                <Grid>
+                <Grid sx={{ padding:2,marginTop: 1, width: '100%', borderRadius: 1, boxShadow: 5, backgroundColor: 'white' }}>
                   <Typography sx={{ display: 'flex', justifyContent: 'center' }} variant="h5">
                     {`${el.header}`}
                   </Typography>
-                  <Button onClick={() => oneDayData(el.parameter,el.limit)} variant="outlined">
+
+                <Grid sx={{display:'flex', justifyContent:'end'}}>
+                  <Button sx={{marginRight:"10px"}} onClick={() => oneDayData(el.parameter,el.limit)} variant="outlined">
                     {'1 Day'}
                   </Button>
         
@@ -450,13 +451,12 @@ useEffect(() => {
                   </Button>
                 </Grid>
         
-                <div style={{ margin: '5px', width: '100%', height: 'auto' }}>
+                <div style={{margin: '5px', width: '100%', height: 'auto' }}>
                   <LineChart
                     series={[
                       {
                         data: el.reading || [],
-                        color: el.color,
-                        
+                        color: el.color
                       },
                     ]}
                     xAxis={[

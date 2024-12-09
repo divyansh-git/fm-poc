@@ -162,18 +162,26 @@ export default function Grape() {
   
   useEffect(() => {
     if (isSubmitSuccessful) {
+      
+      const currentValues = watch();
+  
       reset({
+        crop_id: currentValues.crop_id, 
+        date: currentValues.date,       
+        crop_stage: currentValues.crop_stage, 
         row_number: undefined,
         plant_number: undefined,
         disease: [''],
         severity: [''],
-        ndvi1:undefined,
-        ndvi2:undefined,
-        ndvi3:undefined,
+        ndvi1: undefined,
+        ndvi2: undefined,
+        ndvi3: undefined,
       });
-      setDiseaseFields([{ disease: '', severity: '' }]);
+  
+      setDiseaseFields([{ disease: '', severity: '' }]); 
     }
-  }, [isSubmitSuccessful, reset]);
+  }, [isSubmitSuccessful, reset, watch]);
+  
 
   const addDiseaseField = () => {
     setDiseaseFields([...diseaseFields, { disease: '', severity: '' }]);

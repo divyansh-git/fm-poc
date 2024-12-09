@@ -133,7 +133,7 @@ const range:RangeType={
     rain_guage_readings:[0,2],
     atmospheric_tempratrature_readings:[0,60],
     atmospheric_pressure_redings:[850,1150],
-    atmospheric_humidity_readings:[0,100],
+    atmospheric_humidity_readings:[0,110],
     soil_temprature_readings:[0,60],
     lux_readings:[0,50000],
     wind_speed_readings:[0,20],

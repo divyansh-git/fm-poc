@@ -84,7 +84,7 @@ export const ScoutingOverview: React.FC = () => {
                 <TableCell>{farm.farm_name} ({farm.farm_id})</TableCell>
                 <TableCell>{farm.crop_name}</TableCell>
                 <TableCell>{farm.crop_stage}</TableCell>
-                <TableCell>{dayjs(farm.formatted_date).format('DD-MM-YYYY')}</TableCell>
+                <TableCell>{dayjs(farm.formatted_date).format('DD/MM/YYYY')}</TableCell>
                 <TableCell>{farm.record_count}</TableCell>
               </TableRow>)
 })}

@@ -78,7 +78,7 @@ export const CropOverview: React.FC = () => {
               <TableRow key={farm.id}>
                 <TableCell>{farm.farm_name} ({farm.farm_id})</TableCell>
                 <TableCell>{farm.crop_name}</TableCell>
-                <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell>
+                <TableCell>{dayjs(farm.updatedAt).format('DD/MM/YYYY')}</TableCell>
               </TableRow>)
 })}
           </TableBody>

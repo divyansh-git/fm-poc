@@ -85,7 +85,7 @@ export const FieldActivityOverview: React.FC = () => {
                 <TableCell>{farm.farm_name} ({farm.farm_id})</TableCell>
                 <TableCell>{farm.crop_name}</TableCell>
                 <TableCell>{farm.activity}</TableCell>
-                <TableCell>{dayjs(farm.formatted_date).format('DD-MM-YYYY')}</TableCell>
+                <TableCell>{dayjs(farm.formatted_date).format('DD/MM/YYYY')}</TableCell>
                
               </TableRow>)
 })}

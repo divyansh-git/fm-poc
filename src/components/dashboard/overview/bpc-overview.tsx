@@ -89,7 +89,7 @@ export const Overview: React.FC = () => {
               <TableCell>Farm Details</TableCell>
               <TableCell>Crop Name</TableCell>
               <TableCell>Updated By</TableCell>
-              <TableCell>Updated Date</TableCell>
+              <TableCell>Created Date</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

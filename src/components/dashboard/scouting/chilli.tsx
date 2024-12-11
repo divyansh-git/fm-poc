@@ -340,7 +340,7 @@ export default function Chilli() {
                 name="ndvi1"  
                 control={control}
                 render={({ field }) => (
-                  <TextField slotProps={{htmlInput:{min:0.1,max:0.9,step:0.1}}} 
+                  <TextField slotProps={{htmlInput:{min:0.1,max:0.9,step:0.01}}} 
                   {...field} label="NDVI 1" type="number" fullWidth value={field.value ?? ''} />
                 )}
               />
@@ -353,7 +353,7 @@ export default function Chilli() {
                 control={control}
                 
                 render={({ field }) => (
-                  <TextField slotProps={{htmlInput:{min:0.1,max:0.9,step:0.1}}}  {...field} label="NDVI 2" type="number" fullWidth value={field.value ?? ''} />
+                  <TextField slotProps={{htmlInput:{min:0.1,max:0.9,step:0.01}}}  {...field} label="NDVI 2" type="number" fullWidth value={field.value ?? ''} />
                 )}
               />
               {errors.ndvi2 && <FormHelperText>{errors.ndvi2.message}</FormHelperText>}
@@ -364,7 +364,7 @@ export default function Chilli() {
                 name="ndvi3"
                 control={control}
                 render={({ field }) => (
-                  <TextField slotProps={{htmlInput:{min:0.1,max:0.9,step:0.1}}}  {...field} label="NDVI 3" type="number" fullWidth value={field.value ?? ''} />
+                  <TextField slotProps={{htmlInput:{min:0.1,max:0.9,step:0.01}}}  {...field} label="NDVI 3" type="number" fullWidth value={field.value ?? ''} />
                 )}
               />
               {errors.ndvi3 && <FormHelperText>{errors.ndvi3.message}</FormHelperText>}

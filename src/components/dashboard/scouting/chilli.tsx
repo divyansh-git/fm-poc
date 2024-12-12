@@ -32,7 +32,7 @@ import { fetchCropStageChilli, saveScoutingChilli } from '@/lib/apifetch/scoutin
 const schema = zod.object({
   crop_id: zod.coerce.string().min(1, { message: 'Crop selection is required' }),
   date: zod.string().min(1, { message: 'Activity date is required' }),
-  crop_stage: zod.string().min(0, {message: 'At least one crop stage is required' }),
+  crop_stage: zod.string().min(1, {message: 'At least one crop stage is required' }),
   row_number: zod.coerce.number().min(1, { message: 'Number of row_number is required' }),
   plant_number: zod.coerce.number().min(1, { message: 'Number of plant_number is required' }),
   disease: zod.array(zod.string()),
@@ -65,7 +65,7 @@ export default function Chilli() {
   const [cropStage, setCropStage] = useState<string>()
   const [showDropdown, setShowDropdown] = useState(true);
 
-  const { control, handleSubmit, reset,setValue, watch, formState: { isSubmitSuccessful, errors } } = useForm<Values>({
+  const { control, handleSubmit, reset, setValue, watch, formState: { isSubmitSuccessful, errors } } = useForm<Values>({
     defaultValues: {
       crop_id: '',
       date: '',
@@ -153,19 +153,26 @@ export default function Chilli() {
   
   useEffect(() => {
     if (isSubmitSuccessful) {
+      
+      const currentValues = watch();
+  
       reset({
+        crop_id: currentValues.crop_id, 
+        date: currentValues.date,       
+        crop_stage: currentValues.crop_stage, 
         row_number: undefined,
         plant_number: undefined,
         disease: [''],
         severity: [''],
-        ndvi1:undefined,
-        ndvi2:undefined,
-        ndvi3:undefined,
+        ndvi1: undefined,
+        ndvi2: undefined,
+        ndvi3: undefined,
       });
-      setDiseaseFields([{ disease: '', severity: '' }]);
+  
+      setDiseaseFields([{ disease: '', severity: '' }]); 
     }
-  }, [isSubmitSuccessful, reset]);
-
+  }, [isSubmitSuccessful, reset, watch]);
+  
   const addDiseaseField = () => {
     setDiseaseFields([...diseaseFields, { disease: '', severity: '' }]);
   };
@@ -246,13 +253,7 @@ export default function Chilli() {
                control={control}
                render={({ field }) => (
                  <FormControl fullWidth>
-                   {/* <TextField {...field}  type="string" fullWidth value={cropStage} /> */}
-                   <InputLabel>Crop Stage</InputLabel>
-                   <Select {...field} label={`Crop stage`} value={field.value || cropStage || ''}>
-                       {cropStageOption.length > 0 ? cropStageOption.map((el) => (
-                         <MenuItem key={el} value={el}>{el}</MenuItem>
-                       )) : <MenuItem disabled>No crop stage options</MenuItem>}
-                     </Select>
+                   <TextField {...field}  type="string" fullWidth value={cropStage} />
                    {errors.crop_stage && <FormHelperText>{errors.crop_stage.message}</FormHelperText>}
                  </FormControl>
                )}

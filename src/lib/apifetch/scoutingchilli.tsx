@@ -23,3 +23,13 @@ export const saveScoutingChilli = async(scoutingdata:object) => {
   console.log(res);
   return res.data;
   }
+
+  export const fetchAllScoutingData = async ():Promise<any>=>{
+    const authToken = localStorage.getItem('authToken');
+    const res= await axios.get('https://fdcserver.escortskubota.com/scouting/allScoutingData',{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    return res.data;
+  }

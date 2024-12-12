@@ -11,17 +11,23 @@ import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';  
+import timezone from 'dayjs/plugin/timezone';  
 import { fetchAllCropBPC } from '@/lib/apifetch/bpc';
 import { Loader } from '@/components/loader/laoder';
 
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
 export interface FarmData {
   id: number;
-  farm_name:string;
+  farm_name: string;
   first_name: string;
   last_name: string;
   farm_id: number;
   updatedAt: string;
-  farm_type:string
+  farm_type: string;
+  bpc_date:string;
 }
 
 export const Overview: React.FC = () => {
@@ -69,14 +75,13 @@ export const Overview: React.FC = () => {
 
   return (
     <Box sx={{ padding: 2 }}>
-      <Card sx={{overflow:'scroll', height:'40vh'}} >
-        {/* <CardHeader  title="BPC History" /> */}
+      <Card sx={{ overflow: 'scroll', height: '40vh' }} >
         <Divider />
         <Table stickyHeader>
-        {!farms.length?<caption>No BCP data present</caption>:<></>}
-          <TableHead sx={{ position: 'sticky', top: 0}}>
+        {!farms.length ? <caption>No BCP data present</caption> : <></>}
+          <TableHead sx={{ position: 'sticky', top: 0 }}>
             <TableRow>
-              <TableCell sx={{fontWeight:'bold' }}  align="center" colSpan={4}>
+              <TableCell sx={{ fontWeight: 'bold' }} align="center" colSpan={4}>
                 BPC History
               </TableCell>
             </TableRow>
@@ -84,20 +89,21 @@ export const Overview: React.FC = () => {
               <TableCell>Farm Details</TableCell>
               <TableCell>Crop Name</TableCell>
               <TableCell>Updated By</TableCell>
-              <TableCell>Updated Date</TableCell>
+              <TableCell>Created Date</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {farms && farms.map((farm) => {
-              console.log(farm)
-              return(
-              <TableRow key={farm.id}>
-                <TableCell>{farm.farm_name} ({farm.farm_id})</TableCell>
-                <TableCell>{farm.farm_type}</TableCell>
-                <TableCell>{farm.first_name} {farm.last_name}</TableCell>
-                <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell>
-              </TableRow>)
-})}
+              console.log(farm);
+              return (
+                <TableRow key={farm.id}>
+                  <TableCell>{farm.farm_name} ({farm.farm_id})</TableCell>
+                  <TableCell>{farm.farm_type}</TableCell>
+                  <TableCell>{farm.first_name} {farm.last_name}</TableCell>
+                  <TableCell>{farm.bpc_date}</TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </Card>

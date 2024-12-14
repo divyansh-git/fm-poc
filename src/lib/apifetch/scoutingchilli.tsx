@@ -33,3 +33,14 @@ export const saveScoutingChilli = async(scoutingdata:object) => {
     })
     return res.data;
   }
+
+  export const fetchScoutingDataById = async (crop_id: number):Promise<any>=>{
+    const authToken = localStorage.getItem('authToken');
+    const res= await axios.get(`https://fdcserver.escortskubota.com/scouting/scoutingById?crop_id=${crop_id}`,{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    return res.data;
+  }
+

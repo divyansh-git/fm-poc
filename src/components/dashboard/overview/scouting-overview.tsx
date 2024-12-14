@@ -22,6 +22,7 @@ export interface FarmData {
   crop_stage:string;
   record_count:number;
   formatted_date: string;
+  date:string;
 }
 
 export const ScoutingOverview: React.FC = () => {
@@ -62,7 +63,7 @@ export const ScoutingOverview: React.FC = () => {
       <Card sx={{overflow:'scroll', height:'40vh'}}>
         <Divider />
         <Table stickyHeader>
-        {!farms.length?<caption>Crops are not mapped</caption>:<></>}
+        {!farms.length?<caption>Scouting has not been done yet.</caption>:<></>}
           <TableHead sx={{ position: 'sticky', top: 0}}>
           <TableRow>
               <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={5}>Scouting Details</TableCell>
@@ -84,7 +85,7 @@ export const ScoutingOverview: React.FC = () => {
                 <TableCell>{farm.farm_name} ({farm.farm_id})</TableCell>
                 <TableCell>{farm.crop_name}</TableCell>
                 <TableCell>{farm.crop_stage}</TableCell>
-                <TableCell>{dayjs(farm.formatted_date).format('DD/MM/YYYY')}</TableCell>
+                <TableCell>{dayjs(farm.date).format('DD/MM/YYYY')}</TableCell>
                 <TableCell>{farm.record_count}</TableCell>
               </TableRow>)
 })}

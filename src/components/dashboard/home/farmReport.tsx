@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import Card from '@mui/material/Card';
 import { fetchCropById} from '@/lib/apifetch/cropFetch';
 import { Box, Grid, Stack, width } from '@mui/system';
-import { Button, FormControl, InputLabel, MenuItem, Select, Typography } from '@mui/material';
+import { Button, Divider, FormControl, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { Loader } from '@/components/loader/laoder';
 import dayjs, { Dayjs } from 'dayjs';
 import { fetchNdviNdmi } from '@/lib/apifetch/report';
@@ -15,6 +15,13 @@ import { BarChart } from '@mui/x-charts/BarChart';
 import { DateCalendar, DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { axisClasses, ChartsReferenceLine, LineChart, PiecewiseColorLegend } from '@mui/x-charts';
+import { fetchScoutingDataById } from '@/lib/apifetch/scoutingchilli';
+import { fetchAllFieldActivity } from '@/lib/apifetch/farmactivitychilli';
+
+type DiseaseData = {
+  [key: string]: number; 
+};
+
 
 
 
@@ -39,14 +46,69 @@ interface FarmData {
     createdAt   : string;
   }
 
+  interface ScoutingData {
+    farm_id: number;
+    crop_name: string;
+    farm_name:string;
+    crop_stage:string;
+    record_count:number;
+    date:string;
+    formatted_date: string;
+  }
+
+  interface FieldActivityData {
+    farm_id: number;
+    crop_name: string;
+    farm_name:string;
+    activity:string;
+    formatted_date: string;
+    activity_date:string;
+    sub_activity:string;
+    implement:string;
+    count:string;
+    machinery_cost:string;
+    fuel_electricity_cost:string;
+    labour_cost:string;
+    depth_of_operation:string;
+    bed_preparation:string;
+    sowing_method:string;
+    seed_quality:string;
+    chemical_name:string;
+    brand_name:string;
+    chemical_quantity:string;
+    water_used:string;
+    method_of_application:string;
+    seedling_number:string;
+    irrigation_hours:string;
+    emmiter_numbers:string;
+    flow_rate:string;
+    sprayer_type:string;
+    accessories_cost:string;
+    quantity_harvested:string;
+    material_cost:string;
+    incidents:string;
+    storage_cost:string;
+    methodology:string;
+    manuring_type:string;
+    fertiliser_type:string;
+    growth_regulator:string;
+    nutrient:string;
+  }
+  
+  
+
   const FarmReport: React.FC<FarmDetailsProps> = ({ farm_id }) => {
 
 
     const [loading, setLoading] = useState<boolean>(false); 
     const [farms, setFarms] = useState<FarmData[]>([]);
+    const [fieldActivity, setFieldActivity] = useState<FieldActivityData[]>([]);
+    const [scoutingData, setScoutingData] = useState<ScoutingData[]>([]);
     const [crop, setCrop] = useState<String>()
     const [row, setRow] = useState<number>()
     const [plant, setPlant] = useState<number>()
+    const [area, setArea] = useState<number>()
+    const [location, setLocation] = useState<string[]>([])
     const [showNdvi, SetShowNdvi] = useState<boolean>(false);
     const [showNdmi, SetShowNdmi] = useState<boolean>(false);
     const [imageUrlNdvi, setimageUrlNdvi] = useState<string | undefined>(undefined);
@@ -60,29 +122,142 @@ interface FarmData {
     const [avgNdmi, setAvgNdmi] = useState<number[]>([]);
     const [dateNdvi, setDateNdvi] = useState<number[]>();
     const [avgNdvi, setAvgNdvi] = useState<number[]>([]);
+    const [diseaseDataArray, setDiseaseDataArray] = useState<DiseaseData[]>([]);
+
 
       useEffect(()=>{
         const farmName = farms[0]?.farm_name || "Unknown"; 
+        const farmid = farm_id;
+
+        const getFieldActivityData = async () => {
+          setLoading(true);
+          try {
+            const response = await fetchAllFieldActivity();
+            console.log(response);
+            
+            const removeNullValues = (obj: FieldActivityData): FieldActivityData => {
+              
+              const cleanedObject: FieldActivityData = Object.fromEntries(
+                Object.entries(obj).filter(([key, value]) => value !== null && value !== undefined)
+              ) as FieldActivityData;
+
+              return cleanedObject;
+            };
+            
+            
+            
+            const fieldActivityArray:FieldActivityData[]  = [];
+            if (response?.success) {
+              for(var i =0 ; i < response.farmActivity.length;i++){
+                  if(response.farmActivity[i].farm_id==farmid){
+                    const cleanedFarmActivity = removeNullValues(response.farmActivity[i]);
+                    console.log(cleanedFarmActivity)
+                    fieldActivityArray.push(cleanedFarmActivity)
+                  }
+              }
+              console.log(fieldActivityArray)
+              setFieldActivity(fieldActivityArray)
+
+            } else {
+              setFieldActivity([]);
+            }
+          } catch (error) {
+            console.error('Error fetching faild activity data:', error);
+            setFieldActivity([]);
+          } finally {
+            setLoading(false);
+          }
+        };
+
         const getFarmData = async() =>{
             setLoading(true);
-            const farmid = farm_id;
             
             
             try{
-              const response = await fetchCropById(farmid);
-              console.log(response)
-              if(response?.success){
+                const landData = await axios.get(`https://fmserver.escorts.co.in/admin/farmer/farmNoWS/${farm_id}`, {
+                  headers: {
+                    'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`
+                  }
+                })
+                const response = await fetchCropById(farmid);
+                console.log(response)
+                if(response?.success && landData.data.success){
                   setLoading(false)
                   setCrop(response?.crop[0]?.crop_name)
                   setRow(response?.crop[0]?.row_spacing/10)
                   setPlant(response?.crop[0]?.plant_spacing/10)
                   setFarms(response?.crop)
+                  setArea(landData.data.farmDetails.area)
+                  const latitude = landData.data.farmDetails.land_coordinates[0][1];
+                  const longitude =landData.data.farmDetails.land_coordinates[0][0];
+                  
+                  const location = await getLocationFromCoordinates(latitude, longitude);
+                  const locationArray = location.split(",")
+                  setLocation(locationArray)
+                      
                 }
            }
            catch(err){
             console.log("load to failed data")
            }
         }  
+
+        const getScoutingData = async() =>{
+          const crop_id = farm_id;
+          try{
+            const scoutingData = await fetchScoutingDataById(crop_id);
+            console.log(scoutingData)
+            console.log(scoutingData?.data.length)
+            
+            if(scoutingData?.success){
+              setScoutingData(scoutingData?.data)
+              console.log(scoutingData?.data)
+            }
+            
+            const diseaseDataArray: DiseaseData[] = [];
+
+            for (let i = 0; i < scoutingData?.data.length; i++) {
+              const diseaseDataObject: Record<string, number> = {};
+              const counts: Record<string, number> = {};
+              const diseaseData = scoutingData?.data[i].disease || "";
+              const severityData = scoutingData?.data[i].severity || "";
+            
+              const diseaseArray = diseaseData
+                .replace(/[{}"]/g, "")
+                .split(",")
+                .map((d: string) => d.trim());
+            
+              const severityArray = severityData
+                .replace(/[{}"]/g, "")
+                .split(",")
+                .map((d: string) => d.trim() === "" ? 0 : Number(d.trim()));
+            
+              for (let j = 0; j < diseaseArray.length; j++) {
+                const disease = diseaseArray[j];
+                const severity = severityArray[j];
+            
+                if (diseaseDataObject[disease] !== undefined) {
+                  diseaseDataObject[disease] += severity;
+                  counts[disease] += 1;
+                } else {
+                  diseaseDataObject[disease] = severity;
+                  counts[disease] = 1;
+                }
+              }
+    
+              for (const key in diseaseDataObject) {
+                diseaseDataObject[key] = diseaseDataObject[key] / counts[key];
+              }
+            
+              diseaseDataArray.push(diseaseDataObject);
+            }
+            
+            setDiseaseDataArray(diseaseDataArray);
+          }
+          catch(err){
+            console.log("load to failed data")
+           }
+        }
         
         const getNdvi = async() =>{
           try{
@@ -167,12 +342,14 @@ interface FarmData {
           }
         }
 
-
+        
+        getFieldActivityData();
         getFarmData()
         getNdmi()
         getNdvi()
         getAvgNdvi()
         getAvgNdmi()
+        getScoutingData()
         
       },[])
 
@@ -218,6 +395,31 @@ interface FarmData {
         getHistogramNdvi();
         getHistogramNdmi();
       }, [date]); 
+
+      async function getLocationFromCoordinates(
+        lat: number,
+        lng: number
+      ): Promise<string> {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
+        try {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`Error with the request: ${response.statusText}`);
+            }
+            const data: {
+                display_name: string;
+            } = await response.json();
+    
+            if (data && data.display_name) {
+                return data.display_name;
+            } else {
+                return 'Location not found';
+            }
+        } catch (error) {
+            console.error(error);
+            return 'Error fetching location';
+        }
+    }
       
 
       return (
@@ -235,12 +437,14 @@ interface FarmData {
                     {farms.length > 0 ? (
                         farms.map((farm) => (
                         <Box key={farm.id}>
+                            <Typography><b>Farm name : </b>{farm.farm_name}</Typography>
                             <Typography><b>Crop name : </b>{farm.crop_name}</Typography>
-                            {crop==='Chilli'&&<Typography><b>Sowing date : </b>{dayjs(farm.sowing_date).format('DD-MM-YYYY')}</Typography>}
-                            {crop==='Chilli'&&<Typography><b>Plantation date : </b>{dayjs(farm.plantation_date).format('DD-MM-YYYY')}</Typography>}
-                            {crop==='Grape'&&<Typography><b>Pruning date : </b>{dayjs(farm.pruning_date).format('DD-MM-YYYY')}</Typography>}
+                            <Typography><b>Farm area : </b>{Number(area?.toFixed(3))} acres</Typography>
+                            {crop==='Chilli'&& farm.sowing_date !== null &&<Typography><b>Sowing date : </b>{dayjs(farm.sowing_date).format('DD/MM/YYYY')}</Typography>}
+                            {crop==='Chilli'&& farm.plantation_date !== null && <Typography><b>Plantation date : </b>{dayjs(farm.plantation_date).format('DD/MM/YYYY')}</Typography>}
+                            {crop==='Grape'&& farm.pruning_date !== null &&<Typography><b>Pruning date : </b>{dayjs(farm.pruning_date).format('DD/MM/YYYY')}</Typography>}
                             <Typography><b>Variety : </b>{farm.variety}</Typography>
-                            <Typography><b>Crop registered date : </b>{dayjs(farm.createdAt).format('DD-MM-YYYY')}</Typography>
+                            <Typography><b>Crop registered date : </b>{dayjs(farm.createdAt).format('DD/MM/YYYY')}</Typography>
                         </Box>
                         ))
                     ) : (
@@ -255,6 +459,9 @@ interface FarmData {
                             <Typography><b>Spacing (R*P) : </b>{row}cm * {plant}cm</Typography>
                             <Typography><b>Plant polulation : </b>{farm.number_of_plants}</Typography>
                             <Typography><b>Number of rows : </b>{farm.number_of_rows}</Typography>
+                            
+                            <Typography><b>Location : </b>{location.slice(0, 2).join(', ')}</Typography>
+                            <Typography>{location.slice(2, -1).join(', ')}</Typography>
                         </Box>
                         ))
                     ) : (
@@ -468,7 +675,98 @@ interface FarmData {
               </Grid>
 
             </Grid>
+            <Box >
+              <Card sx={{overflow:'scroll', height:'40vh'}}>
+                <Divider />
+                <Table stickyHeader>
+                {!fieldActivity.length?<caption>Field activity has not been done yet.</caption>:<></>}
+                  <TableHead sx={{ position: 'sticky', top: 0}}>
+                  <TableRow>
+                      <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Date</TableCell>
+                      <TableCell>Activity</TableCell>
+                      <TableCell>Sub Activity</TableCell>
+                      <TableCell>Details</TableCell>
 
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {fieldActivity && fieldActivity
+                      .sort((a, b) => dayjs(a.activity_date).isBefore(dayjs(b.activity_date)) ? -1 : 1)
+                      .map((farm) => {
+                        console.log(farm);
+                        const excludedKeys = [
+                          'farm_id', 'activity_date', 'formatted_date', 'activity', 'farm_name', 'crop_name', 'sub_activity','date'
+                        ];
+
+                        const farmDetails = Object.entries(farm)
+                          .filter(([key, value]) => !excludedKeys.includes(key))
+                          .map(([key, value]) => {
+                            const formattedKey = key.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+                            return `${formattedKey} (${value})`;
+                          })
+                          .join(', ');
+
+                        return (
+                          <TableRow key={farm.farm_id}>
+                            <TableCell>{dayjs(farm.activity_date).format("DD/MM/YYYY")}</TableCell>
+                            <TableCell>{farm.activity}</TableCell>
+                            {farm.sub_activity ? (
+                              <TableCell>{farm.sub_activity}</TableCell>
+                            ) : (
+                              <TableCell>N/A</TableCell>
+                            )}
+                            <TableCell>{farmDetails}</TableCell>
+                          </TableRow>
+                        );
+                      })}
+                  </TableBody>
+
+                </Table>
+              </Card>
+            </Box>
+
+            <Box>
+            <Card sx={{overflow:'scroll', height:'40vh'}}>
+              <Divider />
+              <Table stickyHeader>
+              {!scoutingData.length?<caption>Scouting has not been done yet.</caption>:<></>}
+                <TableHead sx={{ position: 'sticky', top: 0}}>
+                <TableRow>
+                    <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={5}>Scouting Details</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Date</TableCell>
+                    <TableCell>Crop Stage</TableCell>
+                    <TableCell>Count</TableCell>
+                    <TableCell>Disease (Severity)</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+              {scoutingData.map((farm, index) => {
+                const diseaseObject = diseaseDataArray[index]; 
+                const diseases = diseaseObject
+                  ? Object.entries(diseaseObject)
+                      .map(([disease, severity]) => `${disease} (${severity.toFixed(0)}%)`)
+                      .join(", ")
+                  : "No Data";
+
+                return (
+                  <TableRow key={farm.farm_id}>
+                    <TableCell>{dayjs(farm.date).format("DD/MM/YYYY")}</TableCell>
+                    <TableCell>{farm.crop_stage}</TableCell>
+                    <TableCell>{farm.record_count}</TableCell>
+                    <TableCell>{diseases}</TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+
+              </Table>
+            </Card>
+          </Box>
 
           
         </>

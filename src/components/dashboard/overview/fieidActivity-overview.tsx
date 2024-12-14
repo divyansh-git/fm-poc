@@ -22,6 +22,7 @@ export interface FarmData {
   farm_name:string;
   activity:string;
   formatted_date: string;
+  activity_date:string;
 }
 
 
@@ -37,7 +38,7 @@ export const FieldActivityOverview: React.FC = () => {
         const response = await fetchAllFieldActivity();
         console.log(response);
         if (response?.success) {
-            console.log(response)
+            console.log(response?.farmActivity)
             setFarms(response?.farmActivity)
         } else {
           setError('Failed to fetch farm data');
@@ -63,7 +64,7 @@ export const FieldActivityOverview: React.FC = () => {
       <Card sx={{overflow:'scroll', height:'40vh'}}>
         <Divider />
         <Table stickyHeader>
-        {!farms.length?<caption>Crops are not mapped</caption>:<></>}
+        {!farms.length?<caption>Field activity has not been done yet.</caption>:<></>}
           <TableHead sx={{ position: 'sticky', top: 0}}>
           <TableRow>
               <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
@@ -78,14 +79,15 @@ export const FieldActivityOverview: React.FC = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {farms && farms?.map((farm) => {
+            {farms && farms
+              .sort((a, b) => dayjs(b.activity_date).isBefore(dayjs(a.activity_date)) ? -1 : 1).map((farm) => {
               console.log(farm)
               return(
               <TableRow key={farm.farm_id}>
                 <TableCell>{farm.farm_name} ({farm.farm_id})</TableCell>
                 <TableCell>{farm.crop_name}</TableCell>
                 <TableCell>{farm.activity}</TableCell>
-                <TableCell>{dayjs(farm.formatted_date).format('DD/MM/YYYY')}</TableCell>
+                <TableCell>{dayjs(farm.activity_date).format('DD/MM/YYYY')}</TableCell>
                
               </TableRow>)
 })}

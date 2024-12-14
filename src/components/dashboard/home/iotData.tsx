@@ -155,6 +155,8 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
   const [crop, setCrop] = useState<string>();
   const [row, setRow] = useState<number>();
   const [plant, setPlant] = useState<number>();
+  const [area, setArea] = useState<number>()
+    const [location, setLocation] = useState<string[]>([])
     const [data,setData] = React.useState<dataType[]>()
   const [reading, setReading]= useState<ApiResponse>({})
   const [rainData, setRainData] = useState<number[]>([]);
@@ -198,16 +200,41 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
       prev?.map((el: dataType) => {
         if (el.parameter === Parameter) {
           return {
-            ...el,          // Spread the existing properties of 'el'
-            reading: Readings,  // Update 'reading'
-            timestamp: Timestamps,  // Update 'timestamp'
+            ...el,         
+            reading: Readings,  
+            timestamp: Timestamps, 
           };
         }
-        return el;  // Return the unchanged object if it doesn't match
+        return el;  
       })
     );
  
 }
+async function getLocationFromCoordinates(
+  lat: number,
+  lng: number
+): Promise<string> {
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
+  try {
+      const response = await fetch(url);
+      if (!response.ok) {
+          throw new Error(`Error with the request: ${response.statusText}`);
+      }
+      const data: {
+          display_name: string;
+      } = await response.json();
+
+      if (data && data.display_name) {
+          return data.display_name;
+      } else {
+          return 'Location not found';
+      }
+  } catch (error) {
+      console.error(error);
+      return 'Error fetching location';
+  }
+}
+
 const getFarmData = async () => {
     setLoading(true);
     try {
@@ -224,7 +251,18 @@ const getFarmData = async () => {
         })
         console.log(res.data.readings)
         setReading(res.data.readings)
-        
+        const landData = await axios.get(`https://fmserver.escorts.co.in/admin/farmer/farmNoWS/${farm_id}`, {
+          headers: {
+            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`
+          }
+        })
+                  setArea(landData.data.farmDetails.area)
+                  const latitude = landData.data.farmDetails.land_coordinates[0][1];
+                  const longitude =landData.data.farmDetails.land_coordinates[0][0];
+                  
+                  const location = await getLocationFromCoordinates(latitude, longitude);
+                  const locationArray = location.split(",")
+                  setLocation(locationArray)
       }
      
   } catch (err) {
@@ -363,35 +401,22 @@ useEffect(() => {
             {farms.length > 0 ? (
               farms.map((farm) => (
                 <Box key={farm.id}>
+                  <Typography><b>Farm name : </b>{farm.farm_name}</Typography>
                   <Typography>
                     <b>Crop name : </b>
                     {farm.crop_name}
                   </Typography>
-                  {crop === 'Chilli' && (
-                    <>
-                      <Typography>
-                        <b>Sowing date : </b>
-                        {dayjs(farm.sowing_date).format('DD-MM-YYYY')}
-                      </Typography>
-                      <Typography>
-                        <b>Plantation date : </b>
-                        {dayjs(farm.plantation_date).format('DD-MM-YYYY')}
-                      </Typography>
-                    </>
-                  )}
-                  {crop === 'Grape' && (
-                    <Typography>
-                      <b>Pruning date : </b>
-                      {dayjs(farm.pruning_date).format('DD-MM-YYYY')}
-                    </Typography>
-                  )}
+                  <Typography><b>Farm area : </b>{Number(area?.toFixed(3))} acres</Typography>
+                  {crop==='Chilli'&& farm.sowing_date !== null &&<Typography><b>Sowing date : </b>{dayjs(farm.sowing_date).format('DD/MM/YYYY')}</Typography>}
+                  {crop==='Chilli'&& farm.plantation_date !== null && <Typography><b>Plantation date : </b>{dayjs(farm.plantation_date).format('DD/MM/YYYY')}</Typography>}
+                  {crop==='Grape'&& farm.pruning_date !== null &&<Typography><b>Pruning date : </b>{dayjs(farm.pruning_date).format('DD/MM/YYYY')}</Typography>}
                   <Typography>
                     <b>Variety : </b>
                     {farm.variety}
                   </Typography>
                   <Typography>
                     <b>Crop registered date : </b>
-                    {dayjs(farm.createdAt).format('DD-MM-YYYY')}
+                    {dayjs(farm.createdAt).format('DD/MM/YYYY')}
                   </Typography>
                 </Box>
               ))
@@ -421,6 +446,9 @@ useEffect(() => {
                     <b>Number of rows : </b>
                     {farm.number_of_rows}
                   </Typography>
+                  
+                  <Typography><b>Location : </b>{location.slice(0, 2).join(', ')}</Typography>
+                  <Typography>{location.slice(2, -1).join(', ')}</Typography>
                 </Box>
               ))
             ) : (

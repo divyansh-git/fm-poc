@@ -27,10 +27,10 @@ import FormHelperText from '@mui/material/FormHelperText';
 import { Crop, Cropnames, Variety } from '@/types/crop';
 import dayjs, { Dayjs } from 'dayjs';
 import { z as zod } from 'zod'
-import { LinearProgress } from '@mui/material';
+import { LinearProgress, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { Loader } from '@/components/loader/laoder';
 import { Box } from '@mui/system';
-import { saveFieldActivityChilli } from '@/lib/apifetch/farmactivitychilli';
+import { fetchAllFieldActivity, saveFieldActivityChilli } from '@/lib/apifetch/farmactivitychilli';
 // export const metadata = { title: `BPC | ${config.site.name}` } satisfies Metadata;
 // Define form data types
 const schema = zod.object({
@@ -48,6 +48,46 @@ interface DynamicDataItem {
   type: string;
   dropdown?: string[]; // Optional, since not all items may have a dropdown
 }
+
+interface FieldActivityData {
+  farm_id: number;
+  crop_name: string;
+  farm_name:string;
+  activity:string;
+  formatted_date: string;
+  activity_date:string;
+  sub_activity:string;
+  implement:string;
+  count:string;
+  machinery_cost:string;
+  fuel_electricity_cost:string;
+  labour_cost:string;
+  depth_of_operation:string;
+  bed_preparation:string;
+  sowing_method:string;
+  seed_quality:string;
+  chemical_name:string;
+  brand_name:string;
+  chemical_quantity:string;
+  water_used:string;
+  method_of_application:string;
+  seedling_number:string;
+  irrigation_hours:string;
+  emmiter_numbers:string;
+  flow_rate:string;
+  sprayer_type:string;
+  accessories_cost:string;
+  quantity_harvested:string;
+  material_cost:string;
+  incidents:string;
+  storage_cost:string;
+  methodology:string;
+  manuring_type:string;
+  fertiliser_type:string;
+  growth_regulator:string;
+  nutrient:string;
+}
+
 export default function RegisterCrop() {
   const [cropList, setCropList] = useState<Crop[]>([]);
   const [isPending, setIsPending] = useState<boolean>();
@@ -55,11 +95,12 @@ export default function RegisterCrop() {
   const [duplicateAlert, setDuplicateAlert] = useState<boolean>(false);
   const [failAlert, setFailAlert] = useState<boolean>(false);
   const [progress, setProgress] = useState<number>(0);
-  const [activityData, setActivityData] = useState<{ [key: string]: any }>({});  // contains total data of farm activites
-  const [subActivityData, setSubActivityData] = useState([]); // contains list of subactivity based on the activity selected
+  const [activityData, setActivityData] = useState<{ [key: string]: any }>({});  
+  const [subActivityData, setSubActivityData] = useState([]);
   const [isProgressVisible, setProgressVisible] = useState<boolean>(false); 
   const [dynamicData,setDynamicData] = useState<DynamicDataItem[]>([]);
   const [showSaveAlert,setSaveShowAlert]= useState<boolean>(false);
+  const [fieldActivity, setFieldActivity] = useState<FieldActivityData[]>([]);
 
   const { control, handleSubmit, reset, setValue, watch, formState, formState: { isSubmitSuccessful }, formState: { errors } } = useForm<Values>({
     defaultValues: {
@@ -121,6 +162,45 @@ useEffect(() => {
   };
   fetchDynamicData();
 }, [watch('sub_activity')]);
+
+useEffect(() => {
+  const getFieldActivityData = async () => {
+    const farmId= watch('crop_id')
+    try {
+      const response = await fetchAllFieldActivity();
+      console.log(response);
+      
+      const removeNullValues = (obj: FieldActivityData): FieldActivityData => {
+        
+        const cleanedObject: FieldActivityData = Object.fromEntries(
+          Object.entries(obj).filter(([key, value]) => value !== null && value !== undefined)
+        ) as FieldActivityData;
+
+        return cleanedObject;
+      };
+ 
+      const fieldActivityArray:FieldActivityData[]  = [];
+      if (response?.success) {
+        for(var i =0 ; i < response.farmActivity.length;i++){
+            if(response.farmActivity[i].farm_id==farmId){
+              const cleanedFarmActivity = removeNullValues(response.farmActivity[i]);
+              console.log(cleanedFarmActivity)
+              fieldActivityArray.push(cleanedFarmActivity)
+            }
+        }
+        console.log(fieldActivityArray)
+        setFieldActivity(fieldActivityArray)
+
+      } else {
+        setFieldActivity([]);
+      }
+    } catch (error) {
+      console.error('Error fetching faild activity data:', error);
+      setFieldActivity([]);
+    }
+  };
+  getFieldActivityData();
+}, [watch('crop_id')]);
 
 
 
@@ -292,11 +372,63 @@ useEffect(() => {
         Do you want to submit the data?
       </Alert>}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginTop: 1, marginBottom: 2 }}>
-        <Button onClick={() => setSaveShowAlert(true)} variant="contained">Submit</Button>
+        <Button sx={{marginRight:2}} onClick={() => setSaveShowAlert(true)} variant="contained">Submit</Button>
         {isPending && <Loader />}
       </Box>
       </Card>
     </form>
+    <Box marginTop={2}>
+              <Card sx={{overflow:'scroll', height:'40vh'}}>
+                <Divider />
+                <Table stickyHeader>
+                {!fieldActivity.length?<caption>Field activity has not been done yet.</caption>:<></>}
+                  <TableHead sx={{ position: 'sticky', top: 0}}>
+                  <TableRow>
+                      <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Date</TableCell>
+                      <TableCell>Activity</TableCell>
+                      <TableCell>Sub Activity</TableCell>
+                      <TableCell>Details</TableCell>
+
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {fieldActivity && fieldActivity
+                      .sort((a, b) => dayjs(a.activity_date).isBefore(dayjs(b.activity_date)) ? -1 : 1)
+                      .map((farm) => {
+                        console.log(farm);
+                        const excludedKeys = [
+                          'farm_id', 'activity_date', 'formatted_date', 'activity', 'farm_name', 'crop_name', 'sub_activity','date'
+                        ];
+
+                        const farmDetails = Object.entries(farm)
+                          .filter(([key, value]) => !excludedKeys.includes(key))
+                          .map(([key, value]) => {
+                            const formattedKey = key.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+                            return `${formattedKey} (${value})`;
+                          })
+                          .join(', ');
+
+                        return (
+                          <TableRow key={farm.farm_id}>
+                            <TableCell>{dayjs(farm.activity_date).format("DD/MM/YYYY")}</TableCell>
+                            <TableCell>{farm.activity}</TableCell>
+                            {farm.sub_activity ? (
+                              <TableCell>{farm.sub_activity}</TableCell>
+                            ) : (
+                              <TableCell>N/A</TableCell>
+                            )}
+                            <TableCell>{farmDetails}</TableCell>
+                          </TableRow>
+                        );
+                      })}
+                  </TableBody>
+
+                </Table>
+              </Card>
+            </Box>
     </>
   );
 }

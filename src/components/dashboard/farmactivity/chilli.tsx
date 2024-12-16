@@ -165,6 +165,7 @@ useEffect(() => {
 
 useEffect(() => {
   const getFieldActivityData = async () => {
+     setFieldActivity([]);
     const farmId= watch('crop_id')
     try {
       const response = await fetchAllFieldActivity();
@@ -432,4 +433,3 @@ useEffect(() => {
     </>
   );
 }
-// in training and pruning, staking,earthing there are no subactivites

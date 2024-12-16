@@ -103,7 +103,7 @@ export default function RegisterCrop() {
       }, 500)
       }
     };
-
+  
     // Fetch farms when a farmer is selected
     useEffect(() => {
       const currentFarmer = watch('currentFarmer');
@@ -124,7 +124,7 @@ export default function RegisterCrop() {
       fetchFarms();
       }
     }, [watch('currentFarmer')]);
-
+ 
     // Fetch crops when a farm is selected
     useEffect(() => {
       const currentFarm = watch('currentFarm');

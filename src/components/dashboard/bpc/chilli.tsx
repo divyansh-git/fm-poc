@@ -39,7 +39,7 @@ import {
 import {
   randomId,
 } from '@mui/x-data-grid-generator';
-import { TextField, Typography } from '@mui/material';
+import { Avatar, TextField, Typography } from '@mui/material';
 import Grid from '@mui/system/Grid';
 import { DatePicker } from '@mui/x-date-pickers';
 import dayjs, { Dayjs } from 'dayjs';
@@ -55,6 +55,7 @@ interface EditToolbarProps {
   ) => void,
   rowNumber: number,
   setShowAlert: (val: boolean) => void,
+  bpcUser:User
 }
 
 function customRows(inputRows: number, rowNumber: number) {
@@ -65,10 +66,19 @@ function customRows(inputRows: number, rowNumber: number) {
   }
   return temp;
 }
-
+function stringAvatar(name: string) {
+  return {
+    sx: {
+      bgcolor: 'lightblue',
+      cursor: 'pointer' 
+    },
+    children: `${name.split(' ')[0][0]}${name.split(' ')[1][0]}`,
+  };
+}
 
 function EditToolbar(props: EditToolbarProps) {
-  const { setRows, setRowModesModel, rowNumber, setShowAlert } = props;
+  const { setRows, setRowModesModel, rowNumber, setShowAlert,bpcUser } = props;
+  console.log(bpcUser);
   const [inputRows, setInputRows] = React.useState<number>(1);
   const handleClick = () => {
     const generatedRows = customRows(inputRows, rowNumber);
@@ -93,6 +103,7 @@ function EditToolbar(props: EditToolbarProps) {
       <Button color="primary" variant="contained" startIcon={<AddIcon />} onClick={handleClick}>Add Data</Button>
       <Button onClick={() => { setShowAlert(true) }} variant="contained" color="primary">Done Row</Button>
       <Typography style={{ marginLeft: 'auto', marginRight: '10px' }}>{`Current Row: ${rowNumber}`}</Typography>
+      {bpcUser&&<Avatar alt={`${bpcUser?.first_name} ${bpcUser?.last_name}`}  {...stringAvatar(`${bpcUser?.first_name} ${bpcUser?.last_name}`)} />}
     </GridToolbarContainer>
   );
 }
@@ -336,8 +347,10 @@ export default function Chilli() {
         setIsPending(false);
         if(res.length)
           {
-              const assing=await fetchUserFromId(res?.at(0)?.assignee)
+              console.log(res);
+              const assing=await fetchUserFromId(res?.at(0)?.Assignee)
               setBpcUser(assing);
+              console.log(assing)
           }
       }
     }
@@ -433,7 +446,7 @@ export default function Chilli() {
           toolbar: EditToolbar as GridSlots['toolbar']
         }}
         slotProps={{
-          toolbar: { setRows, setRowModesModel, rowNumber, setShowAlert, setRowNumber },
+          toolbar: { setRows, setRowModesModel, rowNumber, setShowAlert, setRowNumber,bpcUser },
         }}
         getRowClassName={(params) =>
           params.row.backgroundColor

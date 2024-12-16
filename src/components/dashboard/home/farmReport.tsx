@@ -487,7 +487,7 @@ interface FarmData {
                              </Card>
                              ) : 
                               (<Box display={'flex'} justifyContent={'center'}>
-                                <p><b>Featching NDVI... </b></p>
+                                <p><b>Fetching NDVI... </b></p>
                               </Box>)
                           ) : (
                             <></>
@@ -507,7 +507,7 @@ interface FarmData {
                             </Card>
                         ) : 
                         (<Box display={'flex'} justifyContent={'center'}>
-                          <p><b>Featching NDMI...</b> </p>
+                          <p><b>Fetching NDMI...</b> </p>
                         </Box>)
                         ) : (
                             <></>

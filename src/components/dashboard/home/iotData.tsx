@@ -475,7 +475,7 @@ useEffect(() => {
                   </Button>
         
                   <Button onClick={() => oneWeekData(el.parameter,farm_id,el.limit)} variant="outlined">
-                    {'1 week'}
+                    {'1 Week'}
                   </Button>
                 </Grid>
         

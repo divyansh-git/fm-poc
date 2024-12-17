@@ -23,10 +23,12 @@ import { fetchCrops } from '@/lib/apifetch/cropFetch';
 import FormHelperText from '@mui/material/FormHelperText';
 import { Crop } from '@/types/crop';
 import dayjs from 'dayjs';
-import { z as zod } from 'zod';
+import { arrayOutputType, z as zod } from 'zod';
 
 import { Loader } from '@/components/loader/laoder';
-import { fetchCropStageChilli, saveScoutingChilli } from '@/lib/apifetch/scoutingchilli';
+import { fetchScoutingChilli, saveScoutingChilli } from '@/lib/apifetch/scoutingchilli';
+import { Box } from '@mui/system';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 
 // Define form data types
 const schema = zod.object({
@@ -40,20 +42,32 @@ const schema = zod.object({
   ndvi1: zod.coerce
     .number()
     .min(0.1, { message: 'NDVI 1 must be at least 0.1' })
-    .max(0.9, { message: 'NDVI 1 must not exceed 0.9' }),
+    .max(1.0, { message: 'NDVI 1 must not exceed 1.0' }),
   ndvi2: zod.coerce
     .number()
     .min(0.1, { message: 'NDVI 1 must be at least 0.1' })
-    .max(0.9, { message: 'NDVI 1 must not exceed 0.9' }),
+    .max(1.0, { message: 'NDVI 1 must not exceed 1.0' }),
   ndvi3: zod.coerce
     .number()
     .min(0.1, { message: 'NDVI 1 must be at least 0.1' })
-    .max(0.9, { message: 'NDVI 1 must not exceed 0.9' }),
+    .max(1.0, { message: 'NDVI 1 must not exceed 1.0' }),
 }).passthrough();
 
 export type Values = zod.infer<typeof schema> & {
   [key: string]: any;
 };
+
+interface ScoutingData {
+  id:number
+  row_number:number
+  plant_number:number
+  ndvi1:number
+  ndvi2:number
+  ndvi3:number
+  disease: string[]
+  severity: string[]
+  updatedAt:string
+}
 
 export default function Chilli() {
   const [cropList, setCropList] = useState<Crop[]>([]);
@@ -64,6 +78,9 @@ export default function Chilli() {
   const [diseaseFields, setDiseaseFields] = useState([{ disease: '', severity: '' }]);
   const [cropStage, setCropStage] = useState<string>()
   const [showDropdown, setShowDropdown] = useState(true);
+  const [scoutingData, setScoutingData] = useState<ScoutingData[]>([])
+  const [showMessage, setShowMessage] = useState<boolean>(false);
+  const [showLoading, setShowLoading] = useState<boolean>(false);
 
   const { control, handleSubmit, reset, setValue, watch, formState: { isSubmitSuccessful, errors } } = useForm<Values>({
     defaultValues: {
@@ -86,31 +103,61 @@ export default function Chilli() {
   const diseaseOptions = ['Aphids', 'Thrips', 'Whitefly','Mites', 'Fruit borer', 'Pod borer','Leaf miner', 'Cutworms', 'Shoot and fruit borer', 'Jassids', 'Anthracnose/Die-back','Fusarium wilt', 'Powdery mildew', 'Cercospora leaf spot','Alternaria blight', 'Collar rot', 'Sclerotinia rot','Bacterial leaf spot', 'Bacterial wilt', 'Bacterial soft rot','Chilli leaf curl virus ', 'Tobacco mosaic virus', 'Cucumber mosaic virus','Tomato spotted wilt virus', 'Pepper vein banding virus', 'Chilli veinal mottle virus'];
   
   useEffect(() => {
+    setShowLoading(true)
+    setShowMessage(false)
+    setScoutingData([])
     const crop_id = watch('crop_id');
     const date = watch('date');
     if (crop_id && date) {
       setIsPending(true)
       console.log(crop_id, date);
-      const fetchOldCropStage = async () => {
-        const res = await fetchCropStageChilli(crop_id, date);
-        if (res?.data.length === 1) {
+      const fetchChilliScouting = async () => {
+        const res = await fetchScoutingChilli(crop_id, date);
+        console.log(res)
+        if (res.data.length >= 1) {
+          setShowLoading(false)
           const fetchedCropStage = res?.data[0].crop_stage;
           console.log(fetchedCropStage);
           setCropStage(fetchedCropStage);
+          setScoutingData(res.data);
           setShowDropdown(false);
           setValue('crop_stage', fetchedCropStage);
           setIsPending(false)
         } else {
+          setShowLoading(false)
+          setShowMessage(true)
           console.log("no");
           setValue('crop_stage','')
           setShowDropdown(true);
           setIsPending(false)
         }
       };
-      fetchOldCropStage();
+      fetchChilliScouting();
     }
   }, [watch('crop_id'), watch('date'), setValue]);
   
+
+  const fetchChilliScoutingData = async () => {
+    setShowLoading(true)
+    setShowMessage(false)
+    setScoutingData([])
+    const crop_id = watch('crop_id');
+    const date = watch('date');
+    console.log(crop_id)
+    console.log(date)
+    const res = await fetchScoutingChilli(crop_id, date);
+    if(res?.data.length >= 1) {
+      setShowLoading(false)
+      console.log("11")
+      setScoutingData(res.data)
+    }
+    else{
+      setShowLoading(false)
+      setShowMessage(true)
+      setScoutingData([])
+      console.log("faild to load previous data")
+    }
+  }
 
   useEffect(() => {
     const fetchCrop = async () => {
@@ -132,15 +179,11 @@ export default function Chilli() {
       console.log(res);
       if (res?.data?.success) {
         setSuccessAlert(true);
+        fetchChilliScoutingData();
         setTimeout(() => setSuccessAlert(false), 2000);
       } else {
         setFailAlert(true);
         setTimeout(() => setFailAlert(false), 2000);
-      }
-
-      if (res?.data?.duplicates) {
-        setDuplicateAlert(true);
-        setTimeout(() => setDuplicateAlert(false), 2000);
       }
     }
     catch (err) {
@@ -381,6 +424,53 @@ export default function Chilli() {
         </Grid>
         {isPending && <Loader />}
       </form>
+
+      <Box marginTop={1}>
+            <Card sx={{overflow:'scroll', height:'40vh'}}>
+              <Divider />
+              <Table stickyHeader>
+              {!scoutingData.length&&showMessage?<caption>Scouting has not been done yet.</caption>:<></>}
+              {showLoading?<caption>Loading...</caption>:<></>}
+                <TableHead sx={{ position: 'sticky', top: 0}}>
+                <TableRow>
+                    <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={6}>Scouting Details</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Row number</TableCell>
+                    <TableCell>Plant number</TableCell>
+                    <TableCell>NDMI 1</TableCell>
+                    <TableCell>NDMI 2</TableCell>
+                    <TableCell>NDMI 3</TableCell>
+                    <TableCell>Disease (Severity)</TableCell>
+
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                    {scoutingData && scoutingData
+                      .sort((a, b) => dayjs(b.updatedAt).isBefore(dayjs(a.updatedAt)) ? -1 : 1)
+                      .map((farm) => {
+                        return (
+                          <TableRow key={farm.id}>
+                            <TableCell>{farm.row_number}</TableCell>
+                            <TableCell>{farm.plant_number}</TableCell>
+                            <TableCell>{farm.ndvi1}</TableCell>
+                            <TableCell>{farm.ndvi2}</TableCell>
+                            <TableCell>{farm.ndvi3}</TableCell>
+                            <TableCell>
+                              {farm.disease
+                                .map((disease, index) => {
+                                  const severity = farm.severity[index];
+                                  return `${disease} (${severity}%)`; 
+                                })
+                                .join(', ')}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                  </TableBody>
+              </Table>
+            </Card>
+          </Box>
     </>
   );
 }

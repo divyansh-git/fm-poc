@@ -13,7 +13,7 @@ export const saveScoutingChilli = async(scoutingdata:object) => {
     return res;
   }
 
-  export const fetchCropStageChilli = async (crop_id: string, date: string) =>{
+  export const fetchScoutingChilli = async (crop_id: string, date: string) =>{
     const authToken = localStorage.getItem('authToken');
     const res = await axios.get(`https://fdcserver.escortskubota.com/scouting/chilli?crop_id=${crop_id}&date=${date}`,{
     headers:{
@@ -43,4 +43,5 @@ export const saveScoutingChilli = async(scoutingdata:object) => {
     })
     return res.data;
   }
+
 

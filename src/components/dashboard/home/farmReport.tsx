@@ -541,7 +541,7 @@ interface FarmData {
                                 
                                 scaleType: 'band',
                                 data: dateNdvi || [], 
-                                label: 'DATE',
+                                label: 'Date',
                                 labelStyle:{
                                   transform:'translateY(60px)'
                                 },
@@ -590,7 +590,7 @@ interface FarmData {
                                 
                                 scaleType: 'band',
                                 data: dateNdmi || [], 
-                                label: 'DATE',
+                                label: 'Date',
                                 labelStyle:{
                                   transform:'translateY(60px)'
                                 },
@@ -639,7 +639,7 @@ interface FarmData {
                       </Grid> 
                       <div style={{ width: '105%', height: 'auto', }}>
                         <BarChart
-                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "bins" }]}
+                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "Bins" }]}
                           yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
                           series={[
                             
@@ -661,7 +661,7 @@ interface FarmData {
                     </Grid> 
                     <div style={{ width: '105%', height: 'auto',}}>
                         <BarChart
-                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "bins" }]}
+                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "Bins" }]}
                           yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
                           series={[
                             { data: frequencyNdmi,

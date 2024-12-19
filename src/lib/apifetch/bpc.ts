@@ -71,3 +71,25 @@ export const fetchOldPrimaryData=async(crop_id:number|undefined):Promise<GridRow
 console.log(res.data?.bpc);
 return res.data?.bpc;
 }
+
+export const fetchBpcChilliDate=async(crop_id:number)=>{
+  const authToken = localStorage.getItem('authToken');
+  const res = await axios.get(`https://fdcserver.escortskubota.com/bpc/chilliDate?crop_id=${crop_id}&`,{
+  headers:{
+    'Authorization':`bearer ${authToken}`
+  }
+})
+console.log(res.data?.bpc);
+return res.data?.bpc;
+}
+
+export const fetchBpcGrapeDate=async(crop_id:number)=>{
+  const authToken = localStorage.getItem('authToken');
+  const res = await axios.get(`https://fdcserver.escortskubota.com/bpc/GrapeDate?crop_id=${crop_id}&`,{
+  headers:{
+    'Authorization':`bearer ${authToken}`
+  }
+})
+console.log(res.data?.bpc);
+return res.data?.bpc;
+}

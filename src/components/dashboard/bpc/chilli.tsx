@@ -14,7 +14,7 @@ import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import { fetchCrops } from '@/lib/apifetch/cropFetch';
 import { Crop } from '@/types/crop';
-import { saveBPCChilli, fetchOldBpcChilli } from '@/lib/apifetch/bpc';
+import { saveBPCChilli, fetchOldBpcChilli, fetchBpcChilliDate } from '@/lib/apifetch/bpc';
 import Alert from '@mui/material/Alert'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -39,9 +39,9 @@ import {
 import {
   randomId,
 } from '@mui/x-data-grid-generator';
-import { Avatar, TextField, Typography } from '@mui/material';
+import { Avatar, Badge, Card, CardHeader, TextField, Typography } from '@mui/material';
 import Grid from '@mui/system/Grid';
-import { DatePicker } from '@mui/x-date-pickers';
+import { DatePicker, PickersDay, PickersDayProps } from "@mui/x-date-pickers";
 import dayjs, { Dayjs } from 'dayjs';
 import { Loader } from '@/components/loader/laoder';
 import { User } from '@/types/user';
@@ -120,6 +120,7 @@ export default function Chilli() {
   const [isPending, setIsPending] = React.useState<boolean>();
   const [userId,setUserId] =React.useState<string>();
     const [bpcUser,setBpcUser] = React.useState<User>();
+    const [targetDates, setTargetDates] = React.useState<string[]>([])
   const coloumn: GridColDef[] = [
     {
       field: 'row_number',
@@ -317,6 +318,7 @@ export default function Chilli() {
     const fetchCropFunc = async () => {
       const res = await fetchCrops();
       const chiliCrops = res?.crop?.filter((crop: Crop) => crop.crop_name === 'Chilli');
+
       console.log(res);
       setCropList(chiliCrops);
       const user =await authClient.getUser();
@@ -357,6 +359,18 @@ export default function Chilli() {
     fetchOldData();
   }, [crop_id, date]);
 
+  useEffect(() => {
+    const fetchBpcDate = async () => {
+      console.log(crop_id);
+      if (crop_id != undefined ) {
+         const res = await fetchBpcChilliDate(crop_id);
+         const date = res.map((item: { bpc_date: string }) => item.bpc_date);
+         setTargetDates(date)
+      }
+    }
+    fetchBpcDate();
+  }, [crop_id]);
+
   const handleSubmitSave = async () => {
     setIsPending(true);
     const bpc_date: string | undefined = date?.format('DD/MM/YY');
@@ -381,6 +395,37 @@ export default function Chilli() {
     setRowNumber((prev) => (prev + 1));
     setShowAlert(false);
   }
+
+
+
+  const renderDayWithBadge = (
+    day: Dayjs,
+    selectedDates: Dayjs[] | null,
+    props: PickersDayProps<Dayjs>
+  ) => {
+    const isSpecialDate = targetDates.some((targetDate) =>
+      day.isSame(targetDate, "date")
+    );
+
+    return (
+      <Badge
+        badgeContent={isSpecialDate ? "" : null}
+        color="primary"
+        overlap="circular"
+        sx={{
+          "& .MuiBadge-badge": {
+            fontSize: "0.6rem", 
+            height: "10px",
+            minWidth: "10px", 
+            padding: "0", 
+          },
+        }}
+      >
+        <PickersDay {...props} />
+      </Badge>
+    );
+  };
+
   return (
     <Box
       sx={{
@@ -394,6 +439,12 @@ export default function Chilli() {
         }
       }}
     >
+      <Card>
+        <CardHeader
+          title="BPC Data"
+          subheader="Fill the Bio-Physical Data for the chilli crop"
+        />
+      </Card>
       <FormControl fullWidth>
         <Grid container spacing={2}>
           <Grid size={{ sm: 6, xs: 6 }}>
@@ -416,9 +467,18 @@ export default function Chilli() {
             </Select>
           </Grid>
           <Grid size={{ sm: 6, xs: 6 }}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker sx={{ width: "100%" }} label="BPC Date" onChange={(date) => setDate(date)} />
-            </LocalizationProvider>
+
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <DatePicker
+          sx={{ width: "100%" }}
+          label="BPC Date"
+          onChange={(date) => setDate(date)}
+          slots={{
+            day: (props) => renderDayWithBadge(props.day, null, props),
+          }}
+        />
+      </LocalizationProvider>
+
           </Grid>
         </Grid>
       </FormControl>

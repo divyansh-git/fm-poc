@@ -180,7 +180,7 @@ useEffect(() => {
                 name="plant_height"
                 control={control}
                 render={({ field }) => (
-                    <TextField slotProps={{htmlInput:{min:1}}} {...field} label="Plant Height" type="number" fullWidth value={field.value ?? ''} />
+                    <TextField slotProps={{htmlInput:{min:0.1,step:0.1}}} {...field} label="Plant Height" type="number" fullWidth value={field.value ?? ''} />
                 )}
                 />
               {errors.plant_height && <FormHelperText>{errors.plant_height.message}</FormHelperText>}
@@ -192,7 +192,7 @@ useEffect(() => {
                 name="plant_width"
                 control={control}
                 render={({ field }) => (
-                    <TextField slotProps={{htmlInput:{min:1}}} {...field} label="Plant Width" type="number" fullWidth value={field.value ?? ''} />
+                    <TextField slotProps={{htmlInput:{min:0.1,step:0.1}}} {...field} label="Plant Width" type="number" fullWidth value={field.value ?? ''} />
                 )}
                 />
               {errors.plant_width && <FormHelperText>{errors.plant_width.message}</FormHelperText>}
@@ -203,7 +203,7 @@ useEffect(() => {
                 name="girth_size"
                 control={control}
                 render={({ field }) => (
-                    <TextField slotProps={{htmlInput:{min:1}}} {...field} label="Girth size" type="number" fullWidth value={field.value ?? ''} />
+                    <TextField slotProps={{htmlInput:{min:0.1,step:0.1}}} {...field} label="Girth size" type="number" fullWidth value={field.value ?? ''} />
                 )}
                 />
               {errors.girth_size && <FormHelperText>{errors.girth_size.message}</FormHelperText>}

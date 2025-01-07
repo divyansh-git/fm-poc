@@ -165,10 +165,12 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
   const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     const endDate = dayjs().format('YYYY/MM/DD');
     const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
+    console.log("222")
 
     const oneWeekData = await axios.get<{ result: ReadingData[] }>(
         `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
     );
+    console.log("zzz")
         const filteredOneWeekData = oneWeekData.data.result.filter((item) => {
           if (typeof item.obj.reading === 'object') {
             const leafHumi = item.obj.reading["leaf_humi"];
@@ -274,6 +276,7 @@ const getFarmData = async () => {
   const oneDayData  = (Parameter:string,Range:number[]) =>{
           const oneDayReading = reading[Parameter] || [];
           console.log(oneDayReading)
+          console.log("111")
 
           const filteredOneDayData = oneDayReading.filter(
             (item: any) =>{
@@ -313,10 +316,13 @@ const getFarmData = async () => {
             })
           );
   }
+
+
 useEffect(() => {
   const fetchData = async () => {
     setLoading(true);
     let data:dataType[]=[];
+    console.log("aaa")
     const endDate = dayjs().format('YYYY/MM/DD');
     const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
     let filteredData: ReadingData[] = [];
@@ -326,7 +332,10 @@ useEffect(() => {
       const oneWeekData = await axios.get<{ result: ReadingData[] }>(
         `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${el}`
       );
+      console.log(`https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${el}`)
+      console.log(oneWeekData)
       let Range=range
+      console.log("bbb")
       console.log(range[el][1])
         filteredData = oneWeekData.data.result.filter((item) => {
           if (typeof item.obj.reading === 'object') {

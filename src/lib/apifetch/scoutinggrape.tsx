@@ -23,3 +23,14 @@ export const saveScoutingGrape = async(scoutingdata:object) => {
   console.log(res);
   return res.data;
   }
+
+
+  export const fetchScoutingGrapeDate = async (crop_id: string):Promise<any>=>{
+    const authToken = localStorage.getItem('authToken');
+    const res= await axios.get(`https://fdcserver.escortskubota.com/scouting/GrapeDate?crop_id=${crop_id}`,{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    return res.data;
+  }

@@ -4,6 +4,7 @@ import { paths } from '@/paths';
 export const navItems = [
   { key: 'Home', title: 'Home', href: paths.dashboard.Home, icon: 'chart-pie' },
   { key: 'ActivityOverview', title: 'Activity Overview', href: paths.dashboard.ActivityOverview, icon: 'chart-pie' },
+  // { key: 'compareFarm', title: 'Compare IoT Farm', href: paths.dashboard.compareFarm, icon: 'chart-pie' },
   { key: 'cropRegister', title: 'Register Crop', href: paths.dashboard.cropregister, icon: 'chart-pie' },
   {
     key: 'bpc',
@@ -31,6 +32,7 @@ export const navItems = [
       { key: 'grape', title: 'Grapes', href: paths.dashboard.scouting.grapes, icon: 'chart-pie' }
     ]
   }
+
 
   // { key: 'grape', title: 'Grape', href: paths.dashboard.grape, icon: 'users' },
   // { key: 'chilli', title: 'Chilli', href: paths.dashboard.grape, icon: 'users' },

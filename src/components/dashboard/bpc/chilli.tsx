@@ -365,6 +365,7 @@ export default function Chilli() {
       if (crop_id != undefined ) {
          const res = await fetchBpcChilliDate(crop_id);
          const date = res.map((item: { bpc_date: string }) => item.bpc_date);
+         console.log(res.map((item: { bpc_date: string }) => item.bpc_date))
          setTargetDates(date)
       }
     }

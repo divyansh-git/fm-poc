@@ -17,12 +17,12 @@ import { Button, FormControl, FormHelperText, Grid2, InputLabel, MenuItem, Outli
 import ViewIcon from '@mui/icons-material/RemoveRedEye';
 import { Grid } from '@mui/system';
 import { authClient } from '@/lib/auth/client';
-import { Crop } from '@/types/crop';
 import { Controller, useForm } from 'react-hook-form';
 import { Farm, Farmer } from '@/types/farm';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { fetchfarm, fetchfarmer } from '@/lib/apifetch/farmFetch';
 import { z as zod } from 'zod'
+import { fetchIoTData } from '@/lib/apifetch/report';
 
 export interface FarmData {
   id: number;
@@ -30,6 +30,18 @@ export interface FarmData {
   farm_name: string;
   farm_id: number;
   updatedAt: string;
+}
+
+interface Crop {
+  id: number;
+  farm_id: number;
+  farmer_id: string;
+  farm_name: string;
+  crop_name: string;
+}
+
+interface IotFarmData {
+  Iot_farm: number;
 }
 
 const schema = zod.object({
@@ -44,6 +56,8 @@ export const Home: React.FC = () => {
   const [userfarms, setUserFarms] = useState<FarmData[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [allIoTFarms, setAllIotFarms] = useState<number[]>([]);
+  const [iotFarms, setIotFarms] = useState<number[]>([]);
   const [currFarmer, setCurrFarmer] = React.useState<number | null>(null);
   const router = useRouter();
 
@@ -53,7 +67,22 @@ export const Home: React.FC = () => {
     currentFarmer: null,
     }, resolver: zodResolver(schema)
     });
-   
+  
+  useEffect(() => {
+    const getIotFarm = async () => {
+      try{
+        const IoTFarmData = await fetchIoTData()
+        console.log(IoTFarmData)
+        const IotFarms = IoTFarmData.data.results.map((item: IotFarmData) => item.Iot_farm);
+        console.log(IotFarms);
+        setAllIotFarms(IotFarms)
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+    getIotFarm()
+  },[])
 
   useEffect(() => {
     setUserFarms([])
@@ -66,7 +95,13 @@ export const Home: React.FC = () => {
         const response = await fetchCrops();
 
         if (currentFarmer=== null && response?.success) {
+          const farmIds = response.crop.map((crop: Crop) => crop.farm_id);
+          console.log(farmIds)
+          const IotfarmArray = allIoTFarms.filter((value) => farmIds.includes(value));
+          console.log(IotfarmArray)
+          setIotFarms(IotfarmArray)
           setFarms(response?.crop);
+          console.log(response)
         } 
         else if(currentFarmer!==null && response?.success){
           const filtered= response?.crop?.filter((e:any)=>e.farmer_id==currentFarmer)
@@ -86,7 +121,8 @@ export const Home: React.FC = () => {
       }
     };
     getFarmData();
-  }, [watch('currentFarmer')]);
+
+  }, [watch('currentFarmer'),allIoTFarms]);
   console.log(userfarms)
 
   const fetchFarmer = async (farmer: string) => {
@@ -189,7 +225,7 @@ export const Home: React.FC = () => {
                       </Button>
                     </TableCell>
                     <TableCell>
-                      {farm.crop_name==="Grape" && <Button
+                      {iotFarms.includes(farm.farm_id) && <Button
                       
                       onClick={() => {
                         router.push(`/dashboard/iotData/${farm?.farm_id}`);

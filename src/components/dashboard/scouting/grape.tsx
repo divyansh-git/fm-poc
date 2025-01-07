@@ -22,11 +22,12 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { fetchCrops } from '@/lib/apifetch/cropFetch';
 import FormHelperText from '@mui/material/FormHelperText';
 import { Crop } from '@/types/crop';
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import { z as zod } from 'zod';
-
+import { Avatar, Badge, Typography } from '@mui/material';
+import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
 import { Loader } from '@/components/loader/laoder';
-import {  fetchScoutingGrape, saveScoutingGrape } from '@/lib/apifetch/scoutinggrape';
+import {  fetchScoutingGrape, fetchScoutingGrapeDate, saveScoutingGrape } from '@/lib/apifetch/scoutinggrape';
 import { Box } from '@mui/system';
 import { Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 
@@ -71,6 +72,10 @@ interface ScoutingData {
   severity: string[]
   updatedAt:string
 }
+interface BPCDate {
+  date: string;
+}
+
 
 export default function Grape() {
   const [cropList, setCropList] = useState<Crop[]>([]);
@@ -84,6 +89,7 @@ export default function Grape() {
   const [scoutingData, setScoutingData] = useState<ScoutingData[]>([])
   const [showMessage, setShowMessage] = useState<boolean>(false);
   const [showLoading, setShowLoading] = useState<boolean>(false);
+  const [targetDates, setTargetDates] = React.useState<string[]>([])
 
   
 
@@ -237,6 +243,59 @@ export default function Grape() {
     setDiseaseFields(newFields);
   };
 
+
+  const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = (`0${date.getMonth() + 1}`).slice(-2); // Get month and ensure it's 2 digits
+    const day = (`0${date.getDate()}`).slice(-2); // Get day and ensure it's 2 digits
+
+    return `${year}-${month}-${day}`;
+  };
+
+  useEffect(() => {
+    const fetchBpcDate = async () => {
+      const farm_id = watch('crop_id')
+      console.log(watch('crop_id'))
+      if (farm_id != undefined ) {
+         const res = await fetchScoutingGrapeDate(farm_id);
+         console.log(res)
+         const formattedDates: string[] = res?.bpc?.map((item: BPCDate) => formatDate(item.date));
+         setTargetDates(formattedDates)
+      }
+    }
+    fetchBpcDate();
+  }, [watch('crop_id')]);
+
+  const renderDayWithBadge = (
+    day: Dayjs,
+    selectedDates: Dayjs[] | null,
+    props: PickersDayProps<Dayjs>
+  ) => {
+    const isSpecialDate = (targetDates || []).some((targetDate) =>
+      day.isSame(targetDate, "date")
+    );
+
+    return (
+      <Badge
+        badgeContent={isSpecialDate ? "" : null}
+        color="primary"
+        overlap="circular"
+        sx={{
+          "& .MuiBadge-badge": {
+            fontSize: "0.6rem", 
+            height: "10px",
+            minWidth: "10px", 
+            padding: "0", 
+          },
+        }}
+      >
+        <PickersDay {...props} />
+      </Badge>
+    );
+  };
+
+
   return (
     <>
      <form onSubmit={handleSubmit(onSubmit)}>
@@ -276,6 +335,9 @@ export default function Grape() {
                         label="Activity Date"
                         onChange={(date) => field.onChange(date ? date.toDate().toDateString() : null)}
                         value={field.value ? dayjs(field.value) : null}
+                        slots={{
+                          day: (props) => renderDayWithBadge(props.day, null, props),
+                        }}
                       />
                     </LocalizationProvider>
                   )}

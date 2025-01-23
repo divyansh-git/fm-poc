@@ -536,6 +536,7 @@ export default function Grape() {
                 height: "10px",
                 minWidth: "10px", 
                 padding: "0", 
+                backgroundColor: "#4FC978",
               },
             }}
           >

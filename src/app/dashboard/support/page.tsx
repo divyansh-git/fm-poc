@@ -22,24 +22,24 @@ export default function Page(): React.JSX.Element {
       console.log(token);
 
       if (!token) {
-        router.push('/error'); // Redirect if no token
+        router.push('/errors'); // Redirect if no token
         return;
       }
 
       try {
-        const response = await axios.get('http://localhost:3302/authenticate/roleAuth', {
+        const response = await axios.get('https://fdcserver.escortskubota.com/authenticate/roleAuth', {
           headers: { Authorization: `Bearer ${token}` },
         });
         console.log(response);
 
         if (response.data.message !== 'admin') {
-          router.push('/error'); // Redirect if not admin
+          router.push('/errors/notAuthorize'); // Redirect if not admin
         } else {
           setIsLoading(false); // Allow rendering
         }
       } catch (error) {
         console.error('Authorization check failed:', error);
-        router.push('/error'); // Redirect on error
+        router.push('/errors/notAuthorize'); // Redirect on error
       }
     };
 

@@ -24,9 +24,10 @@ export const paths = {
       chilli: '/dashboard/scouting/chilli',
       grapes: '/dashboard/scouting/grape',
     },
-    support : '/dashboard/support'
-    
-    
+    support : '/dashboard/support'  
   },
-  errors: { notFound: '/errors/not-found' },
+  errors: { 
+    notAuthorize: '/errors/notAuthorize/',
+    notFound: '/errors/notFound',
+   },
 } as const;

@@ -419,6 +419,7 @@ export default function Chilli() {
             height: "10px",
             minWidth: "10px", 
             padding: "0", 
+            backgroundColor: "#4FC978",
           },
         }}
       >

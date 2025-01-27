@@ -1,12 +1,52 @@
-import * as React from 'react';
-import type { Metadata } from 'next';
-import { config } from '@/config';
-import RegisterCrop from '@/components/dashboard/cropRegister/registerCrop';
+'use client';
 
-export const metadata = { title: `Register Crop | ${config.site.name}` } satisfies Metadata;
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+import { config } from '@/config';
+import { CompareIoTFarm } from '@/components/dashboard/compareFarm/compareIoTFarm';
+import axios from 'axios';
 
 export default function Page(): React.JSX.Element {
-  return (
-   <RegisterCrop/>
-  );
+  const router = useRouter();
+  const [isLoading, setIsLoading] = React.useState(true); // Loading state
+
+  React.useEffect(() => {
+    document.title = `Register Crop | ${config.site.name}`;
+  }, []);
+
+  React.useEffect(() => {
+    const checkAdminAccess = async () => {
+      const token = localStorage.getItem('authToken');
+      console.log(token);
+
+      if (!token) {
+        router.push('/error'); // Redirect if no token
+        return;
+      }
+
+      try {
+        const response = await axios.get('http://localhost:3302/authenticate/roleAuth', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        console.log(response);
+
+        if (response.data.message !== 'admin') {
+          router.push('/error'); // Redirect if not admin
+        } else {
+          setIsLoading(false); // Allow rendering
+        }
+      } catch (error) {
+        console.error('Authorization check failed:', error);
+        router.push('/error'); // Redirect on error
+      }
+    };
+
+    checkAdminAccess();
+  }, [router]);
+
+  if (isLoading) {
+    return <div>Loading...</div>; // Show loading indicator
+  }
+
+  return <CompareIoTFarm />;
 }

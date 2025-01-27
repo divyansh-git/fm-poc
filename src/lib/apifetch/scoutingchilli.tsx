@@ -26,7 +26,7 @@ export const saveScoutingChilli = async(scoutingdata:object) => {
 
   export const fetchAllScoutingData = async ():Promise<any>=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.get('https://fdcserver.escortskubota.com/scouting/allScoutingData',{
+    const res= await axios.get('http://localhost:3302/scouting/allScoutingData',{
       headers:{
         'Authorization':`bearer ${authToken}`
       }

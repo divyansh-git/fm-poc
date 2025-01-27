@@ -11,7 +11,7 @@ export const paths = {
     settings: '/dashboard/settings',
     cropregister:'/dashboard/cropRegister',
     ActivityOverview: '/dashboard/ActivityOverview',
-    // compareFarm:'/dashboard/compareFarm',
+    compareFarm:'/dashboard/compareFarm',
     bpc: {
       chilli: '/dashboard/bpc/chilli',
       grapes: '/dashboard/bpc/grape',
@@ -23,7 +23,9 @@ export const paths = {
     scouting: {
       chilli: '/dashboard/scouting/chilli',
       grapes: '/dashboard/scouting/grape',
-    }
+    },
+    support : '/dashboard/support'
+    
     
   },
   errors: { notFound: '/errors/not-found' },

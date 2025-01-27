@@ -17,6 +17,8 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { axisClasses, ChartsReferenceLine, LineChart, PiecewiseColorLegend } from '@mui/x-charts';
 import { fetchScoutingDataById } from '@/lib/apifetch/scoutingchilli';
 import { fetchAllFieldActivity } from '@/lib/apifetch/farmactivitychilli';
+import { Avatar, Badge} from '@mui/material';
+import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
 
 type DiseaseData = {
   [key: string]: number; 
@@ -422,6 +424,35 @@ interface FarmData {
     }
       
 
+      const renderDayWithBadge = (
+    day: Dayjs,
+    selectedDates: Dayjs[] | null,
+    props: PickersDayProps<Dayjs>
+  ) => {
+    const isSpecialDate = (dateNdvi || []).some((targetDate) =>
+      day.isSame(targetDate, "date")
+    );
+
+    return (
+      <Badge
+        badgeContent={isSpecialDate ? "" : null}
+        color="success"
+        overlap="circular"
+        sx={{
+          "& .MuiBadge-badge": {
+            fontSize: "0.6rem", 
+            height: "10px",
+            minWidth: "10px", 
+            padding: "0", 
+            backgroundColor: "#4FC978",
+          },
+        }}
+      >
+        <PickersDay {...props} />
+      </Badge>
+    );
+  };
+
       return (
         <>
               {/* Crop Details */}
@@ -533,7 +564,7 @@ interface FarmData {
                               {
                                 
                                 data: avgNdvi || [], 
-                                color: 'green',
+                                color: '#003152',
                               },
                             ]}
                             xAxis={[
@@ -582,7 +613,7 @@ interface FarmData {
                             series={[
                               {
                                 data: avgNdmi || [], 
-                                color: 'skyblue',
+                                color: '#003152',
                               },
                             ]}
                             xAxis={[
@@ -628,6 +659,9 @@ interface FarmData {
                   label="MM/DD/YYYY"
                   value={date}
                   onChange={(newDate) => setDate(newDate)}
+                  slots={{
+                    day: (props) => renderDayWithBadge(props.day, null, props),
+                  }}
                   />
               </LocalizationProvider>
               </Grid>
@@ -644,7 +678,7 @@ interface FarmData {
                           series={[
                             
                             { data: frequencyNdvi,
-                              color: 'green',
+                              color: '#003152',
                               
                               
                             }
@@ -665,7 +699,7 @@ interface FarmData {
                           yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
                           series={[
                             { data: frequencyNdmi,
-                              color: 'skyblue',
+                              color: '#003152',
                             }
                           ]}
                           height={400}

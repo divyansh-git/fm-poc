@@ -31,7 +31,8 @@ export const navItems = [
       { key: 'chilli', title: 'Chilli', href: paths.dashboard.scouting.chilli, icon: 'chart-pie' },
       { key: 'grape', title: 'Grapes', href: paths.dashboard.scouting.grapes, icon: 'chart-pie' }
     ]
-  }
+  },
+  { key: 'support', title: 'Farmer support', href: paths.dashboard.support, icon: 'chart-pie' },
 
 
   // { key: 'grape', title: 'Grape', href: paths.dashboard.grape, icon: 'users' },

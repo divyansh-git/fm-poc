@@ -23,7 +23,9 @@ export const paths = {
     scouting: {
       chilli: '/dashboard/scouting/chilli',
       grapes: '/dashboard/scouting/grape',
-    }
+    },
+    support : '/dashboard/support'
+    
     
   },
   errors: { notFound: '/errors/not-found' },

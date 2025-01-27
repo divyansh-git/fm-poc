@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation'; // Correct import for App Router
+import { useRouter } from 'next/navigation';
 import { config } from '@/config';
 import { CompareIoTFarm } from '@/components/dashboard/compareFarm/compareIoTFarm';
 import axios from 'axios';

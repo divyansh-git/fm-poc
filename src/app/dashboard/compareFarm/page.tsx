@@ -28,7 +28,7 @@ export default function Page(): React.JSX.Element {
         const response = await axios.get('https://fdcserver.escortskubota.com/authenticate/roleAuth', {
           headers: { Authorization: `Bearer ${token}` },
         });
-        console.log(response);
+        // console.log(response);
 
         if (response.data.message !== 'admin') {
           router.push('/errors'); // Redirect if not admin

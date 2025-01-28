@@ -7,6 +7,7 @@ import { CompareIoTFarm } from '@/components/dashboard/compareFarm/compareIoTFar
 import axios from 'axios';
 import Support from '@/components/dashboard/support/support';
 import { Loader } from '@/components/loader/laoder';
+import { checkAdminAccess } from '@/lib/apifetch/authRole';
 
 export default function Page(): React.JSX.Element {
   const router = useRouter();
@@ -15,35 +16,20 @@ export default function Page(): React.JSX.Element {
   React.useEffect(() => {
     document.title = `Register Crop | ${config.site.name}`;
   }, []);
-
+ 
   React.useEffect(() => {
-    const checkAdminAccess = async () => {
-      const token = localStorage.getItem('authToken');
-      console.log(token);
-
-      if (!token) {
-        router.push('/errors'); // Redirect if no token
-        return;
+    const redirectTo = async () => {
+      const redirectToPath = await checkAdminAccess();
+      console.log(redirectToPath)
+      if (redirectToPath==true) {
+        setIsLoading(false);
       }
-
-      try {
-        const response = await axios.get('https://fdcserver.escortskubota.com/authenticate/roleAuth', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        console.log(response);
-
-        if (response.data.message !== 'admin') {
-          router.push('/errors/notAuthorize'); // Redirect if not admin
-        } else {
-          setIsLoading(false); // Allow rendering
-        }
-      } catch (error) {
-        console.error('Authorization check failed:', error);
-        router.push('/errors/notAuthorize'); // Redirect on error
+      else{
+        router.push(redirectToPath); // Perform redirection based on the result
       }
     };
 
-    checkAdminAccess();
+    redirectTo();
   }, [router]);
 
   if (isLoading) {

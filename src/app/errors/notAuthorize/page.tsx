@@ -25,7 +25,7 @@ export default function NotAuthorize(): React.JSX.Element {
           />
         </Box>
         <Typography variant="h3" sx={{ textAlign: 'center' }}>
-          404: The page you are looking is only for admin
+          401: The page you are looking for is only accessible to admins.
         </Typography>
         {/* <Typography color="text.secondary" variant="body1" sx={{ textAlign: 'center' }}>
           You either tried some shady route or you came here by mistake. Whichever it is, try using the navigation

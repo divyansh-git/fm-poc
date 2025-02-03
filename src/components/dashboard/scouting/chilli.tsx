@@ -497,15 +497,15 @@ export default function Chilli() {
               {showLoading?<caption>Loading...</caption>:<></>}
                 <TableHead sx={{ position: 'sticky', top: 0}}>
                 <TableRow>
-                    <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={6}>Scouting Details</TableCell>
+                    <TableCell sx={{fontWeight:'bold', color: '#000000 !important'}}  align="center" colSpan={6}>Scouting Details</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell>Row number</TableCell>
-                    <TableCell>Plant number</TableCell>
-                    <TableCell>NDMI 1</TableCell>
-                    <TableCell>NDMI 2</TableCell>
-                    <TableCell>NDMI 3</TableCell>
-                    <TableCell>Disease (Severity)</TableCell>
+                    <TableCell sx={{color: '#000000 !important'}}>Row number</TableCell>
+                    <TableCell sx={{color: '#000000 !important'}}>Plant number</TableCell>
+                    <TableCell sx={{color: '#000000 !important'}}>NDMI 1</TableCell>
+                    <TableCell sx={{color: '#000000 !important'}}>NDMI 2</TableCell>
+                    <TableCell sx={{color: '#000000 !important'}}>NDMI 3</TableCell>
+                    <TableCell sx={{color: '#000000 !important'}}>Disease (Severity)</TableCell>
 
                   </TableRow>
                 </TableHead>

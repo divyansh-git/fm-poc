@@ -115,8 +115,10 @@ export default function Support(){
                 Status: {query.current_status}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Concerned Team: {query.concerned_team}
+                Concerned Team: <span style={{ fontWeight: 'bold' }}>{query.concerned_team.toLowerCase() === 'agro' ? 'Agro' : 'IoT'}</span>
               </Typography>
+
+
               <Typography variant="body2" color="text.secondary">
                 Created At: {query.chat[0].time}
               </Typography>

@@ -35,6 +35,7 @@ interface QueryIdProps {
 
     const [queriesData, setQueriesData] = React.useState<Query[]>([])
     const [replyText, setReplyText] = React.useState<string>('');
+    const [userId, setUserId] = React.useState<number>(0);
     const [loading, setLoading] = React.useState<boolean>(false);
 
     const handleReplyChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -85,7 +86,7 @@ interface QueryIdProps {
           });
           setReplyText('');
           if(updatedQueriesData!=undefined){
-            await UpdateQueriesDataByAdmin(id, updatedQueriesData)
+            await UpdateQueriesDataByAdmin(id, updatedQueriesData,userId)
           }
           console.log(updatedQueriesData)
         }
@@ -100,6 +101,7 @@ interface QueryIdProps {
           console.log(res?.data?.data);
           setQueriesData([res?.data?.data]);
           setLoading(false)
+          setUserId(res?.data?.data?.user_id)
         };
       
         let isMounted = true; // Flag to check if component is mounted
@@ -129,7 +131,7 @@ interface QueryIdProps {
           <Card key={query.id} sx={{ width: '100%', borderRadius: 2 }}>
             <CardHeader
               title={`Query ID: ${query.id}`}
-              subheader={`Status: ${query.current_status} | Team: ${query.concerned_team} | farmar ID : ${query.user_id}`}
+              subheader={`Status: ${query.current_status} | Team: ${query.concerned_team.toLowerCase() === 'agro' ? 'Agro' : 'IoT'} | farmar ID : ${query.user_id}`}
               />
             <CardContent>
               <Typography variant="body2" color="text.secondary">

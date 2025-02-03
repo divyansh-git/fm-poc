@@ -66,14 +66,14 @@ export const ScoutingOverview: React.FC = () => {
         {!farms.length?<caption>Scouting has not been done yet.</caption>:<></>}
           <TableHead sx={{ position: 'sticky', top: 0}}>
           <TableRow>
-              <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={5}>Scouting Details</TableCell>
+              <TableCell sx={{fontWeight:'bold', color: '#000000 !important'}}  align="center" colSpan={5}>Scouting Details</TableCell>
             </TableRow>
             <TableRow>
-              <TableCell>Farm Details</TableCell>
-              <TableCell>Crop Name</TableCell>
-              <TableCell>Crop Stage</TableCell>
-              <TableCell>Date</TableCell>
-              <TableCell>Count</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Farm Details</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Crop Name</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Crop Stage</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Date</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Count</TableCell>
               
             </TableRow>
           </TableHead>

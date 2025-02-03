@@ -81,15 +81,15 @@ export const Overview: React.FC = () => {
         {!farms.length ? <caption>No BCP data present</caption> : <></>}
           <TableHead sx={{ position: 'sticky', top: 0 }}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 'bold' }} align="center" colSpan={4}>
+              <TableCell sx={{ fontWeight: 'bold' ,color: '#000000 !important'}} align="center" colSpan={4}>
                 BPC History
               </TableCell>
             </TableRow>
             <TableRow>
-              <TableCell>Farm Details</TableCell>
-              <TableCell>Crop Name</TableCell>
-              <TableCell>Updated By</TableCell>
-              <TableCell>Created Date</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Farm Details</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Crop Name</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Updated By</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Created Date</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

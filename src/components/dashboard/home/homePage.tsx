@@ -191,17 +191,17 @@ export const Home: React.FC = () => {
           {farms.length ==0 && currFarmer!=null ? <caption style={{textAlign:'center',marginTop:10}}>No farm Found</caption>:<></>}
           <TableHead sx={{ position: 'sticky', top: 0 , zIndex:999}}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 'bold' }} align="center" colSpan={6}>
+              <TableCell sx={{ fontWeight: 'bold' ,color: '#000000 !important'}} align="center" colSpan={6}>
                 Registered Crop
               </TableCell>
             </TableRow>
             <TableRow>
-              <TableCell>Farm ID</TableCell>
-              <TableCell>Farm name</TableCell>
-              <TableCell>Crop Name</TableCell>
-              <TableCell>Created Date</TableCell>
-              <TableCell>View Details</TableCell>
-              <TableCell>IoT Data</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Farm ID</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Farm name</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Crop Name</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Created Date</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>View Details</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>IoT Data</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

@@ -67,13 +67,13 @@ export const FieldActivityOverview: React.FC = () => {
         {!farms.length?<caption>Field activity has not been done yet.</caption>:<></>}
           <TableHead sx={{ position: 'sticky', top: 0}}>
           <TableRow>
-              <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
+              <TableCell sx={{fontWeight:'bold', color: '#000000 !important'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
             </TableRow>
             <TableRow>
-              <TableCell>Farm Details</TableCell>
-              <TableCell>Crop Name</TableCell>
-              <TableCell>Activity</TableCell>
-              <TableCell>Date</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Farm Details</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Crop Name</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Activity</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Date</TableCell>
             
               
             </TableRow>

@@ -508,7 +508,7 @@ interface FarmData {
                 <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
                     <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                          <Typography sx={{padding:1}} variant="h5">NDVI</Typography>
+                          <Typography sx={{padding:1}} variant="h5">Vegetation maps</Typography>
                           <Button variant="contained" color='primary' onClick={()=>SetShowNdvi(true)}>View</Button>              
                       </Grid> 
                        <Grid >
@@ -518,7 +518,7 @@ interface FarmData {
                              </Card>
                              ) : 
                               (<Box display={'flex'} justifyContent={'center'}>
-                                <p><b>Fetching NDVI... </b></p>
+                                <p><b>Fetching Vegetation maps... </b></p>
                               </Box>)
                           ) : (
                             <></>
@@ -528,7 +528,7 @@ interface FarmData {
 
                     <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
                     <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                        <Typography sx={{padding:1}} variant="h5">NDMI</Typography>
+                        <Typography sx={{padding:1}} variant="h5">Moisture maps</Typography>
                         <Button variant="contained" color='primary' onClick={()=>SetShowNdmi(true)}>View</Button>              
                     </Grid> 
                     <Grid sx={{ width: '100%'}}>
@@ -538,7 +538,7 @@ interface FarmData {
                             </Card>
                         ) : 
                         (<Box display={'flex'} justifyContent={'center'}>
-                          <p><b>Fetching NDMI...</b> </p>
+                          <p><b>Fetching Moisture maps...</b> </p>
                         </Box>)
                         ) : (
                             <></>
@@ -556,7 +556,7 @@ interface FarmData {
               <Grid marginTop={2} display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
                     <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                          <Typography sx={{padding:1}} variant="h5">NDVI</Typography>
+                          <Typography sx={{padding:1}} variant="h5">Vegetation (Avg.)</Typography>
                       </Grid> 
                       <div style={{ width: '105%', height: 'auto' }}>
                           <LineChart
@@ -606,7 +606,7 @@ interface FarmData {
 
                     <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
                     <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                        <Typography sx={{padding:1}} variant="h5">NDMI</Typography>      
+                        <Typography sx={{padding:1}} variant="h5">Moisture (Avg.)</Typography>      
                     </Grid> 
                     <div style={{ width: '105%', height: 'auto' }}>
                           <LineChart
@@ -669,7 +669,7 @@ interface FarmData {
               <Grid  display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
                     <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                          <Typography sx={{padding:1}} variant="h5">NDVI</Typography>
+                          <Typography sx={{padding:1}} variant="h5">Vegetation</Typography>
                       </Grid> 
                       <div style={{ width: '105%', height: 'auto', }}>
                         <BarChart
@@ -691,7 +691,7 @@ interface FarmData {
 
                     <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
                     <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                        <Typography sx={{padding:1}} variant="h5">NDMI</Typography>      
+                        <Typography sx={{padding:1}} variant="h5">Moisture</Typography>      
                     </Grid> 
                     <div style={{ width: '105%', height: 'auto',}}>
                         <BarChart
@@ -716,13 +716,13 @@ interface FarmData {
                 {!fieldActivity.length?<caption>Field activity has not been done yet.</caption>:<></>}
                   <TableHead sx={{ position: 'sticky', top: 0}}>
                   <TableRow>
-                      <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
+                      <TableCell sx={{fontWeight:'bold', color: '#000000 !important'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>Date</TableCell>
-                      <TableCell>Activity</TableCell>
-                      <TableCell>Sub Activity</TableCell>
-                      <TableCell>Details</TableCell>
+                      <TableCell sx={{color: '#000000 !important'}}>Date</TableCell>
+                      <TableCell sx={{color: '#000000 !important'}}>Activity</TableCell>
+                      <TableCell sx={{color: '#000000 !important'}}>Sub Activity</TableCell>
+                      <TableCell sx={{color: '#000000 !important'}}>Details</TableCell>
 
                     </TableRow>
                   </TableHead>
@@ -769,13 +769,13 @@ interface FarmData {
               {!scoutingData.length?<caption>Scouting has not been done yet.</caption>:<></>}
                 <TableHead sx={{ position: 'sticky', top: 0}}>
                 <TableRow>
-                    <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={5}>Scouting Details</TableCell>
+                    <TableCell sx={{fontWeight:'bold', color: '#000000 !important'}}  align="center" colSpan={5}>Farm Scouting Details</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell>Date</TableCell>
-                    <TableCell>Crop Stage</TableCell>
-                    <TableCell>Count</TableCell>
-                    <TableCell>Disease (Severity)</TableCell>
+                    <TableCell sx={{color: '#000000 !important'}}>Date</TableCell>
+                    <TableCell sx={{color: '#000000 !important'}}>Crop Stage</TableCell>
+                    <TableCell sx={{color: '#000000 !important'}}>Count</TableCell>
+                    <TableCell sx={{color: '#000000 !important'}}>Disease (Severity)</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>

@@ -385,13 +385,13 @@ useEffect(() => {
                 {!fieldActivity.length?<caption>Field activity has not been done yet.</caption>:<></>}
                   <TableHead sx={{ position: 'sticky', top: 0}}>
                   <TableRow>
-                      <TableCell sx={{fontWeight:'bold'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
+                      <TableCell sx={{fontWeight:'bold', color: '#000000 !important'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>Date</TableCell>
-                      <TableCell>Activity</TableCell>
-                      <TableCell>Sub Activity</TableCell>
-                      <TableCell>Details</TableCell>
+                      <TableCell sx={{color: '#000000 !important'}}>Date</TableCell>
+                      <TableCell sx={{color: '#000000 !important'}}>Activity</TableCell>
+                      <TableCell sx={{color: '#000000 !important'}}>Sub Activity</TableCell>
+                      <TableCell sx={{color: '#000000 !important'}}>Details</TableCell>
 
                     </TableRow>
                   </TableHead>

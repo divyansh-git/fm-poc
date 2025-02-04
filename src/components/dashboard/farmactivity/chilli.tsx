@@ -88,7 +88,7 @@ interface FieldActivityData {
   nutrient:string;
 }
 
-export default function RegisterCrop() {
+export default function ChilliFieldActivity() {
   const [cropList, setCropList] = useState<Crop[]>([]);
   const [isPending, setIsPending] = useState<boolean>();
   const [successAlert, setSuccessAlert] = useState<boolean>(false);

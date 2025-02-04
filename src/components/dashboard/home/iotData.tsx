@@ -168,7 +168,7 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
     console.log("222")
 
     const oneWeekData = await axios.get<{ result: ReadingData[] }>(
-        `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
+        `https://fmserver.escorts.co.in/admin/farmer/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
     );
     console.log("zzz")
         const filteredOneWeekData = oneWeekData.data.result.filter((item) => {

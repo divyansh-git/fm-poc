@@ -126,6 +126,15 @@ interface FarmData {
     const [avgNdvi, setAvgNdvi] = useState<number[]>([]);
     const [diseaseDataArray, setDiseaseDataArray] = useState<DiseaseData[]>([]);
 
+    const colors = ['#003152', '#006182', '#0099b8', '#00b8f4', '#1be8ff', '#3dffff', '#64ffb3', '#9bff66', '#d1ff33', '#f7f728', '#ffb800', '#ff8000', '#ff4500', '#ff0800', '#e20000', '#b40000', '#800000', '#500000', '#2c0000', '#0a0000', '#003152'];
+
+const MyBarChartComponent = () => {
+  const seriesData = frequencyNdvi.map((data, index) => ({
+    data: [data],
+    color: colors[index % colors.length], // Assign a color per bar
+  }));
+}
+
 
       useEffect(()=>{
         const farmName = farms[0]?.farm_name || "Unknown"; 
@@ -368,6 +377,7 @@ interface FarmData {
             );
             console.log(histogramNdvi);
             if(histogramNdvi.data.histogram){
+              console.log(histogramNdvi.data.histogram)
                 setFrequencyNdvi(histogramNdvi.data.histogram)
                 setBinsNdvi(histogramNdvi.data.bins)
             }
@@ -673,14 +683,14 @@ interface FarmData {
                       </Grid> 
                       <div style={{ width: '105%', height: 'auto', }}>
                         <BarChart
-                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "Bins" }]}
+                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDVI" }]}
                           yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
                           series={[
                             
                             { data: frequencyNdvi,
                               color: '#003152',
                               
-                              
+            
                             }
                           ]}
                           height={400}
@@ -695,7 +705,7 @@ interface FarmData {
                     </Grid> 
                     <div style={{ width: '105%', height: 'auto',}}>
                         <BarChart
-                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "Bins" }]}
+                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDMI" }]}
                           yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
                           series={[
                             { data: frequencyNdmi,

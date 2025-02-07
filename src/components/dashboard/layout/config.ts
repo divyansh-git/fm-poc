@@ -7,6 +7,7 @@ export const navItems = [
   // { key: 'compareFarm', title: 'Compare IoT Farm', href: paths.dashboard.compareFarm, icon: 'chart-pie' },
   { key: 'cropRegister', title: 'Register Crop', href: paths.dashboard.cropregister, icon: 'chart-pie' },
   { key: 'support', title: 'Farmer support', href: paths.dashboard.support, icon: 'chart-pie' },
+  { key: 'enquiry', title: 'Tractor enquiry', href: paths.dashboard.enquiry, icon: 'chart-pie' },
   {
     key: 'bpc',
     title: 'BPC',

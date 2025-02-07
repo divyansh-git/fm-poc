@@ -41,7 +41,7 @@ export const fetchQueriesDataById = async (id:string) => {
   export const markQueryAsCompleted = async (queryId: string) => {
     try {
       const res = await axios.put(
-        `http://localhost:3301/newQueries/${queryId}`, 
+        `https://fmserver.escorts.co.in/newQueries/${queryId}`, 
         {}, // No body is needed for this request, just the headers.
         {
           headers: {

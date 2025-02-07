@@ -1,3 +1,5 @@
+import { Enquiry } from "./components/dashboard/enquiry/enquiry";
+
 export const paths = {
   home: '/',
   auth: { signIn: '/auth/sign-in', signUp: '/auth/sign-up', resetPassword: '/auth/reset-password' },
@@ -24,7 +26,8 @@ export const paths = {
       chilli: '/dashboard/scouting/chilli',
       grapes: '/dashboard/scouting/grape',
     },
-    support : '/dashboard/support'  
+    support : '/dashboard/support' ,
+    enquiry : '/dashboard/enquiry'  
   },
   errors: { 
     notAuthorize: '/errors/notAuthorize/',

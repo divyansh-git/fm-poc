@@ -36,3 +36,24 @@ export const fetchQueriesDataById = async (id:string) => {
     })
     return res;
   }
+
+
+  export const markQueryAsCompleted = async (queryId: string) => {
+    try {
+      const res = await axios.put(
+        `http://localhost:3301/newQueries/${queryId}`, 
+        {}, // No body is needed for this request, just the headers.
+        {
+          headers: {
+            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJudW1iZXIiOiI5OTc1MTg5ODA0IiwiaWQiOiIxNzciLCJpYXQiOjE3Mzg2NDgxMDF9.UqyB12RjN0fhvcUl45y7IW63d3gbEG44nxW_1lsPDfU`
+          }
+        }
+      );
+      console.log(res);
+      return res;
+    } catch (e) {
+      console.log(e);
+      throw e; // It's often useful to throw the error after logging it, especially for debugging.
+    }
+  }
+  

@@ -22,7 +22,6 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { fetchCrops, fetchvariety, saveCrop } from '@/lib/apifetch/cropFetch';
-import activityflow from './activityFlow';
 import FormHelperText from '@mui/material/FormHelperText';
 import { Crop, Cropnames, Variety } from '@/types/crop';
 import dayjs, { Dayjs } from 'dayjs';
@@ -30,7 +29,8 @@ import { z as zod } from 'zod'
 import { LinearProgress, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { Loader } from '@/components/loader/laoder';
 import { Box } from '@mui/system';
-import { fetchAllFieldActivity, saveFieldActivityChilli } from '@/lib/apifetch/farmactivitychilli';
+import { fetchGrapeFieldActivity, saveFieldActivityChilli, saveFieldActivityGrape } from '@/lib/apifetch/farmactivitychilli';
+import grapeActivityFlow from './grapeActivityFlow';
 // export const metadata = { title: `BPC | ${config.site.name}` } satisfies Metadata;
 // Define form data types
 const schema = zod.object({
@@ -65,7 +65,9 @@ interface FieldActivityData {
   depth_of_operation:string;
   bed_preparation:string;
   sowing_method:string;
-  seed_quality:string;
+  seed_quantity:string;
+  scions_number:string,
+  rootstocks_number:string,
   chemical_name:string;
   brand_name:string;
   chemical_quantity:string;
@@ -79,6 +81,7 @@ interface FieldActivityData {
   accessories_cost:string;
   quantity_harvested:string;
   material_cost:string;
+  pruning_type:string,
   incidents:string;
   storage_cost:string;
   methodology:string;
@@ -127,7 +130,7 @@ export default function GrapeFieldActivity() {
         }
       };
       fetchCrop();
-      setActivityData(()=>activityflow());
+      setActivityData(()=>grapeActivityFlow());
   }, []);
 
    // Fetch crops when a farm is selected
@@ -169,7 +172,7 @@ useEffect(() => {
      setFieldActivity([]);
     const farmId= watch('crop_id')
     try {
-      const response = await fetchAllFieldActivity();
+      const response = await fetchGrapeFieldActivity();
       console.log(response);
       
       const removeNullValues = (obj: FieldActivityData): FieldActivityData => {
@@ -211,7 +214,7 @@ useEffect(() => {
     setSaveShowAlert(false);
     try {
       console.log(data);
-      const res = await saveFieldActivityChilli(data);
+      const res = await saveFieldActivityGrape(data);
       console.log(res);
       if (res?.data?.success) {
         setSuccessAlert(true);

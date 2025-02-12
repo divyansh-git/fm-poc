@@ -30,7 +30,7 @@ import { z as zod } from 'zod'
 import { LinearProgress, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { Loader } from '@/components/loader/laoder';
 import { Box } from '@mui/system';
-import { fetchAllFieldActivity, saveFieldActivityChilli } from '@/lib/apifetch/farmactivitychilli';
+import {  fetchChilliFieldActivity, saveFieldActivityChilli } from '@/lib/apifetch/farmactivitychilli';
 // export const metadata = { title: `BPC | ${config.site.name}` } satisfies Metadata;
 // Define form data types
 const schema = zod.object({
@@ -65,7 +65,7 @@ interface FieldActivityData {
   depth_of_operation:string;
   bed_preparation:string;
   sowing_method:string;
-  seed_quality:string;
+  seed_quantity:string;
   chemical_name:string;
   brand_name:string;
   chemical_quantity:string;
@@ -168,7 +168,7 @@ useEffect(() => {
      setFieldActivity([]);
     const farmId= watch('crop_id')
     try {
-      const response = await fetchAllFieldActivity();
+      const response = await fetchChilliFieldActivity();
       console.log(response);
       
       const removeNullValues = (obj: FieldActivityData): FieldActivityData => {

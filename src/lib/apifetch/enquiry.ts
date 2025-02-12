@@ -10,4 +10,3 @@ export const fetchEnquiry = async () => {
     console.log(res);
     return res;
   }
-

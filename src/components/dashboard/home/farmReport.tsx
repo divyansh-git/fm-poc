@@ -74,7 +74,7 @@ interface FarmData {
     depth_of_operation:string;
     bed_preparation:string;
     sowing_method:string;
-    seed_quality:string;
+    seed_quantity:string;
     chemical_name:string;
     brand_name:string;
     chemical_quantity:string;
@@ -95,6 +95,8 @@ interface FarmData {
     fertiliser_type:string;
     growth_regulator:string;
     nutrient:string;
+    scions_number: string,
+    rootstocks_number: string
   }
   
   
@@ -755,7 +757,7 @@ const MyBarChartComponent = () => {
 
                         return (
                           <TableRow key={farm.farm_id}>
-                            <TableCell>{dayjs(farm.activity_date).format("DD/MM/YYYY")}</TableCell>
+                            <TableCell>{dayjs(farm.formatted_date).format("DD/MM/YYYY")}</TableCell>
                             <TableCell>{farm.activity}</TableCell>
                             {farm.sub_activity ? (
                               <TableCell>{farm.sub_activity}</TableCell>

@@ -27,9 +27,10 @@ import { z as zod } from 'zod';
 import { Avatar, Badge, Typography } from '@mui/material';
 import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
 import { Loader } from '@/components/loader/laoder';
-import {  fetchScoutingGrape, fetchScoutingGrapeDate, saveScoutingGrape } from '@/lib/apifetch/scoutinggrape';
-import { Box } from '@mui/system';
+import {  deleteScoutingGrapeData, editScoutingGrapeData, fetchScoutingGrape, fetchScoutingGrapeDate, saveScoutingGrape } from '@/lib/apifetch/scoutinggrape';
+import { Box, Stack } from '@mui/system';
 import { Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { DataGrid, GridColDef } from '@mui/x-data-grid';
 
 // Define form data types
 const schema = zod.object({
@@ -79,6 +80,7 @@ interface BPCDate {
 
 export default function Grape() {
   const [cropList, setCropList] = useState<Crop[]>([]);
+  const [rows, setRows] = useState<ScoutingData[]>([])
   const [isPending, setIsPending] = useState<boolean>();
   const [successAlert, setSuccessAlert] = useState<boolean>(false);
   const [duplicateAlert, setDuplicateAlert] = useState<boolean>(false);
@@ -109,6 +111,121 @@ export default function Grape() {
     resolver: zodResolver(schema),
   });
 
+  const columns: GridColDef<(typeof rows)[number]>[] = [
+    {
+      field: 'row_number',
+      headerName: 'Row number',
+      width: 150,
+      editable: true,
+      sortable: false,
+      disableColumnMenu: true,
+    },
+    {
+      field: 'plant_number',
+      headerName: 'Plant number',
+      width: 150,
+      editable: true,
+      sortable: false,
+      disableColumnMenu: true,
+    },
+    {
+      field: 'ndvi1',
+      headerName: 'NDMI 1',
+      width: 150,
+      type: 'number',
+      editable: true,
+      sortable: false,
+      disableColumnMenu: true,
+    },{
+      field: 'ndvi2',
+      headerName: 'NDMI 2',
+      type: 'number',
+      width: 150,
+      editable: true,
+      sortable: false,
+      disableColumnMenu: true,
+    },{
+      field: 'ndvi3',
+      headerName: 'NDMI 3',
+      type: 'number',
+      width: 150,
+      editable: true,
+      sortable: false,
+      disableColumnMenu: true,
+    },{
+      field: 'Disease (Severity)',
+      headerName: 'Disease (Severity)',
+      width: 400,
+      editable: false,
+      sortable: false,
+      disableColumnMenu: true,
+      valueGetter: (value, row) => {
+        return row.disease
+          .map((disease, index) => {
+            const severity = row.severity[index];
+            return `${disease} (${severity}%)`;
+          })
+          .join(', ') || '(';
+      },
+      
+    },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 180,
+      sortable: false,
+      disableColumnMenu: true,
+      renderCell: (params) => (
+        <Stack direction="row" spacing={1}>
+          <Button
+            variant="contained"
+            color="primary"
+            size="small"
+            sx={{ mt: 1 }}
+            onClick={() => handleGrapeEdit(params.row)}
+          >
+            Save
+          </Button>
+          <Button
+            variant="contained"
+            color="secondary"
+            size="small"
+            sx={{ mt: 1 }}
+            onClick={() => handleGrapeDelete(params.row)}
+          >
+            Delete
+          </Button>
+        </Stack>
+      ),
+    },
+    
+  ];
+
+  const handleGrapeEdit = async (row: ScoutingData) => {
+    try {
+        const response = await editScoutingGrapeData(row.id,row.row_number, row.plant_number,row.ndvi1, row.ndvi2, row.ndvi3)
+        console.log(response)
+    }
+    catch(err){
+      console.log(err)
+    }
+  };
+
+  const handleGrapeDelete = async(row: ScoutingData) => {
+    try{
+      const response = await deleteScoutingGrapeData(row.id)
+      console.log(response)
+      if (response.data.success==true) {
+        setRows((prevRows) => prevRows.filter((r) => r.id !== row.id));
+        setScoutingData((prevData) => prevData.filter((r) => r.id !== row.id));
+      }
+    }
+    catch(err)
+    {
+      console.log(err)
+    }
+  };
+
 
   const cropStageOption = ['Transplanting' , 'Vegetative',  'Flowering and fruiting',  'Harvest & Post-harvest']
   // const diseaseOptions = ['Aphids', 'Thrips', 'Whitefly','Mites', 'Fruit borer', 'Pod borer','Leaf miner', 'Cutworms', 'Shoot and fruit borer','Jassids', 'Jassids', 'Anthracnose/Die-back','Fusarium wilt', 'Powdery mildew', 'Cercospora leaf spot','Alternaria blight', 'Collar rot', 'Sclerotinia rot','Bacterial leaf spot', 'Bacterial wilt', 'Bacterial soft rot','Grape leaf curl virus ', 'Tobacco mosaic virus', 'Cucumber mosaic virus','Tomato spotted wilt virus', 'Pepper vein banding virus', 'Grape veinal mottle virus'];
@@ -121,6 +238,7 @@ export default function Grape() {
 
 
   useEffect(() => {
+    setRows([])
     setShowLoading(true)
     setShowMessage(false)
     setScoutingData([])
@@ -136,6 +254,7 @@ export default function Grape() {
           console.log(fetchedCropStage);
           setCropStage(fetchedCropStage);
           setShowDropdown(false);
+          setRows(res.data)
           setScoutingData(res.data)
           setValue('crop_stage', fetchedCropStage);
           setIsPending(false)
@@ -497,52 +616,30 @@ export default function Grape() {
         </Grid>
         {isPending && <Loader />}
       </form>
-      <Box marginTop={1}>
-            <Card sx={{overflow:'scroll', height:'40vh'}}>
-              <Divider />
-              <Table stickyHeader>
-              {!scoutingData.length&&showMessage?<caption>Scouting has not been done yet.</caption>:<></>}
-              {showLoading?<caption>Loading...</caption>:<></>}
-                <TableHead sx={{ position: 'sticky', top: 0}}>
-                <TableRow>
-                    <TableCell sx={{fontWeight:'bold', color: '#000000 !important'}}  align="center" colSpan={6}>Scouting Details</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell sx={{color: '#000000 !important'}}>Row number</TableCell>
-                    <TableCell sx={{color: '#000000 !important'}}>Plant number</TableCell>
-                    <TableCell sx={{color: '#000000 !important'}}>NDMI 1</TableCell>
-                    <TableCell sx={{color: '#000000 !important'}}>NDMI 2</TableCell>
-                    <TableCell sx={{color: '#000000 !important'}}>NDMI 3</TableCell>
-                    <TableCell sx={{color: '#000000 !important'}}>Disease (Severity)</TableCell>
-
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                    {scoutingData && scoutingData
-                      .sort((a, b) => dayjs(b.updatedAt).isBefore(dayjs(a.updatedAt)) ? -1 : 1)
-                      .map((farm) => {
-                        return (
-                          <TableRow key={farm.id}>
-                            <TableCell>{farm.row_number}</TableCell>
-                            <TableCell>{farm.plant_number}</TableCell>
-                            <TableCell>{farm.ndvi1}</TableCell>
-                            <TableCell>{farm.ndvi2}</TableCell>
-                            <TableCell>{farm.ndvi3}</TableCell>
-                            <TableCell>
-                              {farm.disease
-                                .map((disease, index) => {
-                                  const severity = farm.severity[index];
-                                  return `${disease} (${severity}%)`; 
-                                })
-                                .join(', ')}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                  </TableBody>
-
-              </Table>
-            </Card>
+      <Box sx={{ height: 400, width: '100%' }}>
+            <Grid sx={{ 
+              marginTop:'4px',
+              display: 'flex', 
+              justifyContent: 'center', 
+              alignItems: 'center', 
+              border: '1px solid gray',  // Adds a black border
+              padding: '8px 16px',        // Adds spacing inside the border
+              borderRadius: '8px', 
+            }}><Typography variant="h6" fontWeight="bold">
+            Scouting Details
+          </Typography></Grid>
+            <DataGrid
+              rows={rows}
+              columns={columns}
+              initialState={{
+                pagination: {
+                  paginationModel: {
+                    pageSize: 10,
+                  },
+                },
+              }}
+              pageSizeOptions={[10]}
+            />
           </Box>
     </>
   );

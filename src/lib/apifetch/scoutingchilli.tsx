@@ -54,4 +54,30 @@ export const saveScoutingChilli = async(scoutingdata:object) => {
     return res.data;
   }
 
+  export const editScoutingChilliData = async(id:number,row_number:number, plant_number:number,ndvi1:number, ndvi2:number, ndvi3:number) => {
+    const authToken = localStorage.getItem('authToken');
+    console.log(id);
+    const res = await axios.put(`https://fdcserver.escortskubota.com/scouting/ChilliEdit/${id}`, {
+      row_number, plant_number,ndvi1, ndvi2, ndvi3
+    },{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    console.log(res);
+    return res;
+  }
+
+  export const deleteScoutingChilliData = async (id: number)=>{
+    const authToken = localStorage.getItem('authToken');
+    const res= await axios.delete(`https://fdcserver.escortskubota.com/scouting/scoutingChilliDelete/${id}`,{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    return res;
+  }
+
+  
+
 

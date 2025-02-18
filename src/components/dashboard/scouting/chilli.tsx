@@ -113,7 +113,7 @@ export default function Chilli() {
       headerName: 'Row number',
       width: 150,
       editable: true,
-      sortable: false,
+      // sortable: false,
       disableColumnMenu: true,
     },
     {
@@ -223,10 +223,7 @@ export default function Chilli() {
           console.log(fetchedCropStage);
           setCropStage(fetchedCropStage);
           console.log(res.data)
-
           setRows(res.data)
-
-
           setScoutingData(res.data);
           setShowDropdown(false);
           setValue('crop_stage', fetchedCropStage);
@@ -249,21 +246,25 @@ export default function Chilli() {
     setShowLoading(true)
     setShowMessage(false)
     setScoutingData([])
+    setRows([])
     const crop_id = watch('crop_id');
     const date = watch('date');
     console.log(crop_id)
     console.log(date)
     const res = await fetchScoutingChilli(crop_id, date);
     if(res?.data.length >= 1) {
-      setShowLoading(false)
       console.log("11")
+      console.log(res.data)
       setScoutingData(res.data)
+      setRows(res.data)
+      setShowLoading(false)
     }
     else{
       setShowLoading(false)
       setShowMessage(true)
       setScoutingData([])
       console.log("faild to load previous data")
+      setRows([])
     }
   }
 
@@ -635,11 +636,11 @@ export default function Chilli() {
               initialState={{
                 pagination: {
                   paginationModel: {
-                    pageSize: 10,
+                    pageSize: 100,
                   },
                 },
               }}
-              pageSizeOptions={[10]}
+              pageSizeOptions={[100]}
             />
           </Box>
     </>

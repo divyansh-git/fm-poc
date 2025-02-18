@@ -117,7 +117,6 @@ export default function Grape() {
       headerName: 'Row number',
       width: 150,
       editable: true,
-      sortable: false,
       disableColumnMenu: true,
     },
     {
@@ -242,6 +241,7 @@ export default function Grape() {
     setShowLoading(true)
     setShowMessage(false)
     setScoutingData([])
+    setRows([])
     const crop_id = watch('crop_id');
     const date = watch('date');
     if (crop_id && date) {
@@ -256,6 +256,7 @@ export default function Grape() {
           setShowDropdown(false);
           setRows(res.data)
           setScoutingData(res.data)
+          setRows(res.data)
           setValue('crop_stage', fetchedCropStage);
           setIsPending(false)
         } else { 
@@ -276,6 +277,7 @@ export default function Grape() {
     setShowLoading(true)
     setShowMessage(false)
     setScoutingData([])
+    setRows([])
     const crop_id = watch('crop_id');
     const date = watch('date');
     console.log(crop_id)
@@ -285,11 +287,13 @@ export default function Grape() {
       setShowLoading(false)
       console.log("11")
       setScoutingData(res.data)
+      setRows(res.data)
     }
     else{
       setShowLoading(false)
       setShowMessage(true)
       setScoutingData([])
+      setRows([])
       console.log("faild to load previous data")
     }
   }
@@ -634,11 +638,11 @@ export default function Grape() {
               initialState={{
                 pagination: {
                   paginationModel: {
-                    pageSize: 10,
+                    pageSize: 100,
                   },
                 },
               }}
-              pageSizeOptions={[10]}
+              pageSizeOptions={[100]}
             />
           </Box>
     </>

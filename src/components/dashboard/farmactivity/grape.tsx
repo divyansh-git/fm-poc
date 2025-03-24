@@ -89,6 +89,7 @@ interface FieldActivityData {
   fertiliser_type:string;
   growth_regulator:string;
   nutrient:string;
+  description:string;
 }
 
 export default function GrapeFieldActivity() {

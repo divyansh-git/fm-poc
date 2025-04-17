@@ -168,43 +168,44 @@ useEffect(() => {
   fetchDynamicData();
 }, [watch('sub_activity')]);
 
-useEffect(() => {
-  const getFieldActivityData = async () => {
+const getFieldActivityData = async () => {
+  setFieldActivity([]);
+ const farmId= watch('crop_id')
+ try {
+   const response = await fetchGrapeFieldActivity();
+   console.log(response);
+   
+   const removeNullValues = (obj: FieldActivityData): FieldActivityData => {
+     
+     const cleanedObject: FieldActivityData = Object.fromEntries(
+       Object.entries(obj).filter(([key, value]) => value !== null && value !== undefined)
+     ) as FieldActivityData;
+
+     return cleanedObject;
+   };
+
+   const fieldActivityArray:FieldActivityData[]  = [];
+   if (response?.success) {
+     for(var i =0 ; i < response.farmActivity.length;i++){
+         if(response.farmActivity[i].farm_id==farmId){
+           const cleanedFarmActivity = removeNullValues(response.farmActivity[i]);
+           console.log(cleanedFarmActivity)
+           fieldActivityArray.push(cleanedFarmActivity)
+         }
+     }
+     console.log(fieldActivityArray)
+     setFieldActivity(fieldActivityArray)
+
+   } else {
      setFieldActivity([]);
-    const farmId= watch('crop_id')
-    try {
-      const response = await fetchGrapeFieldActivity();
-      console.log(response);
-      
-      const removeNullValues = (obj: FieldActivityData): FieldActivityData => {
-        
-        const cleanedObject: FieldActivityData = Object.fromEntries(
-          Object.entries(obj).filter(([key, value]) => value !== null && value !== undefined)
-        ) as FieldActivityData;
+   }
+ } catch (error) {
+   console.error('Error fetching faild activity data:', error);
+   setFieldActivity([]);
+ }
+};
 
-        return cleanedObject;
-      };
- 
-      const fieldActivityArray:FieldActivityData[]  = [];
-      if (response?.success) {
-        for(var i =0 ; i < response.farmActivity.length;i++){
-            if(response.farmActivity[i].farm_id==farmId){
-              const cleanedFarmActivity = removeNullValues(response.farmActivity[i]);
-              console.log(cleanedFarmActivity)
-              fieldActivityArray.push(cleanedFarmActivity)
-            }
-        }
-        console.log(fieldActivityArray)
-        setFieldActivity(fieldActivityArray)
-
-      } else {
-        setFieldActivity([]);
-      }
-    } catch (error) {
-      console.error('Error fetching faild activity data:', error);
-      setFieldActivity([]);
-    }
-  };
+useEffect(() => {
   getFieldActivityData();
 }, [watch('crop_id')]);
 
@@ -218,6 +219,7 @@ useEffect(() => {
       const res = await saveFieldActivityGrape(data);
       console.log(res);
       if (res?.data?.success) {
+        getFieldActivityData();
         setSuccessAlert(true);
         setTimeout(() => setSuccessAlert(false), 2000);
       } else {

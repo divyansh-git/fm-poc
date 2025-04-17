@@ -1,0 +1,33 @@
+import axios from "axios";
+
+export const fetchAllFarmer = async ():Promise<any> => {
+    const res = await axios.get(`https://fmserver.escorts.co.in/admin/farmer/new`, {
+      headers: {
+        'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`
+      }
+    })
+    console.log(res);
+    return res;
+  }
+
+  export const fetchAllCrops = async ():Promise<any> => {
+    const res = await axios.get(`https://fmserver.escorts.co.in/admin/farmer/allCrops`, {
+      headers: {
+        'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`
+      }
+    })
+    console.log(res);
+    return res;
+  }
+
+    export const fetchAllDevice = async ():Promise<any> => {
+      const res = await axios.get(`https://fmserver.escorts.co.in/admin/farmer/farm`, {
+        headers: {
+          'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`
+        }
+      })
+      console.log(res);
+      return res;
+    }
+  
+

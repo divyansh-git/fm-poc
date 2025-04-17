@@ -168,7 +168,7 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
     console.log("222")
 
     const oneWeekData = await axios.get<{ result: ReadingData[] }>(
-        `https://fmserver.escorts.co.in/admin/farmer/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
+        `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
     );
     console.log("zzz")
         const filteredOneWeekData = oneWeekData.data.result.filter((item) => {
@@ -210,8 +210,8 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
         return el;  
       })
     );
- 
 }
+
 async function getLocationFromCoordinates(
   lat: number,
   lng: number
@@ -263,7 +263,7 @@ const getFarmData = async () => {
                   const longitude =landData.data.farmDetails.land_coordinates[0][0];
                   
                   const location = await getLocationFromCoordinates(latitude, longitude);
-                  const locationArray = location.split(",")
+                  const locationArray =   location.split(",")
                   setLocation(locationArray)
       }
      

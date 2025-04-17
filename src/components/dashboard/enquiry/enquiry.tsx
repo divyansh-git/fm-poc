@@ -63,7 +63,7 @@ export const Enquiry: React.FC = () => {
           {!enquiry.length ? <caption>No enquiry has been done yet.</caption> : null}
           <TableHead sx={{ position: 'sticky', top: 0 , zIndex:999}}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 'bold' ,color: '#000000 !important'}} align="center" colSpan={7}>
+              <TableCell sx={{ fontWeight: 'bold' ,color: '#000000 !important'}} align="center" colSpan={8}>
                 Enquiry Details
               </TableCell>
             </TableRow>

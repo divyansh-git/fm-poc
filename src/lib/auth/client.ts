@@ -70,7 +70,7 @@ class AuthClient {
     return { error: 'Social authentication not implemented' };
   }
 
-  async signInWithPassword(params: SignInWithPasswordParams): Promise<{ error?: string }> {
+  async signInWithPassword(params: SignInWithPasswordParams): Promise<{  error?: string }> {
     const { email, password } = params;
     try {
       const res = await axios.post('https://fdcserver.escortskubota.com/authenticate/login', {

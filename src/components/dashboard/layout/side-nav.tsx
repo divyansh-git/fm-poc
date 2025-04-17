@@ -16,13 +16,19 @@ import { paths } from '@/paths';
 import { isNavItemActive } from '@/lib/is-nav-item-active';
 import { Logo } from '@/components/core/logo';
 
-import { navItems } from './config';
+import { navItems1, navItems2 } from './config';
 import { navIcons } from './nav-icons';
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 import { fontSize } from '@mui/system';
+import { useRouter } from 'next/navigation';
 
 export function SideNav(): React.JSX.Element {
   const pathname = usePathname();
+  const [activeNav, setActiveNav] = React.useState<'nav1' | 'nav2'>('nav1');
+
+  const currentNavItems = activeNav === 'nav1' ? navItems1 : navItems2;
+
+  const router = useRouter();
 
   return (
     <Box
@@ -51,35 +57,43 @@ export function SideNav(): React.JSX.Element {
         '&::-webkit-scrollbar': { display: 'none' },
       }}
     >
-      <Stack spacing={2} sx={{ p: 3 }}>
-        <Box component={RouterLink} href={paths.home} sx={{ display: 'inline-flex' }}>
-          <Logo color="light" height={32} width={122} />
-        </Box>
-        {/* <Box
-          sx={{
-            alignItems: 'center',
-            backgroundColor: 'var(--mui-palette-neutral-950)',
-            border: '1px solid var(--mui-palette-neutral-700)',
-            borderRadius: '12px',
-            cursor: 'pointer',
-            display: 'flex',
-            p: '4px 12px',
-          }}
+            <Stack spacing={2} sx={{ p: 3 }}>
+                <Box component={RouterLink} href={paths.home} sx={{ display: 'inline-flex' }}>
+                  <Logo color="light" height={32} width={122} />
+                </Box>
+
+
+
+       <Box sx={{marginLeft:5}}>
+         {/* Nav1 and Nav2 Toggle Buttons */}
+         <Stack direction="row" spacing={1}>
+          <Button
+            variant={activeNav === 'nav1' ? 'contained' : 'outlined'}
+            onClick={() => {setActiveNav('nav1');
+              router.push(`/dashboard`);}
+            }
+            size="small"
+          >
+            FDC
+          </Button>
+          <Button
+        variant={activeNav === 'nav2' ? 'contained' : 'outlined'}
+         onClick={() => {
+          setActiveNav('nav2');
+             router.push(`/dashboard/farmerDirectory`);
+         }}
+  size="small"
         >
-          <Box sx={{ flex: '1 1 auto' }}>
-            <Typography color="var(--mui-palette-neutral-400)" variant="body2">
-              Workspace
-            </Typography>
-            <Typography color="inherit" variant="subtitle1">
-              Devias
-            </Typography>
-          </Box>
-          <CaretUpDownIcon />
-        </Box> */}
+        FM App
+      </Button>
+
+        </Stack>
+       </Box>
+
       </Stack>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
       <Box  component="nav" sx={{ flex: '1 1 auto', p: '12px' }}>
-        {renderNavItems({ pathname, items: navItems })}
+          {renderNavItems({ pathname, items: currentNavItems })}
       </Box>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
       <p style={{fontSize:'12px', fontWeight: '700'}}>@ 2024 Escorts Kubota Ltd. All rights reserved.</p>

@@ -14,6 +14,7 @@ export const paths = {
     cropregister:'/dashboard/cropRegister',
     ActivityOverview: '/dashboard/ActivityOverview',
     compareFarm:'/dashboard/compareFarm',
+    FarmerDirectory: '/dashboard/farmerDirectory',
     bpc: {
       chilli: '/dashboard/bpc/chilli',
       grapes: '/dashboard/bpc/grape',

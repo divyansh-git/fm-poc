@@ -22,6 +22,7 @@ export default function Page({ params }: { params: { id: string } }): React.JSX.
   }, []);
 
   React.useEffect(() => {
+
     const redirectTo = async () => {
       const redirectToPath = await checkAdminAccess();
       console.log(redirectToPath)

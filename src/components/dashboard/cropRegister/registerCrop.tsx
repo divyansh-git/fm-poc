@@ -259,9 +259,9 @@ export default function RegisterCrop() {
     name="farmer"
     control={control}
     render={({ field }) => (
-    <FormControl fullWidth>
-    <InputLabel>Farmer Search (Id, Name or Phone number) </InputLabel>
-    <OutlinedInput {...field} label="Search Farmer" />
+    <FormControl fullWidth variant="outlined">
+    <InputLabel htmlFor="farmer-search">Farmer Search (Id, Name or Phone number) </InputLabel>
+    <OutlinedInput {...field} id="farmer-search" label="Farmer Search (Id, Name or Phone number" />
     {errors.farmer && <FormHelperText>{errors.farmer.message}</FormHelperText>}
     </FormControl>
     )}

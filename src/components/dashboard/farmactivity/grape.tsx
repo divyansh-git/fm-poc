@@ -240,14 +240,17 @@ useEffect(() => {
 
   React.useEffect(() => {
     if (formState.isSubmitSuccessful) {
+
+      const currentValues = watch();
+
       reset({
-        crop_id: '',
+        crop_id: currentValues.crop_id,
         activity_date: undefined,
         activity:'',
         sub_activity:null,
       });
     }
-  }, [formState.isSubmitSuccessful, reset])
+  }, [formState.isSubmitSuccessful, reset, watch])
 
   return (
     <>

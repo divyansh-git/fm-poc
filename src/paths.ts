@@ -15,6 +15,7 @@ export const paths = {
     ActivityOverview: '/dashboard/ActivityOverview',
     compareFarm:'/dashboard/compareFarm',
     FarmerDirectory: '/dashboard/farmerDirectory',
+    ActivateWeatherStation: '/dashboard/ActivateWeatherStation',
     bpc: {
       chilli: '/dashboard/bpc/chilli',
       grapes: '/dashboard/bpc/grape',

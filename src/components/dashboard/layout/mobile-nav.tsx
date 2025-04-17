@@ -16,10 +16,10 @@ import type { NavItemConfig } from '@/types/nav';
 import { paths } from '@/paths';
 import { isNavItemActive } from '@/lib/is-nav-item-active';
 import { Logo } from '@/components/core/logo';
-
-import { navItems } from './config';
+import { navItems1, navItems2 } from './config';
 import { navIcons } from './nav-icons';
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
+import { useRouter } from 'next/navigation';
 
 export interface MobileNavProps {
   onClose?: () => void;
@@ -29,6 +29,11 @@ export interface MobileNavProps {
 
 export function MobileNav({ open, onClose }: MobileNavProps): React.JSX.Element {
   const pathname = usePathname();
+  const [activeNav, setActiveNav] = React.useState<'nav1' | 'nav2'>('nav1');
+
+  const currentNavItems = activeNav === 'nav1' ? navItems1 : navItems2;
+
+  const router = useRouter();
 
   return (
     <Drawer
@@ -61,6 +66,33 @@ export function MobileNav({ open, onClose }: MobileNavProps): React.JSX.Element 
         <Box component={RouterLink} href={paths.home} sx={{ display: 'inline-flex' }}>
           <Logo color="light" height={32} width={122} />
         </Box>
+
+        <Box sx={{marginLeft:5}}>
+         {/* Nav1 and Nav2 Toggle Buttons */}
+         <Stack direction="row" spacing={1}>
+          <Button
+            variant={activeNav === 'nav1' ? 'contained' : 'outlined'}
+            onClick={() => {setActiveNav('nav1');
+              router.push(`/dashboard`);}
+            }
+            size="small"
+          >
+            FDC
+          </Button>
+          <Button
+        variant={activeNav === 'nav2' ? 'contained' : 'outlined'}
+         onClick={() => {
+          setActiveNav('nav2');
+             router.push(`/dashboard/farmerDirectory`);
+         }}
+  size="small"
+        >
+        FM App
+      </Button>
+
+        </Stack>
+       </Box>
+
         {/* <Box
           sx={{
             alignItems: 'center',
@@ -85,7 +117,7 @@ export function MobileNav({ open, onClose }: MobileNavProps): React.JSX.Element 
       </Stack>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
       <Box component="nav" sx={{ flex: '1 1 auto', p: '12px' }}>
-        {renderNavItems({ pathname, items: navItems })}
+        {renderNavItems({ pathname, items: currentNavItems })}
       </Box>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
       <h5>@ 2024 Escorts Kubota Ltd. All rights reserved.</h5>

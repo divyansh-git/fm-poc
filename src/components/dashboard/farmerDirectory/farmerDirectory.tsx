@@ -304,7 +304,7 @@ export const FarmerDirectory: React.FC = () => {
         <Divider />
         <Table stickyHeader>
           <TableHead>
-            <TableRow>
+            <TableRow sx={{ zIndex: 2, position: 'sticky', top: 0, backgroundColor: 'white' }}>
               <TableCell />
               <TableCell>User ID</TableCell>
               <TableCell>Name</TableCell>

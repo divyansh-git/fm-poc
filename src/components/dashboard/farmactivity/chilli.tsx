@@ -235,14 +235,17 @@ useEffect(() => {
 
   React.useEffect(() => {
     if (formState.isSubmitSuccessful) {
+
+      const currentValues = watch();
+
       reset({
-        crop_id: '',
+        crop_id: currentValues.crop_id,
         activity_date: undefined,
         activity:'',
         sub_activity:null,
       });
     }
-  }, [formState.isSubmitSuccessful, reset])
+  }, [formState.isSubmitSuccessful, reset, watch])
 
   return (
     <>
@@ -282,7 +285,14 @@ useEffect(() => {
                         <DatePicker
                           {...field}
                           label="Activity Date"
-                          onChange={(date) => field.onChange(date ? date.toDate().toDateString() : null)}
+                          onChange={(date) => {
+                            if (date && dayjs(date).isValid()) {
+                              field.onChange(dayjs(date).format('YYYY-MM-DD'));
+                            } else {
+                              field.onChange(null);
+                            }
+                          }}
+                          
                           value={field.value ? dayjs(field.value) : null}
                         />
                       </LocalizationProvider>

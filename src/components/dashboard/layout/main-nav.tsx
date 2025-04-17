@@ -13,13 +13,51 @@ import { MagnifyingGlass as MagnifyingGlassIcon } from '@phosphor-icons/react/di
 import { Users as UsersIcon } from '@phosphor-icons/react/dist/ssr/Users';
 
 import { usePopover } from '@/hooks/use-popover';
-
+import Popper from '@mui/material/Popper';
+import PopupState, { bindToggle, bindPopper } from 'material-ui-popup-state';
+import Fade from '@mui/material/Fade';
+import Paper from '@mui/material/Paper';
 import { MobileNav } from './mobile-nav';
 import { UserPopover } from './user-popover';
 import { useUser } from '@/hooks/use-user';
+import { Button, Card, CardContent, CircularProgress, Typography } from '@mui/material';
+import axios from 'axios';
+import { typography } from '@mui/system';
+import N from './N';
+
+interface NotificationItem {
+  farm_id: string;
+  farmer_id: string;
+  notification_title: string;
+  notification_body: string;
+}
 
 export function MainNav(): React.JSX.Element {
   const [openNav, setOpenNav] = React.useState<boolean>(false);
+  const [notifications, setNotifications] = React.useState<NotificationItem[]>([]);
+
+  const [loading, setLoading] = React.useState(true);
+
+
+    const fetchData = async () => {
+       await axios.get("https://fmserver.escorts.co.in/admin/notificationsAdmin/admin_notification", {
+          headers: {
+            Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`,
+          },
+        })
+        .then((response) => {
+          setLoading(false);  
+          console.log(response.data.notifications);
+          setNotifications(response.data.notifications);
+
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+     
+    };
+   
+
 
   const userPopover = usePopover<HTMLDivElement>();
   function stringAvatar(name: string) {
@@ -70,19 +108,66 @@ export function MainNav(): React.JSX.Element {
                 <UsersIcon />
               </IconButton>
             </Tooltip> */}
+            <PopupState variant="popper" popupId="demo-popup-popper">
+                {(popupState: any) => (
+                  <div>
+                    <Tooltip title="Notifications">
+                      <Badge badgeContent={4} color="success" variant="dot">
+                      <IconButton
+                        {...bindToggle(popupState)}
+                        onClick={(event) => {
+                          bindToggle(popupState).onClick(event); // give it the event it needs
+                          fetchData(); // your custom logic
+                        }}
+                      >
+                        <BellIcon />
+                      </IconButton>
+
+
+                      </Badge>
+                    </Tooltip>
+                    <Popper {...bindPopper(popupState)} transition={false} sx={{ position: 'relative', zIndex: 1300, bgcolor: 'background.paper' }}>
+                    <Paper sx={{ p: 2, zIndex: 1300, bgcolor: '#f0f0f0' }}>
+                      <Card sx={{ minWidth: 400, maxWidth: 400, minHeight: 800, maxHeight: 800, overflowY: 'auto', bgcolor: 'white' }}>
+                        <CardContent>
+                          {loading ? (
+                            <CircularProgress />
+                          ) : notifications.length !== 0 ? (
+                            notifications.map((value, index) => (
+                              <N
+                                key={value.farm_id + index}
+                                farm_id={value.farm_id}
+                                farmer_id={value.farmer_id}
+                                notification_body={value.notification_body}
+                                notification_title={value.notification_title}
+                              />
+                            ))
+                          ) : (
+                            <Typography variant="body2" color="text.secondary">
+                              No notifications
+                            </Typography>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </Paper>
+                  </Popper>
+
+                  </div>
+                )}
+              </PopupState>
             {/* <Tooltip title="Notifications">
               <Badge badgeContent={4} color="success" variant="dot">
                 <IconButton>
-                  <BellIcon />
+                  <BellIcon/>
                 </IconButton>
               </Badge>
-            </Tooltip> */}
-            {/* <Avatar
-              onClick={userPopover.handleOpen}
-              ref={userPopover.anchorRef}
-              // src="/assets/avatar.png"
-              sx={{ cursor: 'pointer' }}
-            /> */}
+              </Tooltip> */}
+              {/* <Avatar
+                onClick={userPopover.handleOpen}
+                ref={userPopover.anchorRef}
+                // src="/assets/avatar.png"
+                sx={{ cursor: 'pointer' }}
+              /> */}
             <Avatar  onClick={userPopover.handleOpen}
               ref={userPopover.anchorRef}
               {...stringAvatar(`${user?.first_name} ${user?.last_name}`)} />

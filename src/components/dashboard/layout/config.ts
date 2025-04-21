@@ -41,4 +41,5 @@ export const navItems2 = [
   { key: 'support', title: 'Farmer Support', href: paths.dashboard.support, icon: 'chart-pie' },
   { key: 'enquiry', title: 'Tractor Enquiry Data', href: paths.dashboard.enquiry, icon: 'chart-pie' },
   { key: 'ActivateWeatherStation', title: 'Activate Weather Station', href: paths.dashboard.ActivateWeatherStation, icon: 'chart-pie' },
+  { key: 'IriigationNotifications', title: 'Irrigation Beta', href: paths.dashboard.IrrigationNotifications, icon: 'chart-pie' },
 ] satisfies NavItemConfig[];

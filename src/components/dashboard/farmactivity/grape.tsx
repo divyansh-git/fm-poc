@@ -209,6 +209,42 @@ useEffect(() => {
   getFieldActivityData();
 }, [watch('crop_id')]);
 
+const downloadFieldActivity = () => {
+  const id = watch('crop_id');
+  const fileName = `${id}_field_activity_data.csv`;
+  
+  const excludedKeys = [
+    'farm_id', 'formatted_date', 'farm_name', 'crop_name'
+  ];
+
+  const csvRows = [
+    ['Date', 'Activity', 'Sub Activity', 'Details'], // Header
+    ...fieldActivity.map(farm => {
+      const date = dayjs(farm.activity_date).format("DD/MM/YYYY");
+      const activity = farm.activity;
+      const subActivity = farm.sub_activity || 'N/A';
+
+      const details = Object.entries(farm)
+        .filter(([key]) => !excludedKeys.includes(key) && key !== 'activity' && key !== 'sub_activity' && key !== 'activity_date')
+        .map(([key, value]) => {
+          const formattedKey = key.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+          return `${formattedKey} (${value})`;
+        })
+        .join(', ');
+
+      return [date, activity, subActivity, details];
+    })
+  ];
+
+  const csvContent = "data:text/csv;charset=utf-8," + csvRows.map(e => e.join(",")).join("\n");
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", fileName);
+  document.body.appendChild(link); // Required for Firefox
+  link.click();
+  document.body.removeChild(link);
+};
 
 
   const onSubmit: SubmitHandler<Values> = async (data) => {
@@ -439,6 +475,11 @@ useEffect(() => {
 
                 </Table>
               </Card>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginTop: 2 }}>
+            <Button variant="outlined" onClick={downloadFieldActivity}>
+              Download Field Activity Data
+            </Button>
+          </Box>
             </Box>
     </>
   );

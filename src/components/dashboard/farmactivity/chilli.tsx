@@ -27,10 +27,11 @@ import FormHelperText from '@mui/material/FormHelperText';
 import { Crop, Cropnames, Variety } from '@/types/crop';
 import dayjs, { Dayjs } from 'dayjs';
 import { z as zod } from 'zod'
-import { LinearProgress, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { IconButton, LinearProgress, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { Loader } from '@/components/loader/laoder';
 import { Box } from '@mui/system';
-import {  fetchChilliFieldActivity, saveFieldActivityChilli } from '@/lib/apifetch/farmactivitychilli';
+import {  deleteChilliFieldActivity, fetchChilliFieldActivity, saveFieldActivityChilli } from '@/lib/apifetch/farmactivitychilli';
+import DeleteIcon from '@mui/icons-material/Delete';
 // export const metadata = { title: `BPC | ${config.site.name}` } satisfies Metadata;
 // Define form data types
 const schema = zod.object({
@@ -50,6 +51,7 @@ interface DynamicDataItem {
 }
 
 interface FieldActivityData {
+  id:number;
   farm_id: number;
   crop_name: string;
   farm_name:string;
@@ -79,13 +81,16 @@ interface FieldActivityData {
   accessories_cost:string;
   quantity_harvested:string;
   material_cost:string;
-  incidents:string;
+  text_data:string;
   storage_cost:string;
   methodology:string;
   manuring_type:string;
   fertiliser_type:string;
   growth_regulator:string;
   nutrient:string;
+  type_of_pruning:string;
+  equipment:string;
+  quantity:string;
 }
 
 export default function ChilliFieldActivity() {
@@ -282,12 +287,30 @@ useEffect(() => {
 
       reset({
         crop_id: currentValues.crop_id,
-        activity_date: undefined,
-        activity:'',
+        activity_date: currentValues.activity_date,
+        activity:currentValues.activity,
         sub_activity:null,
       });
     }
   }, [formState.isSubmitSuccessful, reset, watch])
+
+  const handleDelete = async(id:number) => {
+    if (window.confirm("Are you sure you want to delete this activity?")) {
+      try{
+        const res = await deleteChilliFieldActivity(id)
+        console.log(res)
+        if(res?.data?.success==true){
+          setFieldActivity((prevActivities) =>
+            prevActivities.filter((activity) => activity.id !== id)
+          );
+        }
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+  };
+  
 
   return (
     <>
@@ -435,15 +458,16 @@ useEffect(() => {
                 <Divider />
                 <Table stickyHeader>
                 {!fieldActivity.length?<caption>Field activity has not been done yet.</caption>:<></>}
-                  <TableHead sx={{ position: 'sticky', top: 0}}>
+                  <TableHead sx={{ position: 'sticky', top: 0, zIndex:2}}>
                   <TableRow>
-                      <TableCell sx={{fontWeight:'bold', color: '#000000 !important'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
+                      <TableCell sx={{fontWeight:'bold', color: '#000000 !important'}}  align="center" colSpan={5}>Farm Activity Details</TableCell>
                     </TableRow>
-                    <TableRow>
+                    <TableRow >
                       <TableCell sx={{color: '#000000 !important'}}>Date</TableCell>
                       <TableCell sx={{color: '#000000 !important'}}>Activity</TableCell>
                       <TableCell sx={{color: '#000000 !important'}}>Sub Activity</TableCell>
                       <TableCell sx={{color: '#000000 !important'}}>Details</TableCell>
+                      <TableCell sx={{color: '#000000 !important'}}>Action</TableCell>
 
                     </TableRow>
                   </TableHead>
@@ -474,6 +498,11 @@ useEffect(() => {
                               <TableCell>N/A</TableCell>
                             )}
                             <TableCell>{farmDetails}</TableCell>
+                            <TableCell>
+                              <IconButton onClick={() => handleDelete(farm.id)} color="error">
+                                <DeleteIcon />
+                              </IconButton>
+                            </TableCell>
                           </TableRow>
                         );
                       })}

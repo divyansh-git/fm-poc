@@ -1,3 +1,4 @@
+
 import { Enquiry } from "./components/dashboard/enquiry/enquiry";
 
 
@@ -18,6 +19,10 @@ export const paths = {
     FarmerDirectory: '/dashboard/farmerDirectory',
     ActivateWeatherStation: '/dashboard/ActivateWeatherStation',
     IrrigationNotifications: '/dashboard/IrrigationNotification',
+    cropCalender: {
+      cropCalenderShort: '/dashboard/cropCalender/cropCalenderShort',
+      cropCalenderLong: '/dashboard/cropCalender/cropCalenderLong',
+    },
     bpc: {
       chilli: '/dashboard/bpc/chilli',
       grapes: '/dashboard/bpc/grape',

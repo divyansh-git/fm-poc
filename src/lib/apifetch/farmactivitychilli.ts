@@ -57,3 +57,23 @@ export const saveFieldActivityChilli = async(fieldactivitydata:object) => {
     })
     return res.data;
   }
+
+  export const deleteGrapeFieldActivity = async (id: number)=>{
+    const authToken = localStorage.getItem('authToken');
+    const res= await axios.delete(`https://fdcserver.escortskubota.com/farmActivity/deleteFieldActivityGrape/${id}`,{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    return res;
+  }
+
+  export const deleteChilliFieldActivity = async (id: number)=>{
+    const authToken = localStorage.getItem('authToken');
+    const res= await axios.delete(`https://fdcserver.escortskubota.com/farmActivity/deleteFieldActivityChilli/${id}`,{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    return res;
+  }

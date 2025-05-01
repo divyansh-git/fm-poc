@@ -477,7 +477,7 @@ useEffect(() => {
                       .map((farm) => {
                         console.log(farm);
                         const excludedKeys = [
-                          'farm_id', 'activity_date', 'formatted_date', 'activity', 'farm_name', 'crop_name', 'sub_activity','date'
+                          'farm_id', 'activity_date', 'formatted_date', 'activity', 'farm_name', 'crop_name', 'sub_activity','date', 'id'
                         ];
 
                         const farmDetails = Object.entries(farm)

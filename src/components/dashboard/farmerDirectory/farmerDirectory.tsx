@@ -23,7 +23,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { fetchfarm, fetchfarmer } from '@/lib/apifetch/farmFetch';
 import { object, z as zod } from 'zod'
 import { fetchIoTData } from '@/lib/apifetch/report';
-import { fetchAllCrops, fetchAllDevice, fetchAllFarmer } from '@/lib/apifetch/FarmerDirectoryRoutes';
+import { fetchAllCrops, fetchAllDevice, fetchAllFarmer, fetchcropCalender } from '@/lib/apifetch/FarmerDirectoryRoutes';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import axios from 'axios';
@@ -124,6 +124,9 @@ export const FarmerDirectory: React.FC = () => {
   const [allCrops, setAllCrops] = useState<{ [key: string]: CropData[] }>({});
   const [active, setActive] = useState<number[]>([])
   const [allDevice, setAllDevice] = useState<number[]>([])
+  const [cropStages, setCropStages] = useState<{ [key: number]: string }>({});
+
+
   const router = useRouter();
   const { control, watch,reset, formState: { errors } } = useForm<Values>({
     defaultValues: {
@@ -163,6 +166,23 @@ export const FarmerDirectory: React.FC = () => {
         const farmerData = await fetchAllFarmer();
         setFarmerDirectory(farmerData.data.res);
         setOriginalFarmerDirectory(farmerData.data.res);
+        const cropStageMap: { [key: number]: string } = {};
+
+        // await Promise.all(
+        //   farmerData.data.res.flatMap((farmer: any) =>
+        //     farmer.farms.map(async (farm: farms) => {
+        //       try {
+        //         const res = await fetchcropCalender(farm.farm_id);
+        //         cropStageMap[farm.farm_id] = res?.data?.result?.crops?.at(-1)?.currentStage || 'Harvested';
+        //       } catch {
+        //         cropStageMap[farm.farm_id] = 'Harvested';
+        //       }
+        //     })
+        //   )
+        // );
+        
+        console.log(cropStageMap);
+        setCropStages(cropStageMap);
         setLoading(false);
         const allCrops = await fetchAllCrops();
         console.log(allCrops)
@@ -215,6 +235,8 @@ export const FarmerDirectory: React.FC = () => {
 
         console.log(filterActive)
         setActiveDevice(filterActive)
+
+
         
 
 
@@ -266,27 +288,44 @@ export const FarmerDirectory: React.FC = () => {
   const ActiveDeviceFilter = () => {
     setFarmerDirectory(activeDevice)
   };
+ 
+  const inputRef = React.useRef();
+
+  const handleKeyDown = (e:any) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      fetchFarmer(watch('farmer'));
+    }
+  };
 
 
   return (
     <Box sx={{ padding: 2 }}>
       <Grid  container spacing={2} sx={{ display: 'flex' , padding:"20px"}}>
       <Grid size={{ sm: 7, xs: 12 }}>
-              <Controller
-                name="farmer"
-                control={control}
-                render={({ field }) => (
-                  <FormControl fullWidth variant="outlined">
-                    <InputLabel htmlFor="farmer-search">Search by Name, User Id, Farm Id or Phone Number</InputLabel>
-                    <OutlinedInput
-                      {...field}
-                      id="farmer-search"
-                      label="Search by Name, User Id, Farm Id or Phone Number"
-                    />
-                  </FormControl>
-                )}
+        <Controller
+          name="farmer"
+          control={control}
+          render={({ field }) => (
+            <FormControl fullWidth variant="outlined">
+              <InputLabel htmlFor="farmer-search">
+                Search by Name, User Id, Farm Id or Phone Number
+              </InputLabel>
+              <OutlinedInput
+                {...field}
+                id="farmer-search"
+                label="Search by Name, User Id, Farm Id or Phone Number"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    fetchFarmer(watch('farmer'));
+                  }
+                }}
               />
-            </Grid>
+            </FormControl>
+          )}
+        />
+      </Grid>
 
         <Grid size={{ sm: 5, xs: 12 }}>
         <Button sx={{ marginTop: 1 }} variant="outlined" onClick={() => fetchFarmer(watch('farmer'))} color="primary">Search</Button>
@@ -315,7 +354,9 @@ export const FarmerDirectory: React.FC = () => {
               <TableCell>WhatsApp</TableCell>
               <TableCell>Total Farms</TableCell>
               <TableCell>Total Area (Acre)</TableCell> {/* New Total Area Column */}
-              <TableCell>Date</TableCell>
+              <TableCell sx={{minWidth:'120px'}}>Date</TableCell>
+              <TableCell>Details</TableCell>
+
             </TableRow>
           </TableHead>
           <TableBody>
@@ -342,10 +383,24 @@ export const FarmerDirectory: React.FC = () => {
                     <TableCell>{e.user_location}</TableCell>
                     <TableCell>{e.phone_number}</TableCell>
                     <TableCell>{e.user_gender}</TableCell>
-                    <TableCell>{e.user_whatsapp}</TableCell>
+                    <TableCell>{e.user_whatsapp ? 'yes' : 'No'}</TableCell>
+
                     <TableCell>{e.farms.length}</TableCell>
                     <TableCell>{totalArea.toFixed(2)}</TableCell> {/* Display Total Area */}
                     <TableCell>{dayjs(e.user_created_at).format('DD-MM-YYYY')}</TableCell>
+                    <TableCell> 
+                      <Button
+                      
+                        onClick={() => {
+                          router.push(`/dashboard/farmerDetails/${e?.user_id}`);
+                        }}
+                        variant="contained"
+                         size="small"
+                        startIcon={<ViewIcon />}
+                      >
+                        View
+                      </Button>
+                    </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell colSpan={12} sx={{ paddingBottom: 0, paddingTop: 0 , backgroundColor: '#daf0ff'}}>
@@ -362,7 +417,7 @@ export const FarmerDirectory: React.FC = () => {
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Farm name</TableCell>
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Current crop</TableCell>
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Variety</TableCell>
-                                <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop stage</TableCell>
+                                {/* <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop stage</TableCell> */}
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Days completed</TableCell>
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Sowing date</TableCell>
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Area</TableCell>
@@ -389,14 +444,20 @@ export const FarmerDirectory: React.FC = () => {
                                     <TableCell>{farm.farm_name}</TableCell>
                                     <TableCell>{farm.crop_name}</TableCell>
                                     <TableCell>{farm.variety}</TableCell>
-                                    <TableCell>{farm.crop_stage}</TableCell>
+                              
+
+                                    {/* <TableCell>{farm.crop_stage}</TableCell> */}
                                     <TableCell>
-                                      {dayjs().diff(dayjs(farm.sowing_date), "day")} days
+                                      {farm.sowing_date != null
+                                        ? dayjs().diff(dayjs(farm.sowing_date), "day")
+                                        : dayjs().diff(dayjs(farm.initial_crop_stage_date), "day")} days
                                     </TableCell>
-                                    <TableCell>{farm.sowing_date}</TableCell>
+
+                                    <TableCell>{farm.sowing_date != null ? dayjs(farm.sowing_date).format('DD-MM-YYYY') : dayjs(farm.initial_crop_stage_date).format('DD-MM-YYYY')}</TableCell>
                                     <TableCell>{farm?.area?.toFixed(2)}</TableCell>
                                     <TableCell> {farm.farm_id != null && allDevice.includes(farm.farm_id) ? "Yes" : "No"}</TableCell>
                                     <TableCell> {farm.farm_id != null && active.includes(farm.farm_id) ? "Active" : "Inactive"}</TableCell>
+                                                                    
                                   </TableRow>
       
                                   <TableRow>
@@ -412,7 +473,7 @@ export const FarmerDirectory: React.FC = () => {
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop Id</TableCell>
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop Name</TableCell>
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop Type</TableCell>
-                                              <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop Stage</TableCell>
+                                              {/* <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop Stage</TableCell> */}
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Sowing Date</TableCell>
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Initial Crop Stage Date</TableCell>
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Harvesting Date</TableCell>

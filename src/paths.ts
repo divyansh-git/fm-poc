@@ -1,7 +1,4 @@
 
-import { Enquiry } from "./components/dashboard/enquiry/enquiry";
-
-
 export const paths = {
   home: '/',
   auth: { signIn: '/auth/sign-in', signUp: '/auth/sign-up', resetPassword: '/auth/reset-password' },
@@ -17,6 +14,7 @@ export const paths = {
     ActivityOverview: '/dashboard/ActivityOverview',
     compareFarm:'/dashboard/compareFarm',
     FarmerDirectory: '/dashboard/farmerDirectory',
+    FarmerDetails: '/dashboard/farmerDetails',
     ActivateWeatherStation: '/dashboard/ActivateWeatherStation',
     IrrigationNotifications: '/dashboard/IrrigationNotification',
     cropCalender: {

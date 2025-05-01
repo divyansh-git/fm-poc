@@ -79,5 +79,24 @@ export const saveScoutingChilli = async(scoutingdata:object) => {
   }
 
   
+  export const fetchAllScoutingDataById = async (crop_id: string)=>{
+    const authToken = localStorage.getItem('authToken');
+    const res= await axios.get(`https://fdcserver.escortskubota.com/scouting/chilli/${crop_id}`,{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    return res;
+  }
 
+  export const fetchAllGrapeScoutingDataById = async (crop_id: string)=>{
+    const authToken = localStorage.getItem('authToken');
+    const res= await axios.get(`https://fdcserver.escortskubota.com/scouting/grape/${crop_id}`,{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    return res;
+  }
 
+ 

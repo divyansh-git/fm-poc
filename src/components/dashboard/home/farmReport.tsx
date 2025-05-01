@@ -517,7 +517,7 @@ const MyBarChartComponent = () => {
 
                 {/* NDMI and NDVI image */}
                
-                <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
+             <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
                     <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
                           <Typography sx={{padding:1}} variant="h5">Vegetation maps</Typography>
@@ -557,7 +557,7 @@ const MyBarChartComponent = () => {
                         )}
                         </Grid>
                     </Grid>
-              </Grid>
+                 </Grid>
 
              
               <Grid>

@@ -31,6 +31,8 @@ import {  deleteScoutingGrapeData, editScoutingGrapeData, fetchScoutingGrape, fe
 import { Box, Stack } from '@mui/system';
 import { Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import Papa from 'papaparse';
+import { fetchAllGrapeScoutingDataById } from '@/lib/apifetch/scoutingchilli';
 
 // Define form data types
 const schema = zod.object({
@@ -92,6 +94,7 @@ export default function Grape() {
   const [showMessage, setShowMessage] = useState<boolean>(false);
   const [showLoading, setShowLoading] = useState<boolean>(false);
   const [targetDates, setTargetDates] = React.useState<string[]>([])
+  const [processedCsv, setProcessedCsv] = useState<string>('');
 
   
 
@@ -308,6 +311,77 @@ export default function Grape() {
     };
     fetchCrop();
   }, []);
+
+  const parseCustomArray = (value: string): string[] => {
+    if (!value || value === '{""}') return [];
+    const cleaned = value.replace(/^{|}$/g, '').replace(/""/g, '"');
+    return cleaned
+      .split(',')
+      .map((item) => item.trim().replace(/^"|"$/g, ''))
+      .filter(Boolean);
+  };
+
+  useEffect(()=>{
+    const fetchAlldata = async() =>{
+      const crop_id = watch('crop_id');
+      try{
+        const res =await fetchAllGrapeScoutingDataById(crop_id)
+        console.log(res?.data?.data)
+        try {
+          const allDiseases = new Set<string>();
+      
+          const parsedRows = res?.data?.data.map((row:any) => {
+            const diseases = Array.isArray(row.disease)
+              ? row.disease
+              : parseCustomArray(row.disease as unknown as string);
+      
+            const severities = Array.isArray(row.severity)
+              ? row.severity.map((s:any) => parseInt(s, 10) || 0)
+              : parseCustomArray(row.severity as unknown as string).map((s) => parseInt(s, 10) || 0);
+      
+            diseases.forEach((d:any) => allDiseases.add(d));
+      
+            return { ...row, diseases, severities };
+          });
+      
+          const expandedRows = parsedRows.map((row:any) => {
+            const base: any = { ...row };
+            Array.from(allDiseases).forEach((disease) => {
+              base[disease] = 0;
+            });
+      
+            row.diseases.forEach((disease:any, i:any) => {
+              base[disease] = row.severities[i] || 0;
+            });
+
+            if (base.date) {
+              const dateObj = new Date(base.date);
+              const day = String(dateObj.getDate()).padStart(2, '0');
+              const month = String(dateObj.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed
+              const year = dateObj.getFullYear();
+              base.date = `${day}/${month}/${year}`;
+            }
+      
+            delete base.disease;
+            delete base.severity;
+            delete base.diseases;
+            delete base.severities;
+      
+            return base;
+          });
+      
+          const csv = Papa.unparse(expandedRows);
+          setProcessedCsv(csv);
+        } catch (error) {
+          console.error('Failed to process scouting data:', error);
+        }
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+    fetchAlldata()
+  },[watch('crop_id')])
 
 
   const onSubmit: SubmitHandler<Values> = async (data) => {
@@ -645,6 +719,27 @@ export default function Grape() {
               pageSizeOptions={[100]}
             />
           </Box>
+          {processedCsv && (
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  onClick={() => {
+                    const blob = new Blob([processedCsv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.setAttribute('download', `${watch('crop_id')}_scouting_data.csv`);
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                  }}
+                >
+                  Download Processed CSV
+                </Button>
+              </Box>
+            )}
+
     </>
   );
 }

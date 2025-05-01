@@ -28,9 +28,11 @@ import { Avatar, Badge, Typography } from '@mui/material';
 import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { Loader } from '@/components/loader/laoder';
-import { deleteScoutingChilliData, editScoutingChilliData, fetchScoutingChilli, fetchScoutingChilliDate, saveScoutingChilli } from '@/lib/apifetch/scoutingchilli';
+import { deleteScoutingChilliData, editScoutingChilliData, fetchAllScoutingDataById, fetchScoutingChilli, fetchScoutingChilliDate, saveScoutingChilli } from '@/lib/apifetch/scoutingchilli';
 import { Box, Stack } from '@mui/system';
 import { Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import Papa from 'papaparse';
+
 
 // Define form data types
 const schema = zod.object({
@@ -76,6 +78,9 @@ interface ScoutingData {
   updatedAt:string
 }
 
+
+type Row = { [key: string]: any };
+
 export default function Chilli() {
   const [cropList, setCropList] = useState<Crop[]>([]);
   const [rows, setRows] = useState<ScoutingData[]>([])
@@ -90,6 +95,8 @@ export default function Chilli() {
   const [showMessage, setShowMessage] = useState<boolean>(false);
   const [showLoading, setShowLoading] = useState<boolean>(false);
   const [targetDates, setTargetDates] = React.useState<string[]>([])
+  const [processedCsv, setProcessedCsv] = useState<string>('');
+  const [allScoutingData, setAllScoutingData] = useState<ScoutingData[]>([])
 
   const { control, handleSubmit, reset, setValue, watch, formState: { isSubmitSuccessful, errors } } = useForm<Values>({
     defaultValues: {
@@ -106,6 +113,16 @@ export default function Chilli() {
     },
     resolver: zodResolver(schema),
   });
+
+  const parseCustomArray = (value: string): string[] => {
+    if (!value || value === '{""}') return [];
+    const cleaned = value.replace(/^{|}$/g, '').replace(/""/g, '"');
+    return cleaned
+      .split(',')
+      .map((item) => item.trim().replace(/^"|"$/g, ''))
+      .filter(Boolean);
+  };
+
 
   const columns: GridColDef<(typeof rows)[number]>[] = [
     {
@@ -240,6 +257,68 @@ export default function Chilli() {
       fetchChilliScouting();
     }
   }, [watch('crop_id'), watch('date'), setValue]);
+
+  useEffect(()=>{
+    const fetchAlldata = async() =>{
+      const crop_id = watch('crop_id');
+      try{
+        const res =await fetchAllScoutingDataById(crop_id)
+        console.log(res?.data?.data)
+        try {
+          const allDiseases = new Set<string>();
+      
+          const parsedRows = res?.data?.data.map((row:any) => {
+            const diseases = Array.isArray(row.disease)
+              ? row.disease
+              : parseCustomArray(row.disease as unknown as string);
+      
+            const severities = Array.isArray(row.severity)
+              ? row.severity.map((s:any) => parseInt(s, 10) || 0)
+              : parseCustomArray(row.severity as unknown as string).map((s) => parseInt(s, 10) || 0);
+      
+            diseases.forEach((d:any) => allDiseases.add(d));
+      
+            return { ...row, diseases, severities };
+          });
+      
+          const expandedRows = parsedRows.map((row:any) => {
+            const base: any = { ...row };
+            Array.from(allDiseases).forEach((disease) => {
+              base[disease] = 0;
+            });
+      
+            row.diseases.forEach((disease:any, i:any) => {
+              base[disease] = row.severities[i] || 0;
+            });
+
+            if (base.date) {
+              const dateObj = new Date(base.date);
+              const day = String(dateObj.getDate()).padStart(2, '0');
+              const month = String(dateObj.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed
+              const year = dateObj.getFullYear();
+              base.date = `${day}/${month}/${year}`;
+            }
+      
+            delete base.disease;
+            delete base.severity;
+            delete base.diseases;
+            delete base.severities;
+      
+            return base;
+          });
+      
+          const csv = Papa.unparse(expandedRows);
+          setProcessedCsv(csv);
+        } catch (error) {
+          console.error('Failed to process scouting data:', error);
+        }
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+    fetchAlldata()
+  },[watch('crop_id')])
   
 
   const fetchChilliScoutingData = async () => {
@@ -414,6 +493,8 @@ export default function Chilli() {
       </Badge>
     );
   };
+
+
 
   return (
     <>
@@ -643,6 +724,29 @@ export default function Chilli() {
               pageSizeOptions={[100]}
             />
           </Box>
+          {processedCsv && (
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={() => {
+                  const blob = new Blob([processedCsv], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.setAttribute('download', `${watch('crop_id')}_scouting_data.csv`);
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                }}
+              >
+                Download Processed CSV
+              </Button>
+            </Box>
+          )}
+
+
+
     </>
   );
 }

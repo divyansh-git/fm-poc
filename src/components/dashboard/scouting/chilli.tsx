@@ -259,6 +259,7 @@ export default function Chilli() {
   }, [watch('crop_id'), watch('date'), setValue]);
 
   useEffect(()=>{
+    setProcessedCsv('')
     const fetchAlldata = async() =>{
       const crop_id = watch('crop_id');
       try{

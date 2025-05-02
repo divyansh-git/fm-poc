@@ -8,7 +8,7 @@ import axios from 'axios';
 import Support from '@/components/dashboard/support/support';
 import { Loader } from '@/components/loader/laoder';
 import { checkAdminAccess } from '@/lib/apifetch/authRole';
-import { CropCalenderShort } from '@/components/dashboard/cropCalender/cropCalenderShort';
+import { CropCalenderLong } from '@/components/dashboard/cropCalendar/cropCalendarLong';
 
 export default function Page(): React.JSX.Element {
   const router = useRouter();
@@ -38,5 +38,5 @@ export default function Page(): React.JSX.Element {
     return <Loader/>; // Show loading indicator
   }
 
-  return <CropCalenderShort />;
+  return <CropCalenderLong />;
 }

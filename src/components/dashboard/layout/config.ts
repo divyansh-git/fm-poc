@@ -43,12 +43,12 @@ export const navItems2 = [
   { key: 'ActivateWeatherStation', title: 'Activate Weather Station', href: paths.dashboard.ActivateWeatherStation, icon: 'chart-pie' },
   { key: 'IrrigationNotifications', title: 'Irrigation Beta', href: paths.dashboard.IrrigationNotifications, icon: 'chart-pie' },
   {
-    key: 'CropCalender',
-    title: 'Crop Calender',
+    key: 'CropCalendar',
+    title: 'Crop Calendar',
     icon: 'chart-pie',
     children: [
-      { key: 'scout-chilli', title: 'Crop Calender (LT)', href: paths.dashboard.cropCalender.cropCalenderLong, icon: 'chart-pie' },
-      { key: 'scout-grape', title: 'Crop Calender (ST)', href: paths.dashboard.cropCalender.cropCalenderShort, icon: 'chart-pie' }
+      { key: 'scout-chilli', title: 'Crop Calendar (LT)', href: paths.dashboard.cropCalendar.cropCalendarLong, icon: 'chart-pie' },
+      { key: 'scout-grape', title: 'Crop Calendar (ST)', href: paths.dashboard.cropCalendar.cropCalendarShort, icon: 'chart-pie' }
     ]
   }
 ] satisfies NavItemConfig[];

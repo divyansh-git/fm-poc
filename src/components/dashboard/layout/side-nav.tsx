@@ -96,7 +96,7 @@ export function SideNav(): React.JSX.Element {
           {renderNavItems({ pathname, items: currentNavItems })}
       </Box>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
-      <p style={{fontSize:'12px', fontWeight: '700'}}>@ 2024 Escorts Kubota Ltd. All rights reserved.</p>
+      <p style={{fontSize:'12px', fontWeight: '700'}}>@ 2025 Escorts Kubota Ltd. All rights reserved.</p>
       {/* <Stack spacing={2} sx={{ p: '12px' }}>
         <div>
           <Typography color="var(--mui-palette-neutral-100)" variant="subtitle2">

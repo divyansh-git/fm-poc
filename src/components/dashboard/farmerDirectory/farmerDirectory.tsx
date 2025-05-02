@@ -354,7 +354,7 @@ export const FarmerDirectory: React.FC = () => {
               <TableCell>WhatsApp</TableCell>
               <TableCell>Total Farms</TableCell>
               <TableCell>Total Area (Acre)</TableCell> {/* New Total Area Column */}
-              <TableCell sx={{minWidth:'120px'}}>Date</TableCell>
+              <TableCell sx={{minWidth:'120px'}}>Registration Date</TableCell>
               <TableCell>Details</TableCell>
 
             </TableRow>

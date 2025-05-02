@@ -120,7 +120,7 @@ export function MobileNav({ open, onClose }: MobileNavProps): React.JSX.Element 
         {renderNavItems({ pathname, items: currentNavItems })}
       </Box>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
-      <h5>@ 2024 Escorts Kubota Ltd. All rights reserved.</h5>
+      <h5>@ 2025 Escorts Kubota Ltd. All rights reserved.</h5>
       {/* <Stack spacing={2} sx={{ p: '12px' }}>
         <div>
           <Typography color="var(--mui-palette-neutral-100)" variant="subtitle2">

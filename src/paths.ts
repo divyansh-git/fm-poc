@@ -17,9 +17,9 @@ export const paths = {
     FarmerDetails: '/dashboard/farmerDetails',
     ActivateWeatherStation: '/dashboard/ActivateWeatherStation',
     IrrigationNotifications: '/dashboard/IrrigationNotification',
-    cropCalender: {
-      cropCalenderShort: '/dashboard/cropCalender/cropCalenderShort',
-      cropCalenderLong: '/dashboard/cropCalender/cropCalenderLong',
+    cropCalendar: {
+      cropCalendarShort: '/dashboard/cropCalendar/cropCalendarShort',
+      cropCalendarLong: '/dashboard/cropCalendar/cropCalendarLong',
     },
     bpc: {
       chilli: '/dashboard/bpc/chilli',

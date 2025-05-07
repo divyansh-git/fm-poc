@@ -187,7 +187,7 @@ const MyBarChartComponent = () => {
             
             
             try{
-                const landData = await axios.get(`https://fmserver.escorts.co.in/admin/farmer/farmNoWS/${farm_id}`, {
+                const landData = await axios.get(`https://fdcserver.escortskubota.com/admin/farmer/farmNoWS/${farm_id}`, {
                   headers: {
                     'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`
                   }

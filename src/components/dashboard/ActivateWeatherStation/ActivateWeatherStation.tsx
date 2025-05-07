@@ -28,7 +28,7 @@ const WeatherStationActivator: React.FC = () => {
 
     try {
       const res = await axios.post<{ message: string }>(
-        `https://fmserver.escorts.co.in/cropAndWeatherMonitoring/register/${farmId}`,
+        `https://fdcserver.escortskubota.com/cropAndWeatherMonitoring/register/${farmId}`,
         null,
         axiosConfig
       );

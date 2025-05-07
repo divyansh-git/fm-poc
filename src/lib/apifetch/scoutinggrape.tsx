@@ -2,7 +2,7 @@ import axios from "axios";
 export const saveScoutingGrape = async(scoutingdata:object) => {
     const authToken = localStorage.getItem('authToken');
     console.log(scoutingdata);
-    const res = await axios.post(`https://fdcserver.escortskubota.com/scouting/grape`, {
+    const res = await axios.post(`https://fdcserver.escortskubota.com/fdc/scouting/grape`, {
         scoutingdata
     },{
       headers:{
@@ -15,7 +15,7 @@ export const saveScoutingGrape = async(scoutingdata:object) => {
 
   export const fetchScoutingGrape=async(crop_id:string,date:string)=>{
     const authToken = localStorage.getItem('authToken');
-    const res = await axios.get(`https://fdcserver.escortskubota.com/scouting/grape?crop_id=${crop_id}&date=${date}`,{
+    const res = await axios.get(`https://fdcserver.escortskubota.com/fdc/scouting/grape?crop_id=${crop_id}&date=${date}`,{
     headers:{
       'Authorization':`bearer ${authToken}`
     }
@@ -27,7 +27,7 @@ export const saveScoutingGrape = async(scoutingdata:object) => {
 
   export const fetchScoutingGrapeDate = async (crop_id: string):Promise<any>=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.get(`https://fdcserver.escortskubota.com/scouting/GrapeDate?crop_id=${crop_id}`,{
+    const res= await axios.get(`https://fdcserver.escortskubota.com/fdc/scouting/GrapeDate?crop_id=${crop_id}`,{
       headers:{
         'Authorization':`bearer ${authToken}`
       }
@@ -38,7 +38,7 @@ export const saveScoutingGrape = async(scoutingdata:object) => {
   export const editScoutingGrapeData = async(id:number,row_number:number, plant_number:number,ndvi1:number, ndvi2:number, ndvi3:number) => {
     const authToken = localStorage.getItem('authToken');
     console.log(id);
-    const res = await axios.put(`https://fdcserver.escortskubota.com/scouting/GrapeEdit/${id}`, {
+    const res = await axios.put(`https://fdcserver.escortskubota.com/fdc/scouting/GrapeEdit/${id}`, {
       row_number, plant_number,ndvi1, ndvi2, ndvi3
     },{
       headers:{
@@ -51,7 +51,7 @@ export const saveScoutingGrape = async(scoutingdata:object) => {
 
   export const deleteScoutingGrapeData = async (id: number)=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.delete(`https://fdcserver.escortskubota.com/scouting/scoutingGrapeDelete/${id}`,{
+    const res= await axios.delete(`https://fdcserver.escortskubota.com/fdc/scouting/scoutingGrapeDelete/${id}`,{
       headers:{
         'Authorization':`bearer ${authToken}`
       }

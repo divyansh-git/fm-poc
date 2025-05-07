@@ -473,7 +473,7 @@ export const FarmerDirectory: React.FC = () => {
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop Id</TableCell>
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop Name</TableCell>
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop Type</TableCell>
-                                              {/* <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop Stage</TableCell> */}
+                                              <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop Stage</TableCell>
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Sowing Date</TableCell>
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Initial Crop Stage Date</TableCell>
                                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Harvesting Date</TableCell>

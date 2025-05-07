@@ -212,7 +212,7 @@ interface ApiResponse {
   const [frequencyNdmi, setFrequencyNdmi] = useState<number[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [divColor, setDivColor] = useState<boolean>(false);
-
+  const [xDomain, setXDomain] = useState<string[]>([]);
 
   const toggleExpand = (key: string) => {
     setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -237,7 +237,7 @@ interface ApiResponse {
   
     try {
       const oneDayResult = await axios.get<{ result: ReadingData[] }>(
-        `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${Parameter}`
+        `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${Parameter}`
       );
   
       const filteredData = oneDayResult.data.result.filter(item => {
@@ -275,10 +275,69 @@ interface ApiResponse {
           return el;
         })
       );
+      const now = new Date();
+      const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      const domain = [];
+      for (let i = 0; i <= 24; i++) {
+        const dt = new Date(oneDayAgo.getTime() + i * 60 * 60 * 1000); // hourly ticks
+        domain.push(dt.toISOString());
+      }
+      setXDomain(domain);
     } catch (error) {
       console.error("Error fetching 1 day data:", error);
     }
   };
+
+  // const customDate = async (Parameter: string, Range: number[], startDate, endDate) => {
+  //   if (!farmId) return;
+  
+  //   const endDate = dayjs().format('YYYY/MM/DD');
+  //   const startDate = dayjs().subtract(1, 'day').format('YYYY/MM/DD');
+  
+  //   try {
+  //     const oneDayResult = await axios.get<{ result: ReadingData[] }>(
+  //       `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${Parameter}`
+  //     );
+  
+  //     const filteredData = oneDayResult.data.result.filter(item => {
+  //       if (typeof item.obj.reading === 'object') {
+  //         const leafHumi = item.obj.reading["leaf_humi"];
+  //         return leafHumi <= Range[1] && leafHumi >= Range[0];
+  //       } else {
+  //         return item.obj.reading <= Range[1] && item.obj.reading >= Range[0];
+  //       }
+  //     });
+  
+  //     const Readings = filteredData.map(item => {
+  //       if (typeof item.obj.reading === 'object') {
+  //         return item.obj.reading["leaf_humi"];
+  //       } else {
+  //         return item.obj.reading;
+  //       }
+  //     });
+  
+  //     const Timestamps = filteredData.map(item => {
+  //       const formattedTime = dayjs(item.obj.timestamp).format('HH:mm');
+  //       const formattedDate = dayjs(item.obj.timestamp).format('DD MMM');
+  //       return `${formattedTime}, ${formattedDate}`;
+  //     });
+  
+  //     setData(prev =>
+  //       prev?.map(el => {
+  //         if (el.parameter === Parameter) {
+  //           return {
+  //             ...el,
+  //             reading: Readings,
+  //             timestamp: Timestamps
+  //           };
+  //         }
+  //         return el;
+  //       })
+  //     );
+  //   } catch (error) {
+  //     console.error("Error fetching 1 day data:", error);
+  //   }
+  // };
   
   
 const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
@@ -286,7 +345,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
   
     const oneWeekData = await axios.get<{ result: ReadingData[] }>(
-        `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
+        `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
     );
     console.log("zzz")
         const filteredOneWeekData = oneWeekData.data.result.filter((item) => {

@@ -40,7 +40,7 @@ export function MainNav(): React.JSX.Element {
 
 
     const fetchData = async () => {
-       await axios.get("https://fmserver.escorts.co.in/admin/notificationsAdmin/admin_notification", {
+       await axios.get("https://fdcserver.escortskubota.com/admin/notificationsAdmin/admin_notification", {
           headers: {
             Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`,
           },

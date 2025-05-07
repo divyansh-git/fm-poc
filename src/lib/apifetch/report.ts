@@ -6,6 +6,6 @@ export const fetchNdviNdmi = async (farm_id: number,index:string) => {
 }
 
 export const fetchIoTData = async () => {
-  const res = await axios.get(`https://fmserver.escorts.co.in/cropAndWeatherMonitoring/IotFarms`)
+  const res = await axios.get(`https://fdcserver.escortskubota.com/cropAndWeatherMonitoring/IotFarms`)
   return res;
 }

@@ -63,7 +63,7 @@ export const CropCalenderLong: React.FC = () => {
         const selectedAge = watch('age')
         if (selectedCrop && selectedAge) {
             console.log("i m running")
-          axios.get(`https://fmserver.escorts.co.in/cropcalendar/lt/${selectedAge}/${selectedCrop}`)
+          axios.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/${selectedAge}/${selectedCrop}`)
             .then(res => {
                 if(res?.data?.success==true){
                     setIsLoading(false)
@@ -85,7 +85,7 @@ export const CropCalenderLong: React.FC = () => {
   }
 
   useEffect(() => {
-    axios.get("https://fmserver.escorts.co.in/cropcalendar/list")
+    axios.get("https://fdcserver.escortskubota.com/cropcalendar/list")
       .then(res => {
         if (res?.data?.success) {
             console.log(res.data)

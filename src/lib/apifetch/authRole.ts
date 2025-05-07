@@ -12,7 +12,7 @@ export const checkAdminAccess = async (): Promise<string | true> => {
   }
 
   try {
-    const response = await axios.get('https://fdcserver.escortskubota.com/authenticate/roleAuth', {
+    const response = await axios.get('https://fdcserver.escortskubota.com/fdc/authenticate/roleAuth', {
       headers: { Authorization: `Bearer ${token}` },
     });
 

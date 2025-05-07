@@ -59,7 +59,7 @@ export const CropCalenderShort: React.FC = () => {
         const selectedCrop = watch('currentCrop');
         console.log(selectedCrop)
         if (selectedCrop) {
-        await axios.get(`https://fmserver.escorts.co.in/cropcalendar/st/${selectedCrop}`)
+        await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${selectedCrop}`)
             .then(res => {
                 setIsLoading(false)
                 setCropCalender(res.data.result)})
@@ -72,7 +72,7 @@ export const CropCalenderShort: React.FC = () => {
   }
 
   useEffect(() => {
-    axios.get("https://fmserver.escorts.co.in/cropcalendar/list")
+    axios.get("https://fdcserver.escortskubota.com/cropcalendar/list")
     .then(res => {
       if (res?.data?.success) {
         setIsLoading(false)

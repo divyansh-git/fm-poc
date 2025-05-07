@@ -168,7 +168,7 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
     console.log("222")
 
     const oneWeekData = await axios.get<{ result: ReadingData[] }>(
-        `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
+        `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
     );
     console.log("zzz")
         const filteredOneWeekData = oneWeekData.data.result.filter((item) => {
@@ -239,6 +239,7 @@ async function getLocationFromCoordinates(
 
 const getFarmData = async () => {
     setLoading(true);
+    const token = localStorage.getItem('authToken');
     try {
       const response = await fetchCropById(farm_id);
       if (response?.success) {
@@ -246,16 +247,16 @@ const getFarmData = async () => {
         setRow(response?.crop[0]?.row_spacing / 10);
         setPlant(response?.crop[0]?.plant_spacing / 10);
         setFarms(response?.crop);
-        const res = await axios.get<{ readings: OneDayReadingData }>(`https://fmserver.escorts.co.in/admin/farmer/farm/${farm_id}`, {
+        const res = await axios.get<{ readings: OneDayReadingData }>(`https://fdcserver.escortskubota.com/admin/farmer/farm/${farm_id}`, {
           headers: {
-            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`
+             Authorization: `Bearer ${token}` 
           }
         })
         console.log(res.data.readings)
         setReading(res.data.readings)
-        const landData = await axios.get(`https://fmserver.escorts.co.in/admin/farmer/farmNoWS/${farm_id}`, {
+        const landData = await axios.get(`https://fdcserver.escortskubota.com/admin/farmer/farmNoWS/${farm_id}`, {
           headers: {
-            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`
+             Authorization: `Bearer ${token}` 
           }
         })
                   setArea(landData.data.farmDetails.area)
@@ -330,9 +331,9 @@ useEffect(() => {
     for (let el of parameter_list) {
         let tempObj: dataType = {} as dataType;
       const oneWeekData = await axios.get<{ result: ReadingData[] }>(
-        `https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${el}`
+        `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${el}`
       );
-      console.log(`https://fmserver.escorts.co.in/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${el}`)
+      console.log(`https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${el}`)
       console.log(oneWeekData)
       let Range=range
       console.log("bbb")

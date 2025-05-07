@@ -25,7 +25,7 @@ export default function Page(): React.JSX.Element {
       }
 
       try {
-        const response = await axios.get('https://fdcserver.escortskubota.com/authenticate/roleAuth', {
+        const response = await axios.get('fdc/authenticate/roleAuth', {
           headers: { Authorization: `Bearer ${token}` },
         });
         // console.log(response);

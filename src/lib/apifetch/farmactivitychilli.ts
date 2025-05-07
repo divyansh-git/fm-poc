@@ -2,7 +2,7 @@ import axios from "axios";
 export const saveFieldActivityChilli = async(fieldactivitydata:object) => {
     const authToken = localStorage.getItem('authToken');
     console.log(fieldactivitydata);
-    const res = await axios.post(`https://fdcserver.escortskubota.com/farmActivity/chilli`, {
+    const res = await axios.post(`https://fdcserver.escortskubota.com/fdc/farmActivity/chilli`, {
         fieldactivitydata
     },{
       headers:{
@@ -16,7 +16,7 @@ export const saveFieldActivityChilli = async(fieldactivitydata:object) => {
   export const saveFieldActivityGrape = async(fieldactivitydata:object) => {
     const authToken = localStorage.getItem('authToken');
     console.log(fieldactivitydata);
-    const res = await axios.post(`https://fdcserver.escortskubota.com/farmActivity/grape`, {
+    const res = await axios.post(`https://fdcserver.escortskubota.com/fdc/farmActivity/grape`, {
         fieldactivitydata
     },{
       headers:{
@@ -30,7 +30,7 @@ export const saveFieldActivityChilli = async(fieldactivitydata:object) => {
 
   export const fetchChilliFieldActivity = async ():Promise<any>=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.get('https://fdcserver.escortskubota.com/farmActivity/chilliFieldActivity',{
+    const res= await axios.get('https://fdcserver.escortskubota.com/fdc/farmActivity/chilliFieldActivity',{
       headers:{
         'Authorization':`bearer ${authToken}`
       }
@@ -40,7 +40,7 @@ export const saveFieldActivityChilli = async(fieldactivitydata:object) => {
 
   export const fetchGrapeFieldActivity = async ():Promise<any>=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.get('https://fdcserver.escortskubota.com/farmActivity/grapeFieldActivity',{
+    const res= await axios.get('https://fdcserver.escortskubota.com/fdc/farmActivity/grapeFieldActivity',{
       headers:{
         'Authorization':`bearer ${authToken}`
       }
@@ -50,7 +50,7 @@ export const saveFieldActivityChilli = async(fieldactivitydata:object) => {
 
   export const fetchAllFieldActivity = async ():Promise<any>=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.get('https://fdcserver.escortskubota.com/farmActivity/allFieldActivity',{
+    const res= await axios.get('https://fdcserver.escortskubota.com/fdc/farmActivity/allFieldActivity',{
       headers:{
         'Authorization':`bearer ${authToken}`
       }
@@ -60,7 +60,7 @@ export const saveFieldActivityChilli = async(fieldactivitydata:object) => {
 
   export const deleteGrapeFieldActivity = async (id: number)=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.delete(`https://fdcserver.escortskubota.com/farmActivity/deleteFieldActivityGrape/${id}`,{
+    const res= await axios.delete(`https://fdcserver.escortskubota.com/fdc/farmActivity/deleteFieldActivityGrape/${id}`,{
       headers:{
         'Authorization':`bearer ${authToken}`
       }
@@ -70,7 +70,7 @@ export const saveFieldActivityChilli = async(fieldactivitydata:object) => {
 
   export const deleteChilliFieldActivity = async (id: number)=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.delete(`https://fdcserver.escortskubota.com/farmActivity/deleteFieldActivityChilli/${id}`,{
+    const res= await axios.delete(`https://fdcserver.escortskubota.com/fdc/farmActivity/deleteFieldActivityChilli/${id}`,{
       headers:{
         'Authorization':`bearer ${authToken}`
       }

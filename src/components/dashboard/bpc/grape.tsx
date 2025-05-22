@@ -132,6 +132,8 @@ export default function Grape() {
             align: 'center',
             headerAlign: 'center',
             editable: true,
+            sortable: true
+
         },
         {
             field: 'plant_number',
@@ -141,6 +143,8 @@ export default function Grape() {
             align: 'center',
             headerAlign: 'center',
             editable: true,
+      sortable: false
+
         },
         {
             field: 'cane_number',
@@ -150,6 +154,8 @@ export default function Grape() {
             headerAlign: 'center',
             width: 80,
             editable: true,
+      sortable: false
+
         },
         {
             field: 'number_of_leaves',
@@ -159,6 +165,8 @@ export default function Grape() {
             headerAlign: 'center',
             width: 110,
             editable: true,
+      sortable: false
+
         },
         {
             field: 'l1_length',
@@ -168,6 +176,8 @@ export default function Grape() {
             headerAlign: 'left',
             width: 70,
             editable: true,
+      sortable: false
+
         },
         {
             field: 'l1_width',
@@ -177,6 +187,8 @@ export default function Grape() {
             align: 'center',
             headerAlign: 'left',
             editable: true,
+      sortable: false
+
         },
         {
             field: 'l2_length',
@@ -186,6 +198,8 @@ export default function Grape() {
             headerAlign: 'left',
             width: 70,
             editable: true,
+      sortable: false
+
         },
         {
             field: 'l2_width',
@@ -195,6 +209,8 @@ export default function Grape() {
             align: 'center',
             headerAlign: 'left',
             editable: true,
+      sortable: false
+
         },
         {
             field: 'l3_length',
@@ -204,6 +220,8 @@ export default function Grape() {
             headerAlign: 'left',
             width: 70,
             editable: true,
+      sortable: false
+
         },
         {
             field: 'l3_width',
@@ -213,6 +231,8 @@ export default function Grape() {
             align: 'center',
             headerAlign: 'left',
             editable: true,
+      sortable: false
+
         },
         {
             field: 'l4_length',
@@ -222,6 +242,8 @@ export default function Grape() {
             headerAlign: 'left',
             width: 70,
             editable: true,
+      sortable: false
+
         },
         {
             field: 'l4_width',
@@ -231,6 +253,8 @@ export default function Grape() {
             align: 'center',
             headerAlign: 'left',
             editable: true,
+      sortable: false
+
         },
         {
             field: 'l5_length',
@@ -240,6 +264,8 @@ export default function Grape() {
             headerAlign: 'left',
             width: 70,
             editable: true,
+      sortable: false
+
         },
         {
             field: 'l5_width',
@@ -249,6 +275,8 @@ export default function Grape() {
             align: 'center',
             headerAlign: 'left',
             editable: true,
+      sortable: false
+
         },
         {
             field: 'cluster_number',
@@ -258,6 +286,8 @@ export default function Grape() {
             align: 'center',
             headerAlign: 'left',
             editable: true,
+      sortable: false
+
         },
         {
             field: 'number_of_berries',
@@ -267,6 +297,8 @@ export default function Grape() {
             align: 'center',
             headerAlign: 'left',
             editable: true,
+      sortable: false
+
         },
         {
             field: 'actions',
@@ -276,6 +308,8 @@ export default function Grape() {
             align: 'center',
             headerAlign: 'center',
             cellClassName: 'actions',
+      sortable: false
+,
             getActions: ({ id }) => {
                 const isInEditMode = rowModesModel[id]?.mode === GridRowModes.Edit;
                 console.log(id, isInEditMode)
@@ -498,12 +532,15 @@ export default function Grape() {
                 const res = await saveBPCGrape(bpc);
                 console.log("Saved BPC:", res);
                 setBpcSaveAlert(true)
+                setTimeout(() => setBpcSaveAlert(false), 5000);
             } else {
                 console.log("Error: Please select a crop.");
             }
         } catch (error) {
             console.error("Error saving BPC:", error);
             setBpcFailAlert(true)
+                setTimeout(() => setBpcFailAlert(false), 5000);
+
         } finally {
             setIsPending(false);
             setSaveShowAlert(false);
@@ -603,34 +640,45 @@ export default function Grape() {
                 Do you want to add for plant {plantNumber+1} ?
             </Alert>}
             <DataGrid
-                rows={rows}
-                rowHeight={40}
-                columnHeaderHeight={30}
-                columns={coloumn}
-                editMode="row"
-                sx={{ paddingTop: "10px", boxShadow: 2, fontWeight: 'bold', height: '90%' }}
-                rowModesModel={rowModesModel}
-                onRowModesModelChange={handleRowModesModelChange}
-                columnGroupingModel={coloumnGroupingModel}
-                onRowEditStop={handleRowEditStop}
-                processRowUpdate={processRowUpdate}
-                showCellVerticalBorder={true}
-                showColumnVerticalBorder={true}
-                disableColumnMenu
-                disableColumnSorting
-                disableColumnResize
-                slots={{
-                    toolbar: EditToolbar as GridSlots['toolbar']
-                }}
-                slotProps={{
-                    toolbar: { setRows, setRowModesModel, rowNumber, setShowAlert, setRowNumber, plantNumber, setPlantNumber, setShowPlantAddAlert,bpcUser },
-                }}
-                getRowClassName={(params) =>
-                    params.row.backgroundColor
-                        ? `color-${params.row.backgroundColor}` // apply background class from the color cycle
-                        : '' // Apply nothing color class
-                }
-            />
+    rows={rows}
+    rowHeight={40}
+    columnHeaderHeight={30}
+    columns={coloumn}
+    editMode="row"
+    sx={{ paddingTop: "10px", boxShadow: 2, fontWeight: 'bold', height: '90%' }}
+    rowModesModel={rowModesModel}
+    onRowModesModelChange={handleRowModesModelChange}
+    columnGroupingModel={coloumnGroupingModel}
+    onRowEditStop={handleRowEditStop}
+    processRowUpdate={processRowUpdate}
+    showCellVerticalBorder={true}
+    showColumnVerticalBorder={true}
+    disableColumnMenu
+    disableColumnSorting={false}
+    disableColumnResize
+    slots={{
+        toolbar: EditToolbar as GridSlots['toolbar']
+    }}
+    slotProps={{
+        toolbar: {
+            setRows,
+            setRowModesModel,
+            rowNumber,
+            setShowAlert,
+            setRowNumber,
+            plantNumber,
+            setPlantNumber,
+            setShowPlantAddAlert,
+            bpcUser
+        },
+    }}
+    getRowClassName={(params) =>
+        params.row.backgroundColor
+            ? `color-${params.row.backgroundColor}`
+            : ''
+    }
+/>
+
             {showSaveAlert && <Alert severity="success" action={[<Button color="inherit" size="small" onClick={() => setSaveShowAlert(false)}>Decline</Button>, <Button color="inherit" size="small" onClick={handleSubmitSave}>Continue</Button>]}>
                 Do you want to submit the data?
             </Alert>}

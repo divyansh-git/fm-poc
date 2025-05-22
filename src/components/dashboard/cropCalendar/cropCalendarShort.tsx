@@ -76,7 +76,7 @@ export const CropCalenderShort: React.FC = () => {
       const [SaveDuplicateAlert, setSaveDuplicateAlert] = React.useState(false);
       const [FailDuplicateAlert, setFailDuplicateAlert] = React.useState(false);
 
-      
+
       const {
         control,
         watch,
@@ -698,7 +698,7 @@ const onSubmit = async(data: Values) => {
                                       }}
                                     fullWidth value={editedTasksMap[task.name]?.weeks?.join(",") || ''} onChange={e =>
                                       handleTaskChange(task.name, 'weeks', e.target.value.split(',').map(w => w.trim()))} />
-                                  ) : task.weeks.join(", ")}
+                                  ) : task?.weeks?.join(", ")}
                                 </TableCell>
                                 <TableCell>
                                   {editRowId === e.id ? (
@@ -713,7 +713,7 @@ const onSubmit = async(data: Values) => {
                                    fullWidth value={editedTasksMap[task.name]?.equipments?.join(",") || ''} onChange={e =>
                                     handleTaskChange(task.name, 'equipments', e.target.value.split(',').map(w => w.trim()))} />
                                   ) : (
-                                    <ul>{task.equipments.map((input, i) => <li key={i}>{input}</li>)}</ul>
+                                    <ul>{task?.equipments?.map((input, i) => <li key={i}>{input}</li>)}</ul>
                                   )}
                                 </TableCell>
                                 <TableCell>
@@ -729,7 +729,7 @@ const onSubmit = async(data: Values) => {
                                      fullWidth value={editedTasksMap[task.name]?.inputs?.join(",") || ''} onChange={e =>
                                         handleTaskChange(task.name, 'inputs', e.target.value.split(',').map(w => w.trim()))} />
                                   ) : (
-                                    <ul>{task.inputs.map((input, i) => <li key={i}>{input}</li>)}</ul>
+                                    <ul>{task?.inputs?.map((input, i) => <li key={i}>{input}</li>)}</ul>
                                   )}
                                 </TableCell>
                                 <TableCell>

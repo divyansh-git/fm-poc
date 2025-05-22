@@ -429,7 +429,7 @@ export const CropCalenderLong: React.FC = () => {
                                       }}
                                     fullWidth value={editedTasksMap[task.name]?.months?.join(",") || ''} onChange={e =>
                                       handleTaskChange(task.name, 'months', e.target.value.split(',').map(w => w.trim()))} />
-                                  ) : task.months.join(", ")}
+                                  ) : task?.months?.join(", ")}
                                 </TableCell>
                                 <TableCell>
                                   {editRowId === e.id ? (
@@ -444,7 +444,7 @@ export const CropCalenderLong: React.FC = () => {
                                    fullWidth value={editedTasksMap[task.name]?.equipments?.join(",") || ''} onChange={e =>
                                     handleTaskChange(task.name, 'equipments', e.target.value.split(',').map(w => w.trim()))} />
                                   ) : (
-                                    <ul>{task.equipments.map((input, i) => <li key={i}>{input}</li>)}</ul>
+                                    <ul>{task?.equipments?.map((input, i) => <li key={i}>{input}</li>)}</ul>
                                   )}
                                 </TableCell>
                                 <TableCell>
@@ -460,7 +460,7 @@ export const CropCalenderLong: React.FC = () => {
                                      fullWidth value={editedTasksMap[task.name]?.inputs?.join(",") || ''} onChange={e =>
                                         handleTaskChange(task.name, 'inputs', e.target.value.split(',').map(w => w.trim()))} />
                                   ) : (
-                                    <ul>{task.inputs.map((input, i) => <li key={i}>{input}</li>)}</ul>
+                                    <ul>{task?.inputs?.map((input, i) => <li key={i}>{input}</li>)}</ul>
                                   )}
                                 </TableCell>
                                 <TableCell>

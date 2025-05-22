@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import {
   Box, Card, Divider, Table, TableBody, TableCell, TableHead, TableRow,
   IconButton, Typography, Collapse, FormControl, InputLabel, MenuItem, Select, Button,
-  TextField
+  TextField,
+  Alert
 } from '@mui/material';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { z as zod } from 'zod';
@@ -70,11 +71,40 @@ export const CropCalenderShort: React.FC = () => {
   const [editedTasksMap, setEditedTasksMap] = useState<{ [key: string]: TaskData }>({});
   const [isLoading, setIsLoading] = React.useState(true);
   const [allIds, setAllIds] = useState<number[]>([])
+      const [SaveAlert, setSaveAlert] = React.useState(false);
+      const [FailAlert, setFailAlert] = React.useState(false);
+      const [SaveDuplicateAlert, setSaveDuplicateAlert] = React.useState(false);
+      const [FailDuplicateAlert, setFailDuplicateAlert] = React.useState(false);
 
-  const { control, watch, setValue, handleSubmit } = useForm<Values>({
-    defaultValues: { currentCrop: null, type : null, plantingType:null, newCropName:'', newTypeName:'', newPlantingTypeName:''},
-    resolver: zodResolver(schema)
-  });
+      
+      const {
+        control,
+        watch,
+        setValue,
+        reset,
+        handleSubmit,
+        formState: { isSubmitSuccessful }
+      } = useForm<Values>({
+        defaultValues: {
+          currentCrop: null,
+          type: null,
+          plantingType: null,
+          newCropName: '',
+          newTypeName: '',
+          newPlantingTypeName: ''
+        },
+        resolver: zodResolver(schema)
+      });
+
+      useEffect(() => {
+        if (isSubmitSuccessful) {
+          reset({
+            newCropName: "",
+            newTypeName: "",
+            newPlantingTypeName: ""
+          });
+        }
+      }, [isSubmitSuccessful, reset]);
 
   const getcalender = async() => {
     try{
@@ -128,6 +158,11 @@ export const CropCalenderShort: React.FC = () => {
     .then(res => {
       if (res?.data?.success) {
         setIsLoading(false)
+        const sortedCrops = res.data.shortTermCrops.sort((a:any, b:any) =>
+          a.crop_name.trim().localeCompare(b.crop_name.trim(), undefined, { sensitivity: 'base' })
+        );
+
+        console.log(sortedCrops);
         console.log(res.data.shortTermCrops)
         setCropList(res.data.shortTermCrops);
       }
@@ -224,6 +259,10 @@ export const CropCalenderShort: React.FC = () => {
       const res = await saveDuplicateDate(allIds)
       fetchCropList()
       setIsLoading(false)
+      if(res?.data?.success == true){
+        setSaveDuplicateAlert(true)
+        setTimeout(() => setSaveDuplicateAlert(false), 5000);
+      }
     }
     catch(err){
       console.log(err)
@@ -333,16 +372,22 @@ export const CropCalenderShort: React.FC = () => {
     return <Loader />;
   }
 
+
+
 const onSubmit = async(data: Values) => {
   setIsLoading(true)
   console.log(allIds)
 
  try{
-
     const res = await saveDuplicateCropName(allIds, data?.newCropName, data?.newTypeName,data?.newPlantingTypeName)
     console.log(res)
     fetchCropList()
+    setCropCalender([])
     setIsLoading(false)
+    if(res?.data?.success == true){
+        setSaveAlert(true)
+        setTimeout(() => setSaveAlert(false), 5000);
+      }
  }
  catch(err){
     console.log(err)
@@ -497,10 +542,10 @@ const onSubmit = async(data: Values) => {
     </form>
 
 
-
-              
-
-
+<div>             {SaveAlert&&<Alert color='success'>Saved succesfully</Alert>}
+                  {FailAlert&&<Alert color='error'>Failed to save Name</Alert>}
+                  {SaveDuplicateAlert&&<Alert color='success'>Duplicate succesfully</Alert>}
+                  {FailDuplicateAlert&&<Alert color='error'>Failed to Duplicate</Alert>}</div>
 
       <Card sx={{ overflow: 'scroll', height: '75vh' }}>
         <Divider />

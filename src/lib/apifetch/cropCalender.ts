@@ -80,7 +80,7 @@ import  axios from "axios";
     export const saveDuplicateDate = async(allIds:number[]) => {
     const authToken = localStorage.getItem('authToken');
     console.log(allIds);
-    const res = await axios.post(`http://localhost:3302/cropcalendar/st/duplicate`, {
+    const res = await axios.post(`https://fdcserver.escortskubota.com/cropcalendar/st/duplicate`, {
         allIds
     },{
       headers:{
@@ -94,7 +94,7 @@ import  axios from "axios";
     export const saveDuplicateCropName = async(allIds:number[],newCropName:string|undefined, newTypeName:string|undefined, newPlantingTypeName:string|undefined) => {
     const authToken = localStorage.getItem('authToken');
     console.log(allIds);
-    const res = await axios.post(`http://localhost:3302/cropcalendar/updateDuplicateCropName`, {
+    const res = await axios.post(`https://fdcserver.escortskubota.com/cropcalendar/updateDuplicateCropName`, {
         allIds,
         newCropName,
         newTypeName,

@@ -76,4 +76,35 @@ import  axios from "axios";
     console.log(res);
     return res;
   } 
+
+    export const saveDuplicateDate = async(allIds:number[]) => {
+    const authToken = localStorage.getItem('authToken');
+    console.log(allIds);
+    const res = await axios.post(`http://localhost:3302/cropcalendar/st/duplicate`, {
+        allIds
+    },{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    console.log(res);
+    return res;
+  }
+  
+    export const saveDuplicateCropName = async(allIds:number[],newCropName:string|undefined, newTypeName:string|undefined, newPlantingTypeName:string|undefined) => {
+    const authToken = localStorage.getItem('authToken');
+    console.log(allIds);
+    const res = await axios.post(`http://localhost:3302/cropcalendar/updateDuplicateCropName`, {
+        allIds,
+        newCropName,
+        newTypeName,
+        newPlantingTypeName
+    },{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    console.log(res);
+    return res;
+  }
   

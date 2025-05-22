@@ -286,7 +286,7 @@ export const CropCalenderLong: React.FC = () => {
             <TableRow sx={{ position: 'sticky', top: 0, backgroundColor: 'white' }}>
               <TableCell />
               <TableCell>Stage</TableCell>
-              <TableCell>Months</TableCell>
+              <TableCell>Weeks</TableCell>
               <TableCell>Tasks</TableCell>
               <TableCell sx={{minWidth:'320px'}} >Action</TableCell>
             </TableRow>
@@ -370,7 +370,7 @@ export const CropCalenderLong: React.FC = () => {
                             <TableRow>
                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Task Name</TableCell>
                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Description</TableCell>
-                              <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Months</TableCell>
+                              <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Weeks</TableCell>
                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Equipments</TableCell>
                               <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Inputs</TableCell>
                             </TableRow>

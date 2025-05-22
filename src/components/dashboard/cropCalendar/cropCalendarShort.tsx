@@ -115,7 +115,7 @@ export const CropCalenderShort: React.FC = () => {
         await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${selectedCrop}`)
             .then(res => {
                 setIsLoading(false)
-                const allIds = res.data.result.map((item:any) => item.id);
+                const allIds = res?.data?.result?.map((item:any) => item.id);
                 setAllIds(allIds)
                 setCropCalender(res.data.result)})
 
@@ -158,8 +158,8 @@ export const CropCalenderShort: React.FC = () => {
     .then(res => {
       if (res?.data?.success) {
         setIsLoading(false)
-        const sortedCrops = res.data.shortTermCrops.sort((a:any, b:any) =>
-          a.crop_name.trim().localeCompare(b.crop_name.trim(), undefined, { sensitivity: 'base' })
+        const sortedCrops = res?.data?.shortTermCrops?.sort((a:any, b:any) =>
+          a?.crop_name?.trim().localeCompare(b?.crop_name?.trim(), undefined, { sensitivity: 'base' })
         );
 
         console.log(sortedCrops);
@@ -183,6 +183,7 @@ export const CropCalenderShort: React.FC = () => {
     const crop = watch('currentCrop')
     axios.get(`https://fdcserver.escortskubota.com/cropcalendar/Typelist/${crop}`)
     .then(res => {
+      console.log(res)
       if (res?.data?.success) {
         if(res?.data?.type[0]?.type==null){
           getcalender()
@@ -199,7 +200,7 @@ export const CropCalenderShort: React.FC = () => {
 
     useEffect(() => {
       const crop = watch('currentCrop')
-    const type = watch('type')
+      const type = watch('type')
     axios.get(`https://fdcserver.escortskubota.com/cropCalendar/PlantingTypelist/${crop}/${type}`)
     .then(res => {
       if (res?.data?.success) {
@@ -377,9 +378,15 @@ export const CropCalenderShort: React.FC = () => {
 const onSubmit = async(data: Values) => {
   setIsLoading(true)
   console.log(allIds)
+ 
 
  try{
-    const res = await saveDuplicateCropName(allIds, data?.newCropName, data?.newTypeName,data?.newPlantingTypeName)
+  if(data?.newCropName!=''){
+    const newCropName = data?.newCropName?.trim();
+    const newTypeName = data?.newTypeName?.trim();
+    const newPlantingTypeName = data?.newPlantingTypeName?.trim();
+    
+    const res = await saveDuplicateCropName(allIds, newCropName,newTypeName,newPlantingTypeName)
     console.log(res)
     fetchCropList()
     setCropCalender([])
@@ -388,6 +395,11 @@ const onSubmit = async(data: Values) => {
         setSaveAlert(true)
         setTimeout(() => setSaveAlert(false), 5000);
       }
+    console.log("save")
+  }
+  else{
+    console.log("not save")
+  }
  }
  catch(err){
     console.log(err)

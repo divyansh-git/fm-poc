@@ -121,6 +121,9 @@ export default function Chilli() {
   const [userId,setUserId] =React.useState<string>();
     const [bpcUser,setBpcUser] = React.useState<User>();
     const [targetDates, setTargetDates] = React.useState<string[]>([])
+    const [bpcSaveAlert, setBpcSaveAlert] = React.useState(false);
+    const [bpcFailAlert, setBpcFailAlert] = React.useState(false);
+
   const coloumn: GridColDef[] = [
     {
       field: 'row_number',
@@ -381,9 +384,13 @@ export default function Chilli() {
         const bpc = rows.map(({ id, backgroundColor, ...rest }) => ({ ...rest, crop_id, farm_id, bpc_date,Assignee:userId  }));
         const res = await saveBPCChilli(bpc);
         console.log("Saved BPC:", res);
+                setBpcSaveAlert(true)
+
       } else {
         console.log("Error: Please select a crop.");
+        setBpcFailAlert(true)
       }
+      
     } catch (error) {
       console.error("Error saving BPC:", error);
     } finally {
@@ -523,6 +530,8 @@ export default function Chilli() {
         <Button onClick={() => setSaveShowAlert(true)} variant="contained">Submit</Button>
         {isPending && <Loader />}
       </Box>
+                  {bpcSaveAlert&&<Alert color='success'>BPC saved succesfully</Alert>}
+                  {bpcFailAlert&&<Alert color='error'>BPC data failed to save</Alert>}
     </Box>
   );
 }

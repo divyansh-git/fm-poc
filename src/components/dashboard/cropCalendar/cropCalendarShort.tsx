@@ -12,11 +12,20 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import axios from 'axios';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import { deleteStageST, saveStageST, updateSTById } from '@/lib/apifetch/cropCalender';
+import { deleteStageST, saveDuplicateCropName, saveDuplicateDate, saveStageST, updateSTById } from '@/lib/apifetch/cropCalender';
 import { Loader } from '@/components/loader/laoder';
+import { Grid } from '@mui/system';
 
 interface CropList {
   crop_name: string;
+}
+
+interface typeList {
+  type: string;
+}
+
+interface plantingTypeList {
+  planting_type: string;
 }
 
 interface TaskData {
@@ -36,33 +45,50 @@ interface CropCalender {
 
 const schema = zod.object({
   currentCrop: zod.coerce.string().min(1, { message: 'Crop Selection is required' }).nullable(),
+   type: zod.coerce.string().min(1, { message: 'type is required' }).nullable(),
+   plantingType: zod.coerce.string().min(1, { message: 'type is required' }).nullable(),
+
+  newCropName: zod.string().optional(),
+  newTypeName: zod.string().optional(),
+  newPlantingTypeName: zod.string().optional(),
+
+
 });
 
 type Values = zod.infer<typeof schema>;
 
 export const CropCalenderShort: React.FC = () => {
   const [cropList, setCropList] = useState<CropList[]>([]);
+  const [typeList, setTypeList] = useState<typeList[]>([]);
+  const [plantingTypeList, setPlantingTypeList] = useState<plantingTypeList[]>([]);
+
+
   const [cropCalender, setCropCalender] = useState<CropCalender[]>([]);
   const [openRows, setOpenRows] = useState<{ [key: number]: boolean }>({});
   const [editRowId, setEditRowId] = useState<number | null>(null);
   const [editedRow, setEditedRow] = useState<Partial<CropCalender>>({});
   const [editedTasksMap, setEditedTasksMap] = useState<{ [key: string]: TaskData }>({});
   const [isLoading, setIsLoading] = React.useState(true);
+  const [allIds, setAllIds] = useState<number[]>([])
 
-  const { control, watch } = useForm<Values>({
-    defaultValues: { currentCrop: null },
+  const { control, watch, setValue, handleSubmit } = useForm<Values>({
+    defaultValues: { currentCrop: null, type : null, plantingType:null, newCropName:'', newTypeName:'', newPlantingTypeName:''},
     resolver: zodResolver(schema)
   });
 
   const getcalender = async() => {
     try{
+        setValue('type', null);
         const selectedCrop = watch('currentCrop');
         console.log(selectedCrop)
         if (selectedCrop) {
         await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${selectedCrop}`)
             .then(res => {
                 setIsLoading(false)
+                const allIds = res.data.result.map((item:any) => item.id);
+                setAllIds(allIds)
                 setCropCalender(res.data.result)})
+
             .catch(console.error);
         }
     }
@@ -71,20 +97,89 @@ export const CropCalenderShort: React.FC = () => {
     }
   }
 
-  useEffect(() => {
+  const getcalenderForType = async() => {
+    try{
+        
+        const selectedCrop = watch('currentCrop');
+        const type = watch('type')
+        const planting_type = watch('plantingType')
+        console.log(selectedCrop)
+        if (selectedCrop && type && planting_type) {
+          console.log("in")
+        await axios.get(`http://localhost:3302/cropcalendar/st/${selectedCrop}/${type}/${planting_type}`)
+            .then(res => {
+              console.log(res)
+                setIsLoading(false)
+                const allIds = res.data.result.map((item:any) => item.id);
+                setAllIds(allIds)
+                console.log(allIds);
+                setCropCalender(res.data.result)})
+
+            .catch(console.error);
+        }
+    }
+    catch(err){
+        console.log(err)
+    }
+  }
+
+  const fetchCropList = async() => {
     axios.get("https://fdcserver.escortskubota.com/cropcalendar/list")
     .then(res => {
       if (res?.data?.success) {
         setIsLoading(false)
+        console.log(res.data.shortTermCrops)
         setCropList(res.data.shortTermCrops);
       }
     }).catch(console.error);
+  }
+
+  useEffect(() => {
+    fetchCropList()
   }, []);
+
+  // useEffect(() => {
+  //   setIsLoading(true)
+  //   getcalender()
+  // }, [watch('currentCrop')]);
 
   useEffect(() => {
     setIsLoading(true)
-    getcalender()
-  }, [watch('currentCrop')]);
+    const crop = watch('currentCrop')
+    axios.get(`http://localhost:3302/cropcalendar/Typelist/${crop}`)
+    .then(res => {
+      if (res?.data?.success) {
+        if(res?.data?.type[0]?.type==null){
+          getcalender()
+        }
+        else{
+          setCropCalender([])
+          setIsLoading(false)
+          console.log([res?.data?.type])
+          setTypeList(res?.data?.type);
+        }
+      }
+    }).catch(console.error);
+  }, [watch('currentCrop')])
+
+    useEffect(() => {
+      const crop = watch('currentCrop')
+    const type = watch('type')
+    axios.get(`http://localhost:3302/cropCalendar/PlantingTypelist/${crop}/${type}`)
+    .then(res => {
+      if (res?.data?.success) {
+        setIsLoading(false)
+        console.log([res?.data?.PlantingTypeList])
+        setPlantingTypeList(res?.data?.PlantingTypeList)
+        // setTypeList([res?.data?.type]);
+      }
+    }).catch(console.error);
+  }, [watch('currentCrop'),watch('type')])
+
+  useEffect(()=> {
+    getcalenderForType()
+  },  [watch('plantingType'),watch('currentCrop'),watch('type')])
+  
 
   const handleAddStage = (afterStageId: number) => {
     const newStage: CropCalender = {
@@ -121,6 +216,21 @@ export const CropCalenderShort: React.FC = () => {
     });
     setEditedTasksMap(taskMap);
   };
+
+  const handleDuplicate = async() => {
+    setIsLoading(true)
+    try{
+      console.log(allIds)
+      const res = await saveDuplicateDate(allIds)
+      fetchCropList()
+      setIsLoading(false)
+    }
+    catch(err){
+      console.log(err)
+      setIsLoading(false)
+    }
+  };
+  
 
   const handleSaveClick = async() => {
     const updatedStage: CropCalender = {
@@ -193,6 +303,8 @@ export const CropCalenderShort: React.FC = () => {
       return updated;
     });
   };
+
+
   
   const handleDeleteClick = async(row: CropCalender) => {
     const confirmDelete = window.confirm(`Are you sure you want to delete stage "${row.stage}"?`);
@@ -220,36 +332,173 @@ export const CropCalenderShort: React.FC = () => {
   if (isLoading) {
     return <Loader />;
   }
+
+const onSubmit = async(data: Values) => {
+  setIsLoading(true)
+  console.log(allIds)
+
+ try{
+
+    const res = await saveDuplicateCropName(allIds, data?.newCropName, data?.newTypeName,data?.newPlantingTypeName)
+    console.log(res)
+    fetchCropList()
+    setIsLoading(false)
+ }
+ catch(err){
+    console.log(err)
+    setIsLoading(false)
+
+ }
   
+};
+
 
   return (
     <Box sx={{ padding: 2 }}>
       <Box display="flex" alignItems="center" gap={2} flexWrap="wrap" mb={3}>
+        {/* Crop & Type Dropdowns */}
+        <FormControl sx={{ minWidth: 500 }} size="small">
+          <Grid sx={{ display: 'flex', gap: 2 }}>
             {/* Crop Dropdown */}
-            <FormControl sx={{ minWidth: 250 }} size="small">
-                <InputLabel id="crop-select-label">Crop</InputLabel>
-                <Controller
+            <FormControl fullWidth size="small">
+              <InputLabel id="crop-select-label">Crop</InputLabel>
+              <Controller
                 name="currentCrop"
                 control={control}
                 render={({ field }) => (
-                    <Select
-                    {...field}
-                    labelId="crop-select-label"
-                    label="Crop"
-                    fullWidth
-                    >
+                  <Select {...field} labelId="crop-select-label" label="Crop">
                     {cropList.map((el) => (
-                        <MenuItem key={el.crop_name} value={el.crop_name}>
+                      <MenuItem key={el.crop_name} value={el.crop_name}>
                         {el.crop_name}
-                        </MenuItem>
+                      </MenuItem>
                     ))}
-                    </Select>
+                  </Select>
                 )}
-                />
+              />
+            </FormControl>
+
+            {/* Type Dropdown */}
+           <FormControl fullWidth size="small">
+              <InputLabel id="type-select-label">Type</InputLabel>
+              <Controller
+                name="type"
+                control={control}
+                rules={{ required: 'Type is required' }}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    labelId="type-select-label"
+                    label="Type"
+                  >
+                    {typeList.map((el) => (
+                      <MenuItem key={el.type} value={el.type}>
+                        {el.type}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
             </FormControl>
 
 
-            </Box>
+            {/* plamting Type Dropdown */}
+            <FormControl fullWidth size="small">
+              <InputLabel id="plantingType-select-label">Planting Type</InputLabel>
+              <Controller
+                name="plantingType"
+                control={control}
+                render={({ field }) => (
+                  <Select {...field} labelId="plantingType-select-label" label="plantingType">
+                    {plantingTypeList?.map((el) => (
+                      <MenuItem key={el?.planting_type} value={el?.planting_type}>
+                        {el?.planting_type}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                )}
+              />
+            </FormControl>
+          </Grid>
+        </FormControl>
+
+
+          {/* Button aligned to right */}
+          <Button
+            variant="outlined"
+            color="primary"
+            size="medium"
+            onClick={handleDuplicate}
+            sx={{ ml: 'auto' }} // Pushes button to the right
+          >
+            Duplicate
+          </Button>
+      </Box>
+
+<form onSubmit={handleSubmit(onSubmit)}>
+      <Box display="flex" gap={2} flexWrap="wrap" mt={2} mb={2}>
+        
+          <div>
+            <Controller
+            name="newCropName"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                label="New crop name"
+                fullWidth
+                value={field.value ?? ''}
+              />
+            )}
+          />
+          </div>
+        
+
+        
+          <div>
+            <Controller
+            name="newTypeName"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                label="New type name"
+                fullWidth
+                value={field.value ?? ''}
+              />
+            )}
+          />
+          </div>
+        
+
+          <div><Controller
+            name="newPlantingTypeName"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                {...field}
+                label="New planting type name"
+                fullWidth
+                value={field.value ?? ''}
+              />
+            )}
+          /></div>
+
+
+ 
+          <div style={{marginTop:7}}>
+            <Button type="submit" variant="contained" color="primary">
+            Save
+          </Button>
+          </div>
+
+          
+
+      </Box>
+    </form>
+
+
+
+              
 
 
 

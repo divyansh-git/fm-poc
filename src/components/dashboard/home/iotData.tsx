@@ -12,6 +12,33 @@ import { fetchAllIoTData } from '@/lib/apifetch/fetchIoTData';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { axisClasses, BarChart } from '@mui/x-charts';
 import axios from 'axios';
+import zoomPlugin from "chartjs-plugin-zoom";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  TimeScale
+} from "chart.js";
+
+import { Line } from "react-chartjs-2";
+
+
+ChartJS.register(
+  zoomPlugin,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  TimeScale
+);
 
 interface FarmDetailsProps {
   farm_id: number;
@@ -161,6 +188,8 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
   const [reading, setReading]= useState<ApiResponse>({})
   const [rainData, setRainData] = useState<number[]>([]);
   const [rainTimestamp, setRainTimestamp] = useState<string[]>([]);
+  const [xDomain, setXDomain] = useState<string[]>([]);
+
 
   const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     const endDate = dayjs().format('YYYY/MM/DD');
@@ -274,49 +303,64 @@ const getFarmData = async () => {
   }
 };         
 
-  const oneDayData  = (Parameter:string,Range:number[]) =>{
-          const oneDayReading = reading[Parameter] || [];
-          console.log(oneDayReading)
-          console.log("111")
+const oneDayData = async (Parameter: string, Range: number[]) => {
+  if (!farm_id) return;
 
-          const filteredOneDayData = oneDayReading.filter(
-            (item: any) =>{
-              if (typeof item.reading === 'object') {
-              const leafHumi = item.reading["leaf_humi"];
-              return leafHumi <= Range[1] && leafHumi >= Range[0];
-            } else {
-              return item.reading <= Range[1] && item.reading >= Range[0];
-            }
-          });
-          console.log(filteredOneDayData)
-          const Readings = filteredOneDayData.map((item: any) => {
-            if (typeof item.reading === 'object'){
-              const leafHumi = item.reading["leaf_humi"];
-              return leafHumi;
-            }
-            else{
-              return item.reading
-            }
-          });
-          console.log(Readings)
-          const Timestamps: string[] = filteredOneDayData.map((item: any) => {
-            const formattedTime = dayjs(item.timestamp).format('HH:mm');
-            const formattedDate = dayjs(item.timestamp).format('DD MMM'); 
-            return `${formattedTime}, ${formattedDate}`;
-          });
-          setData((prev) =>
-            prev?.map((el: dataType) => {
-              if (el.parameter === Parameter) {
-                return {
-                  ...el,          // Spread the existing properties of 'el'
-                  reading: Readings,  // Update 'reading'
-                  timestamp: Timestamps,  // Update 'timestamp'
-                };
-              }
-              return el;  // Return the unchanged object if it doesn't match
-            })
-          );
+  const endDate = dayjs().format('YYYY/MM/DD');
+  const startDate = dayjs().subtract(1, 'day').format('YYYY/MM/DD');
+
+  try {
+    const oneDayResult = await axios.get<{ result: ReadingData[] }>(
+      `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
+    );
+
+    const filteredData = oneDayResult.data.result.filter(item => {
+      if (typeof item.obj.reading === 'object') {
+        const leafHumi = item.obj.reading["leaf_humi"];
+        return leafHumi <= Range[1] && leafHumi >= Range[0];
+      } else {
+        return item.obj.reading <= Range[1] && item.obj.reading >= Range[0];
+      }
+    });
+
+    const Readings = filteredData.map(item => {
+      if (typeof item.obj.reading === 'object') {
+        return item.obj.reading["leaf_humi"];
+      } else {
+        return item.obj.reading;
+      }
+    });
+
+    const Timestamps = filteredData.map(item => {
+      const formattedTime = dayjs(item.obj.timestamp).format('HH:mm');
+      const formattedDate = dayjs(item.obj.timestamp).format('DD MMM');
+      return `${formattedTime}, ${formattedDate}`;
+    });
+
+    setData(prev =>
+      prev?.map(el => {
+        if (el.parameter === Parameter) {
+          return {
+            ...el,
+            reading: Readings,
+            timestamp: Timestamps
+          };
+        }
+        return el;
+      })
+    );
+    const now = new Date();
+    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const domain = [];
+    for (let i = 0; i <= 24; i++) {
+      const dt = new Date(oneDayAgo.getTime() + i * 60 * 60 * 1000); // hourly ticks
+      domain.push(dt.toISOString());
+    }
+    setXDomain(domain);
+  } catch (error) {
+    console.error("Error fetching 1 day data:", error);
   }
+};
 
 
 useEffect(() => {

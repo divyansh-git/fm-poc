@@ -133,6 +133,7 @@ export default function Chilli() {
       align: 'center',
       headerAlign: 'center',
       editable: true,
+      sortable: true
     },
     {
       field: 'number_of_nodes',
@@ -142,6 +143,8 @@ export default function Chilli() {
       align: 'center',
       headerAlign: 'center',
       editable: true,
+      sortable: false
+
     },
     {
       field: 'number_of_leaves',
@@ -151,6 +154,8 @@ export default function Chilli() {
       headerAlign: 'center',
       width: 120,
       editable: true,
+      sortable: false
+
     },
     {
       field: 'number_of_flowers',
@@ -160,6 +165,8 @@ export default function Chilli() {
       headerAlign: 'center',
       width: 120,
       editable: true,
+      sortable: false
+
     },
     {
       field: 'number_of_fruits',
@@ -169,6 +176,8 @@ export default function Chilli() {
       headerAlign: 'left',
       width: 105,
       editable: true,
+      sortable: false
+
     },
     {
       field: 'plant_height',
@@ -178,6 +187,8 @@ export default function Chilli() {
       align: 'center',
       headerAlign: 'left',
       editable: true,
+      sortable: false
+
     },
     {
       field: 'plant_width',
@@ -187,6 +198,8 @@ export default function Chilli() {
       headerAlign: 'center',
       width: 105,
       editable: true,
+      sortable: false
+
     },
     {
       field: 'actions',
@@ -196,6 +209,8 @@ export default function Chilli() {
       align: 'center',
       headerAlign: 'center',
       cellClassName: 'actions',
+      sortable: false,
+
       getActions: ({ id }) => {
         const isInEditMode = rowModesModel[id]?.mode === GridRowModes.Edit;
         console.log(id,isInEditMode)
@@ -385,10 +400,14 @@ export default function Chilli() {
         const res = await saveBPCChilli(bpc);
         console.log("Saved BPC:", res);
                 setBpcSaveAlert(true)
+                setTimeout(() => setBpcSaveAlert(false), 5000);
+
 
       } else {
         console.log("Error: Please select a crop.");
         setBpcFailAlert(true)
+                setTimeout(() => setBpcFailAlert(false), 5000);
+
       }
       
     } catch (error) {
@@ -509,7 +528,7 @@ export default function Chilli() {
         showCellVerticalBorder={true}
         showColumnVerticalBorder={true}
         disableColumnMenu
-        disableColumnSorting
+        disableColumnSorting={false}
         disableColumnResize
         slots={{
           toolbar: EditToolbar as GridSlots['toolbar']

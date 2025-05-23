@@ -16,6 +16,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import { deleteStageST, saveDuplicateCropName, saveDuplicateDate, saveStageST, updateSTById } from '@/lib/apifetch/cropCalender';
 import { Loader } from '@/components/loader/laoder';
 import { Grid } from '@mui/system';
+import { v4 as uuidv4 } from 'uuid';
 
 interface CropList {
   crop_name: string;
@@ -30,6 +31,7 @@ interface plantingTypeList {
 }
 
 interface TaskData {
+  id:string
   name: string;
   weeks: string[];
   description: string;
@@ -239,19 +241,25 @@ export const CropCalenderShort: React.FC = () => {
     setEditedTasksMap({});
   };
   
-  
-  
 
-  const handleEditClick = (row: CropCalender) => {
-    setEditRowId(row.id);
-    setEditedRow({ ...row });
 
-    const taskMap: { [key: string]: TaskData } = {};
-    row.tasks.forEach(task => {
-      taskMap[task.name] = { ...task };
-    });
-    setEditedTasksMap(taskMap);
-  };
+const handleEditClick = (row: CropCalender) => {
+  setEditRowId(row.id);
+  setEditedRow({ ...row });
+
+  // Initialize the tasks properly
+  const taskMap: { [key: string]: TaskData } = {};
+  row.tasks.forEach(task => {
+    const taskWithId = {
+      ...task,
+      id: task?.id ?? uuidv4(), // Use existing id or generate a new one
+    };
+    taskMap[taskWithId.id] = taskWithId; // Use task.id as the key instead of task.name
+  });
+
+  setEditedTasksMap(taskMap);
+};
+
 
   const handleDuplicate = async() => {
     setIsLoading(true)
@@ -312,37 +320,39 @@ export const CropCalenderShort: React.FC = () => {
    }
   };
 
-  const handleTaskChange = (taskName: string, field: keyof TaskData, value: any) => {
-    setEditedTasksMap(prev => ({
-      ...prev,
-      [taskName]: { ...prev[taskName], [field]: value },
-    }));
+const handleTaskChange = (taskID: string, field: keyof TaskData, value: any) => {
+  setEditedTasksMap(prev => ({
+    ...prev,
+    [taskID]: { ...prev[taskID], [field]: value },
+  }));
+};
+
+
+
+const handleAddTask = () => {
+  const newTaskName = `Task ${Object.keys(editedTasksMap).length + 1}`;  // Ensure task name is unique
+  const newTask: TaskData = {
+    id: uuidv4(), // Unique ID for each task
+    name: newTaskName,
+    description: '',
+    weeks: [],
+    equipments: [],
+    inputs: [],
   };
 
+  setEditedTasksMap(prev => ({
+    ...prev,
+    [newTask.id]: newTask // Ensure the new task is added using a unique ID
+  }));
+};
 
-  const handleAddTask = () => {
-    const newTaskName = `Task ${Object.keys(editedTasksMap).length + 1}`;
-    const newTask: TaskData = {
-      name: newTaskName,
-      description: '',
-      weeks: [],
-      equipments: [],
-      inputs: [],
-    };
-
-    setEditedTasksMap(prev => ({
-      ...prev,
-      [newTaskName]: newTask
-    }));
-  };
-
-  const handleDeleteTask = (taskName: string) => {
-    setEditedTasksMap(prev => {
-      const updated = { ...prev };
-      delete updated[taskName];
-      return updated;
-    });
-  };
+const handleDeleteTask = (taskID: string) => {
+  setEditedTasksMap(prev => {
+    const updated = { ...prev };
+    delete updated[taskID]; // Use taskID for deletion
+    return updated;
+  });
+};
 
 
   
@@ -657,107 +667,83 @@ const onSubmit = async(data: Values) => {
                             </TableRow>
                           </TableHead>
                           <TableBody>
-                          {(editRowId === e.id ? Object.values(editedTasksMap) : e.tasks).map(task => (
-                              <TableRow key={task.name}>
-                               
-                                <TableCell>
-                                  {editRowId === e.id ? (
-                                    <TextField
-                                    variant="outlined"
-                                    size="small"
-                                    slotProps={{
-                                        input: {
-                                          style: { fontSize: '0.9rem' }
-                                        }
-                                      }}
-                                    fullWidth value={editedTasksMap[task.name]?.name || ''} onChange={e =>
-                                      handleTaskChange(task.name, 'name', e.target.value)} />
-                                  ) : task.name}
-                                </TableCell>
-                                <TableCell sx={{width:"450px"}}>
-                                {editRowId === e.id ? (
-                                <TextField
-                                    value={editedTasksMap[task.name]?.description || ''}
-                                    onChange={(e) =>
-                                    handleTaskChange(task.name, 'description', e.target.value)
-                                    }
-                                    multiline
-                                    minRows={2}
-                                    maxRows={4}
-                                    fullWidth
-                                    slotProps={{
-                                        input: {
-                                          style: { fontSize: '0.9rem' }
-                                        }
-                                      }}
-                                    variant="outlined"
-                                    size="small"
-                                />
-                                ) : (
-                                task.description
-                                )}
+  {(editRowId === e.id ? Object.values(editedTasksMap) : e.tasks).map(task => (
+    <TableRow key={task.id}> {/* Use task.id */}
+      <TableCell>
+        {editRowId === e.id ? (
+          <TextField
+            variant="outlined"
+            size="small"
+            fullWidth
+            value={editedTasksMap[task.id]?.name || ''} // Ensure task id is used
+            onChange={(e) => handleTaskChange(task.id, 'name', e.target.value)} // Use task.id
+          />
+        ) : task.name}
+      </TableCell>
+      <TableCell sx={{ width: '450px' }}>
+        {editRowId === e.id ? (
+          <TextField
+            value={editedTasksMap[task.id]?.description || ''} // Ensure task id is used
+            onChange={(e) => handleTaskChange(task.id, 'description', e.target.value)}
+            multiline
+            minRows={2}
+            maxRows={4}
+            fullWidth
+            variant="outlined"
+            size="small"
+          />
+        ) : (
+          task.description
+        )}
+      </TableCell>
+      <TableCell sx={{ width: '100px' }}>
+        {editRowId === e.id ? (
+          <TextField
+            variant="outlined"
+            size="small"
+            fullWidth
+            value={editedTasksMap[task.id]?.weeks?.join(",") || ''} // Ensure task id is used
+            onChange={e => handleTaskChange(task.id, 'weeks', e.target.value.split(',').map(w => w.trim()))}
+          />
+        ) : task?.weeks?.join(", ")}
+      </TableCell>
+      <TableCell>
+        {editRowId === e.id ? (
+          <TextField
+            variant="outlined"
+            size="small"
+            fullWidth
+            value={editedTasksMap[task.id]?.equipments?.join(",") || ''} // Ensure task id is used
+            onChange={e => handleTaskChange(task.id, 'equipments', e.target.value.split(',').map(w => w.trim()))}
+          />
+        ) : (
+          <ul>{task?.equipments?.map((input, i) => <li key={i}>{input}</li>)}</ul>
+        )}
+      </TableCell>
+      <TableCell>
+        {editRowId === e.id ? (
+          <TextField
+            variant="outlined"
+            size="small"
+            fullWidth
+            value={editedTasksMap[task.id]?.inputs?.join(",") || ''} // Ensure task id is used
+            onChange={e => handleTaskChange(task.id, 'inputs', e.target.value.split(',').map(w => w.trim()))}
+          />
+        ) : (
+          <ul>{task?.inputs?.map((input, i) => <li key={i}>{input}</li>)}</ul>
+        )}
+      </TableCell>
+      <TableCell>
+        {editRowId === e.id && (
+          <Button color="error" size="small" onClick={() => handleDeleteTask(task.id)}>
+            Delete
+          </Button>
+        )}
+      </TableCell>
+    </TableRow>
+  ))}
+</TableBody>
 
-                                </TableCell>
-                                <TableCell sx={{width:"100px"}}>
-                                  {editRowId === e.id ? (
-                                    <TextField
-                                    variant="outlined"
-                                    size="small"
-                                    slotProps={{
-                                        input: {
-                                          style: { fontSize: '0.9rem' }
-                                        }
-                                      }}
-                                    fullWidth value={editedTasksMap[task.name]?.weeks?.join(",") || ''} onChange={e =>
-                                      handleTaskChange(task.name, 'weeks', e.target.value.split(',').map(w => w.trim()))} />
-                                  ) : task?.weeks?.join(", ")}
-                                </TableCell>
-                                <TableCell>
-                                  {editRowId === e.id ? (
-                                   <TextField
-                                   variant="outlined"
-                                   size="small"
-                                   slotProps={{
-                                    input: {
-                                      style: { fontSize: '0.9rem' }
-                                    }
-                                  }}
-                                   fullWidth value={editedTasksMap[task.name]?.equipments?.join(",") || ''} onChange={e =>
-                                    handleTaskChange(task.name, 'equipments', e.target.value.split(',').map(w => w.trim()))} />
-                                  ) : (
-                                    <ul>{task?.equipments?.map((input, i) => <li key={i}>{input}</li>)}</ul>
-                                  )}
-                                </TableCell>
-                                <TableCell>
-                                  {editRowId === e.id ? (
-                                     <TextField
-                                     variant="outlined"
-                                     size="small"
-                                     slotProps={{
-                                        input: {
-                                          style: { fontSize: '0.9rem' }
-                                        }
-                                      }}
-                                     fullWidth value={editedTasksMap[task.name]?.inputs?.join(",") || ''} onChange={e =>
-                                        handleTaskChange(task.name, 'inputs', e.target.value.split(',').map(w => w.trim()))} />
-                                  ) : (
-                                    <ul>{task?.inputs?.map((input, i) => <li key={i}>{input}</li>)}</ul>
-                                  )}
-                                </TableCell>
-                                <TableCell>
-                                    {editRowId === e.id && (
-                                        <Button
-                                        color="error"
-                                        size="small"
-                                        onClick={() => handleDeleteTask(task.name)}
-                                        >
-                                        Delete
-                                        </Button>
-                                    )}
-                                    </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
                         </Table>
                         {editRowId === e.id && (
                           <Button

@@ -181,8 +181,8 @@ interface FarmerIdProps {
               <Card sx={{ padding: 2 }}>
 
                       <Box sx={{padding:2}}>
-                          <Typography variant="h5">Farmer Details </Typography>
-                          <Typography><b>User ID : {user_id}</b></Typography>
+                          <Typography sx={{marginBottom:1}} variant="h5">Farmer Information </Typography>
+                          <span style={{backgroundColor: '#FFDDDD', padding:'10px', borderRadius:'5px', color:'#EC2023'}}><b>User ID : {user_id}</b></span>
                           </Box>  
                       <Box  display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} sx={{borderRadius: 1, boxShadow: 1, backgroundColor: '#e4e5f1', padding:2}}>
                           
@@ -190,6 +190,19 @@ interface FarmerIdProps {
                     <Box sx={{ width: '100%'}}>
                     {
                        
+                            // <table >
+                            //   <tr>
+                            //     <th><b>Farmer name : </b></th>
+                            //     <th><b>Age : </b></th>
+                            //     <th>Phone number : </th>
+                            //   </tr>
+                            //   <tr>
+                            //     <td>{farmer?.user_name}</td>
+                            //     <td>{farmer?.user_age}</td>
+                            //     <td>{farmer?.phone_number}</td>
+                            //   </tr>
+                            
+                            // </table>
                         <Box >
                             <Typography><b>Farmer name : </b>{farmer?.user_name}</Typography>
                             <Typography><b>Age : </b>{farmer?.user_age}</Typography>

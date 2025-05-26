@@ -390,6 +390,7 @@ export const FarmerDirectory: React.FC = () => {
                     <TableCell>{dayjs(e.user_created_at).format('DD-MM-YYYY')}</TableCell>
                     <TableCell> 
                       <Button
+                      sx={{backgroundColor:'#00A9AC'}}
                       
                         onClick={() => {
                           router.push(`/dashboard/farmerDetails/${e?.user_id}`);
@@ -397,6 +398,7 @@ export const FarmerDirectory: React.FC = () => {
                         variant="contained"
                          size="small"
                         startIcon={<ViewIcon />}
+                        
                       >
                         View
                       </Button>

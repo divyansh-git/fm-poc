@@ -1,33 +1,34 @@
 
 'use client';
 
+import dynamic from "next/dynamic";
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import { useForm, Controller, SubmitHandler } from 'react-hook-form';
+import { useForm, Controller, SubmitHandler, set } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
-import Alert from '@mui/material/Alert';
-import CardActions from '@mui/material/CardActions';
-import CardContent from '@mui/material/CardContent';
-import CardHeader from '@mui/material/CardHeader';
-import Divider from '@mui/material/Divider';
-import FormControl from '@mui/material/FormControl';
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-import OutlinedInput from '@mui/material/OutlinedInput';
+// import Alert from '@mui/material/Alert';
+// import CardActions from '@mui/material/CardActions';
+// import CardContent from '@mui/material/CardContent';
+// import CardHeader from '@mui/material/CardHeader';
+// import Divider from '@mui/material/Divider';
+// import FormControl from '@mui/material/FormControl';
+// import InputLabel from '@mui/material/InputLabel';
+// import MenuItem from '@mui/material/MenuItem';
+// import OutlinedInput from '@mui/material/OutlinedInput';
 import dayjs, { Dayjs } from 'dayjs';
-import Select from '@mui/material/Select';
+// import Select from '@mui/material/Select';
 import { axisClasses, ChartsReferenceLine, LineChart, PiecewiseColorLegend } from '@mui/x-charts';
-import TextField from '@mui/material/TextField';
-import FormHelperText from '@mui/material/FormHelperText';
+// import TextField from '@mui/material/TextField';
+// import FormHelperText from '@mui/material/FormHelperText';
 import { z as zod } from 'zod'
 import { Box, Grid } from '@mui/system';
-import { Collapse, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Collapse, FormControl, InputLabel, MenuItem, Paper, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import axios from 'axios';
-import CloseIcon from '@mui/icons-material/Close';
+// import CloseIcon from '@mui/icons-material/Close';
 import IconButton from '@mui/material/IconButton';
-import { fetchAllCrops, fetchcropCalender, fetchFarmByID } from '@/lib/apifetch/FarmerDirectoryRoutes';
+import { fetchAllCrops, fetchcrop, fetchFarmByID } from '@/lib/apifetch/FarmerDirectoryRoutes';
 import { Loader } from '@/components/loader/laoder';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { DateCalendar, DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
@@ -35,20 +36,22 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { Avatar, Badge} from '@mui/material';
 import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
 import { ExpandMore, ExpandLess } from '@mui/icons-material';
-import { tree } from 'next/dist/build/templates/app-page';
+// import { tree } from 'next/dist/build/templates/app-page';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { CssBaseline } from '@mui/material';
-import FarmMap from './farmMaps';
-import { MapContainer, TileLayer, Marker, Popup, Polygon } from 'react-leaflet';
+// import FarmMap from './farmMaps'; q
+import {  TileLayer } from 'react-leaflet';
 import {LatLngTuple } from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import dynamic from "next/dynamic";
+// import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';  
+import { start } from "repl";
 
-const Map = dynamic(() => import("react-leaflet").then((mod) => mod.MapContainer), { ssr: false });
-const TileLayerComp = dynamic(() => import("react-leaflet").then((mod) => mod.TileLayer), { ssr: false });
-const MarkerComp = dynamic(() => import("react-leaflet").then((mod) => mod.Marker), { ssr: false });
-const PopupComp = dynamic(() => import("react-leaflet").then((mod) => mod.Popup), { ssr: false });
-const PolylineComp = dynamic(() => import("react-leaflet").then((mod) => mod.Polyline), { ssr: false });
+const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
+// const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
+const Polyline = dynamic(() => import('react-leaflet').then(mod => mod.Polyline), { ssr: false });
+// const Marker = dynamic(() => import("react-leaflet").then(mod => mod.Marker), { ssr: false });
+// const Popup = dynamic(() => import("react-leaflet").then(mod => mod.Popup), { ssr: false });
 
 const theme = createTheme({
   typography: {
@@ -58,13 +61,6 @@ const theme = createTheme({
 
 
 
-
-const schema = zod.object({
-    TractorId: zod.coerce.string(),
-    TractorName: zod.coerce.string(),
-    TractorNumber: zod.coerce.string(),
-});
-export type Values = zod.infer<typeof schema>;
 
 interface addTractorProps {
     // setModal: React.Dispatch<React.SetStateAction<boolean>>;
@@ -103,6 +99,25 @@ type LabelType = {
 type ColorType = {
   [key: string]: string; // or any other type if needed
 };
+
+type ButtonType = {
+  soil_condition: string;
+  soil_nutrients: string;
+  power_Supply: string;
+  crop_condition: string;
+  weather: string;
+  rain: string;
+};
+
+const ButtonTypes: ButtonType = {
+  weather: "Weather",
+  rain: "Rain",
+  soil_condition: "Soil Condition", 
+  soil_nutrients: "Soil Nutrients",
+  crop_condition: "Crop Condition",
+  power_Supply: "Power Supply",
+};
+
 const headers:HeadersType={
   rain_guage_readings:"Rain Guage",
   battery_voltage_readings:"Battery Voltage",
@@ -116,8 +131,12 @@ const headers:HeadersType={
   soil_moistre_readings_2:"Soil Moisture 2",
   soil_humidity_readings:"Soil Humidity",
   leaf_wetness_readings:"Leaf Wetness",
-  solar_voltage_readings:"Solar Voltage"
+  solar_voltage_readings:"Solar Voltage",
+  npk_readings:"NPK Readings",
+  
 }
+
+
 
 const label:LabelType={
   rain_guage_readings:"mm",
@@ -132,7 +151,9 @@ const label:LabelType={
   soil_moistre_readings_2:"cb",
   soil_humidity_readings:"%RH",
   leaf_wetness_readings:"%RH",
-  solar_voltage_readings:"Voltage"
+  solar_voltage_readings:"Voltage",
+  npk_readings:"NPK Readings",
+
 }
 
 const color:ColorType={
@@ -149,6 +170,8 @@ soil_humidity_readings:"purple",
 leaf_wetness_readings:"green",
 solar_voltage_readings:"pink",
 battery_voltage_readings:"#bcbd22",
+npk_readings:"red",
+
 }
 
 
@@ -166,6 +189,7 @@ const range:RangeType={
   leaf_wetness_readings:[0,20],
   solar_voltage_readings:[0,30],
   battery_voltage_readings:[0,20],
+  npk_readings:[0,400],
 }
 
 interface farmer {
@@ -173,29 +197,88 @@ interface farmer {
 }
 
 interface farms {
-    age_of_crop: number;
-    area: number;
-    crop_created_at: string;
-    crop_id: number;
-    crop_name: string;
-    crop_stage: string;
-    crop_type: string;
-    farm_created_at: string;
-    farm_id: number;
     farm_name: string;
-    growth_stage: string;
-    harvesting_date: string;
-    initial_crop_stage: string;
-    initial_crop_stage_date: string;
+    area: number;
     land_coordinates: number[][];
-    pruning_date: string;
-    pruning_type: string;
-    soil_texture: string;
-    soil_type: string;
-    sowing_date: string;
-    variety: string;
-    yield: string;
   }
+
+  interface Crop {
+    id: number;
+    variety: string | null;
+    crop_name: string;
+    crop_type: string;
+    farmer_id: number;
+    createdAt: string;
+    updatedAt: string;
+    crop_stage: string | null;
+    age_of_crop: string | null;
+    sowing_date: string;
+    growth_stage: string | null;
+    pruning_date: string | null;
+    pruning_type: string | null;
+    planting_type: string | null;
+    harvesting_date: string;
+    fruit_pruning_date: string | null;
+    initial_crop_stage: string | null;
+    initial_crop_stage_date: string | null;
+    currentStage: string;
+    dayCompleted: number;
+  }
+  
+  interface RangeAvg {
+    id: number;
+    date:string
+    avg_atmospheric_humidity:number | string
+    avg_atmospheric_pressure:number | string
+    avg_atmospheric_temperature:number | string
+    avg_battery_voltage:number | string
+    avg_canopy_temperature:number | string
+    avg_k_readings:number | string
+    avg_leaf_wetness:number | string
+    avg_n_readings:number | string
+    avg_p_readings:number | string
+    avg_soil_humidity:number | string
+    avg_soil_moisture_1:number | string
+    avg_soil_moisture_2:number | string
+    avg_soil_temperature:number | string
+    avg_solar_voltage:number | string
+    avg_wind_speed:number | string
+    cumulative_precipitation:number | string
+    max_atmospheric_humidity:number | string
+    max_atmospheric_pressure:number | string
+    max_atmospheric_temperature:number | string
+    max_battery_voltage:number | string
+    max_canopy_temperature:number | string
+    max_k_readings:number | string
+    max_leaf_wetness:number | string
+    max_n_readings:number | string
+    max_p_readings:number | string
+    max_soil_humidity:number | string
+    max_soil_moisture_1:number | string
+    max_soil_moisture_2:number | string
+    max_soil_temperature:number | string
+    max_solar_voltage:number | string
+    max_wind_speed:number | string
+    min_atmospheric_humidity:number | string
+    min_atmospheric_pressure: number | string
+    min_atmospheric_temperature: number | string
+    min_battery_voltage: number | string
+    min_canopy_temperature: number | string
+    min_k_readings: number | string
+    min_leaf_wetness: number | string
+    min_n_readings: number | string
+    min_p_readings: number | string
+    min_soil_humidity: number | string
+    min_soil_moisture_1: number | string
+    min_soil_moisture_2: number | string
+    min_soil_temperature: number | string
+    min_solar_voltage: number | string
+    min_wind_speed: number | string
+  }
+
+  type Props = {
+    rangeData: RangeAvg[];
+  };
 
   interface CropData {
     id: number;
@@ -215,9 +298,20 @@ interface ApiResponse {
   [key: string]: Array<Object>; // Allows any key with array values
 }
 
+
+
+const schema = zod.object({
+  histogram: zod.string().min(1, { message: 'histogram required' }),
+  average: zod.string().min(1, { message: 'average required' }),
+
+});
+export type Values = zod.infer<typeof schema>;
+
   const FarmDetails: React.FC<addTractorProps> = ({farmId, farmName, id}) => {
   const [isPending, setIsPending] = useState<boolean>();
   const [farm,setFarm] = React.useState<farms>()
+  const [crop,setCrop] = React.useState<Crop[]>([]);
+
   const [data,setData] = React.useState<dataType[]>()
   const [reading, setReading]= useState<ApiResponse>({})
   const [loading, setLoading] = useState<boolean>(true); 
@@ -233,6 +327,9 @@ interface ApiResponse {
   const [allCrops, setAllCrops] = useState<{ [key: string]: CropData[] }>({});
 
   const [date, setDate] = useState<Dayjs | null>(dayjs());
+  const [dateAvgTableFrom, setDateAvgTableFrom] = useState<Dayjs | null>(dayjs());
+  const [dateAvgTableTo, setDateAvgTableTo] = useState<Dayjs | null>(dayjs());
+
   const [binsNdvi, setBinsNdvi] = useState<number[]>();
   const [frequencyNdvi, setFrequencyNdvi] = useState<number[]>([]);
   const [binsNdmi, setBinsNdmi] = useState<number[]>();
@@ -246,23 +343,87 @@ interface ApiResponse {
   const [location, setLocation] = useState<string[]>([]);  
   const [position, setPosition] = useState<LatLngTuple[]>([]);
   const [centerPosition, setCenterPosition] = useState<LatLngTuple>();
+  const [activeDiv, setActiveDiv] = useState<number>(1);
+  const [isClient, setIsClient] = useState(false);
+  const [activeButton, setActiveButton] = useState<string | null>(null);
+  const [rangeData, setRangeData] = useState<RangeAvg[]>([])
+  // const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [selectedCategory, setSelectedCategory] = useState<string[]>([
+    "atmospheric_tempratrature_readings",
+    "atmospheric_pressure_redings",
+    "atmospheric_humidity_readings",
+    "wind_speed_readings",
+    "lux_readings"
+  ]);
+
+  const { control, watch } = useForm({
+    defaultValues: {
+      histogram: 'ndvi',
+      average: 'ndvi',
+    },
+  });
+
+  const selectedHistogram = watch('histogram');
+  const selectedAverage = watch('average');
+
+  const metricGroups: { key: string; category: string; unit: string }[] = [
+    { key: 'atmospheric_temperature', category: 'Weather', unit: '°C' },
+    { key: 'atmospheric_pressure', category: 'Weather', unit: 'hPa' },
+    { key: 'atmospheric_humidity', category: 'Weather', unit: '%RH' },
+    { key: 'wind_speed', category: 'Weather', unit: 'km/h' },
+    { key: 'solar_voltage', category: 'Weather', unit: 'V' },
+    { key: 'battery_voltage', category: 'Power Supply', unit: 'V' },
+    { key: 'canopy_temperature', category: 'Crop Condition', unit: '°C' },
+    { key: 'leaf_wetness', category: 'Crop Condition', unit: '%RH' },
+    { key: 'k_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    { key: 'n_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    { key: 'p_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    { key: 'soil_moisture_1', category: 'Soil Moisture', unit: 'cb' },
+    { key: 'soil_moisture_2', category: 'Soil Moisture', unit: 'cb' },
+    { key: 'soil_humidity', category: 'Soil Moisture', unit: '%RH' },
+    { key: 'soil_temperature', category: 'Soil Condition', unit: '°Ct' },
+  ];
+  
+  const GraphGroups: { key: string; category: string; unit: string }[] = [
+    { key: 'atmospheric_tempratrature_readings', category: 'Weather', unit: '°C' },
+    { key: 'atmospheric_pressure_redings', category: 'Weather', unit: 'hPa' },
+    { key: 'atmospheric_humidity_readings', category: 'Weather', unit: '%RH' },
+    { key: 'wind_speed_readings', category: 'Weather', unit: 'km/h' },
+    { key: 'lux_readings', category: 'Weather', unit: 'km/h' },
+    { key: 'solar_voltage_readings', category: 'Power Supply', unit: 'V' },
+    { key: 'battery_voltage_readings', category: 'Power Supply', unit: 'V' },
+    { key: 'leaf_wetness_readings', category: 'Crop Condition', unit: '%RH' },
+    { key: 'npk_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    // { key: 'n_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    // { key: 'p_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    { key: 'soil_moisture_reading_1', category: 'Soil Condition', unit: 'cb' },
+    { key: 'soil_moistre_readings_2', category: 'Soil Condition', unit: 'cb' },
+    { key: 'soil_humidity_readings', category: 'Soil Condition', unit: '%RH' },
+    { key: 'soil_temprature_readings', category: 'Soil Condition', unit: '°Ct' },
+    { key: 'rain_guage_readings', category: 'Rain', unit: '°Ct' },
+    
+    
+  ];
+
+  const metricCategoryMap = Object.fromEntries(
+    metricGroups.map(({ key, category }) => [key, category])
+  );
 
 
 
+  useEffect(() => {
+    // Runs only on client, after hydration
+    setIsClient(true);
+  }, []);
 
-  const toggleExpand = (key: string) => {
-    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+  const toggleExpand = (parameter: string) => {
+    setExpanded((prev) => ({ ...prev, [parameter]: !prev[parameter] }));
   };
 
 
-  const { control, handleSubmit,setValue, formState: { errors } } = useForm<Values>({
-    defaultValues: {
-      TractorId:'',
-      TractorName:'',
-      TractorNumber:''
 
-    }, resolver: zodResolver(schema)
-  });
+
+
 
 
   const oneDayData = async (Parameter: string, Range: number[]) => {
@@ -383,21 +544,38 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     const oneWeekData = await axios.get<{ result: ReadingData[] }>(
         `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
     );
-    console.log("zzz")
+    console.log("zzz", Parameter, oneWeekData.data.result);
         const filteredOneWeekData = oneWeekData.data.result.filter((item) => {
           if (typeof item.obj.reading === 'object') {
-            const leafHumi = item.obj.reading["leaf_humi"];
+            if( Parameter === "leaf_wetness_readings"){
+              const leafHumi = item.obj.reading["leaf_humi"];
             
-            return (leafHumi <= range[Parameter][1] && leafHumi >= range[Parameter][0]);
+              return (leafHumi <= range[Parameter][1] && leafHumi >= range[Parameter][0]);
+            }
+            else if(Parameter === "npk_readings"){
+              const N = item.obj.reading["N"];
+              return (N <= range[Parameter][1] && N >= range[Parameter][0]);
+            }
+           
         }
         else{
           return (item.obj.reading <=range[Parameter][1] && range[Parameter][0] <= item.obj.reading)
         }
       });
-        console.log(filteredOneWeekData)
+        console.log(Parameter,filteredOneWeekData)
   
         const Readings = filteredOneWeekData.map((item) => {
           if (typeof item.obj.reading === 'object'){
+            if( Parameter === "npk_readings"){
+              const N = item.obj.reading["N"];
+              return N;
+            }
+          else if(Parameter === "leaf_wetness_readings"){
+            const leafHumi = item.obj.reading["leaf_humi"];
+            return leafHumi;
+          }
+            
+            
             const leafHumi = item.obj.reading["leaf_humi"];
             return leafHumi;
           }
@@ -424,6 +602,8 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
       })
     );
   }
+
+
 
   useEffect(() => {
     
@@ -521,10 +701,30 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
       }
     }
 
+    const rangeAvgData = async () => {
+      try {
+        console.log('in'); 
+    
+        const data = await axios.post(
+          'http://localhost:3302/admin/farmer/iotdataStatsByRange',
+          { 
+            farm_id: farmId,
+          }
+        );
+    
+        console.log(data)
+        setRangeData(data?.data?.allData);
+      } catch (err) {
+        console.log(err);  
+      }
+    };
+    
+
     getNdmi()
     getNdvi()
     getAvgNdvi()
     getAvgNdmi()
+    rangeAvgData()
 
   }, []);
 
@@ -553,6 +753,44 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     }
   }
 
+  const handleAvgData = async() => {
+         console.log(dateAvgTableFrom, dateAvgTableTo)
+         
+          try{
+       
+            const data = await axios.post(`http://localhost:3302/admin/farmer/iotdataStatsByRange`,{
+              farm_id: farmId,
+              start_date: dateAvgTableFrom?.format('YYYY-MM-DD'),
+              end_date: dateAvgTableTo?.format('YYYY-MM-DD')
+            } )
+            console.log(data)
+            setRangeData(data?.data?.allData);
+           
+          }
+          catch(err){
+            console.log(err)
+          }
+        
+    
+      };
+
+
+      const handleClick = (buttonLabel: string) => {
+        console.log("buttonLabel", buttonLabel);
+    
+        setActiveButton(buttonLabel === activeButton ? null : buttonLabel);
+
+        const category = GraphGroups.find((group) => group.category === buttonLabel)?.category || null;
+        console.log("category", category);
+        const keys = GraphGroups
+          .filter((group) => group.category === buttonLabel)
+          .map((group) => group.key);
+      
+        console.log("keys", keys);
+        setSelectedCategory(keys)
+
+      };
+      
   
   useEffect(() => {
 
@@ -560,17 +798,20 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     const farmData = async() => {
    {
         try{
-          const details = await fetchFarmByID(farmId)
-          console.log(details?.data?.farmDetails[0])
-          setFarm(details?.data?.farmDetails[0])
-          const res = await fetchcropCalender(farmId)
-          // console.log(res?.data?.result?.crops[res?.data?.result?.crops.length-1]?.currentStage)
+          // const details = await fetchFarmByID(farmId)
+          // console.log(details)
+          const res = await fetchcrop(farmId)
+          console.log(res?.data?.result?.farm)
+          setFarm(res?.data?.result?.farm)
+          console.log(res?.data?.result?.crops[0])
+          console.log(res?.data?.result?.crops.reverse())
+          setCrop(res?.data?.result?.crops)
           setCropStage(res?.data?.result?.crops[res?.data?.result?.crops.length-1]?.currentStage|| 'Harvested')
           if(res?.data?.result?.crops[res?.data?.result?.crops.length-1]?.currentStage!=undefined && res?.data?.result?.crops[res?.data?.result?.crops.length-1]?.currentStage!='Harvested'){
             setDivColor(true)
           }
-          const latitude = parseFloat(details?.data?.farmDetails[0]?.land_coordinates[0][1]);
-          const longitude = parseFloat(details?.data?.farmDetails[0]?.land_coordinates[0][0]);  
+          const latitude = parseFloat(res?.data?.result?.farm?.land_coordinates[0][1]);
+          const longitude = parseFloat(res?.data?.result?.farm?.land_coordinates[0][0]);  
           setLat(latitude)
           setLong(longitude)
           console.log(latitude, longitude)
@@ -604,31 +845,73 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     fetchAllDefaultData();
   }, [farmId]);
 
-useEffect(() => {
-  if (farm?.land_coordinates?.length && farm.land_coordinates.length > 0) {
-    const positions: LatLngTuple[] = farm.land_coordinates.map(([lng, lat]) => [
-      parseFloat(lat.toString()),
-      parseFloat(lng.toString()),
-    ]);
-    setPosition(positions);
-
-    if (positions.length > 0) {
-      setCenterPosition(positions[0]);
-    }
-  }
-}, [farm]);
-
   useEffect(() => {
-    // Only set center position when positions array is updated
-    console.log(position)
-    console.log("Yes sir i am running")
-      if (position?.length > 0) {
-        console.log("Yes sir i am running inside loop")
-        const latestPosition: LatLngTuple = [position[0][0],position[0][1]]; // Get the latest position from the array
-        console.log(latestPosition)
-        setCenterPosition(latestPosition); // Only update center position if it changes
+    if (farm?.land_coordinates?.length && farm.land_coordinates.length > 0) {
+      const positions: LatLngTuple[] = farm.land_coordinates.map(([lng, lat]) => [
+        parseFloat(lat.toString()),
+        parseFloat(lng.toString()),
+      ]);
+  
+      // Duplicate the first position at the last
+      positions.push(positions[0]);
+  
+      console.log(positions);
+      setPosition(positions);
+  
+      if (positions.length > 0) {
+        const total = positions.length;
+        const sumLat = positions.reduce((acc, pos) => acc + pos[0], 0);
+        const sumLng = positions.reduce((acc, pos) => acc + pos[1], 0);
+        const centroid: LatLngTuple = [sumLat / total, sumLng / total];
+    
+        setCenterPosition(centroid);
       }
-  }, [position]);
+    }
+  }, [farm]);
+  
+
+        useEffect(() => {
+
+            const selectedDate = date?.format('YYYY-MM-DD')
+            console.log(farmName);
+          const getHistogramNdvi = async () => {
+            // if (!farms.length) return;
+            try {
+              const histogramNdvi = await axios.get(
+                `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmId}&farmName=${farmName}&index=NDVI&date=${selectedDate}`
+              );
+              console.log(histogramNdvi);
+              if(histogramNdvi.data.histogram){
+                console.log(histogramNdvi.data.histogram)
+                  setFrequencyNdvi(histogramNdvi.data.histogram)
+                  setBinsNdvi(histogramNdvi.data.bins)
+              }
+            } catch (error) {
+              console.error("Error fetching histogram NDVI:", error);
+            }
+            
+          };
+  
+          const getHistogramNdmi = async () => {
+            // if (!farms.length) return;
+            try {
+              const histogramNdmi = await axios.get(
+                `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmId}&farmName=${farmName}&index=NDMI&date=${selectedDate}`
+              );
+              console.log(histogramNdmi);
+              if(histogramNdmi.data.histogram){
+                setFrequencyNdmi(histogramNdmi.data.histogram)
+                setBinsNdmi(histogramNdmi.data.bins)
+            }
+            } catch (error) {
+              console.error("Error fetching histogram NDMI:", error);
+            }
+          };
+  
+  
+          getHistogramNdvi();
+          getHistogramNdmi();
+        }, [date]); 
 
 
 
@@ -670,421 +953,618 @@ useEffect(() => {
     <>
             <ThemeProvider theme={theme}>
               <CssBaseline /> {/* This ensures the default styles are reset */}
-                <Box sx={{ padding: 2 }}>
-          <Card sx={{ width: '100%', maxWidth: '100%', maxHeight: '100%', overflowY: 'auto', padding: 2 }}>
+                <Box>
+          <Box sx={{ width: '100%', maxWidth: '100%', maxHeight: '100%', overflowY: 'auto', backgroundColor: '#E8F3F3'}}>
 
 
-                              <Card sx={{ padding: 2 }}>
+          <Card sx={{ padding: 2 }}>
+  <Box display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }}>
+    {/* Left Box: Farm Information */}
+    <Box sx={{ width: { xs: '100%', sm: '49%' }, padding: 2, marginBottom: { xs: 2, sm: 0 } }}>
+      <Box>
+        <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
+          Farm Information
+        </Typography>
+        <span
+          style={{
+            backgroundColor: '#FFDDDD',
+            padding: '10px',
+            borderRadius: '5px',
+            color: '#EC2023',
+            fontFamily: 'Montserrat, Times, sans-serif',
+            fontSize: '16px',
+          }}
+        >
+          <b>Farm ID : {farmId}</b>
+        </span>
+      </Box>
 
-                          <Box sx={{ padding: 2 }}>
-                              <Typography sx={{marginBottom:1, fontFamily: 'Montserrat, Times, sans-serif', fontSize:'18px', fontWeight:'bold'}}>Farm Information </Typography>
-                              <span style={{backgroundColor: '#FFDDDD', padding:'10px', borderRadius:'5px', color:'#EC2023', fontFamily: 'Montserrat, Times, sans-serif', fontSize:'16px' }}><b>Farm ID : {farmId}</b></span>
-                              </Box>  
-                          <Box
-                            display="flex"
-                            justifyContent="space-between"
-                            flexDirection={{ xs: 'column', sm: 'row' }}
-                            sx={{borderTop: '0.8px solid #C9C2C2'}}
-                          >
-                            <Box sx={{display: 'flex', justifyContent: 'center', width: '100%', margin:1 }}>
-                              <table style={{padding:'16px', backgroundColor: '#E8F3F3', width: '60%', borderRadius:'10px' }}>
+      <Box sx={{ display: 'flex', width: '100%' }}>
+        <table style={{ padding: '16px', width: '100%', borderRadius: '10px' }}>
+          <tbody>
+            <tr>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Farm name :</td>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+                <b>{farm?.farm_name}</b>
+              </td>
+            </tr>
+            <tr>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Farm area :</td>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+                <b>{farm?.area.toFixed(2)}</b>
+              </td>
+            </tr>
+            <tr>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Location :</td>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+                <b>{location.slice(0, 2).join(', ')}</b>
+              </td>
+            </tr>
+            <tr>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Coordinates :</td>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+                <b>{farm?.land_coordinates[0][1].toFixed(6)}, {farm?.land_coordinates[0][0].toFixed(6)}</b>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </Box>
+    </Box>
+
+    {/* Right Box: Map */}
+    <Box sx={{ width: { xs: '100%', sm: '49%' }, display: 'flex', justifyContent: 'center', margin: 1 }}>
+      <MapContainer
+        center={centerPosition}
+        zoom={20}
+        style={{ height: '220px', width: '100%', marginTop: '20px' }}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        />
+        {position?.length > 1 && <Polyline positions={position} color="blue" weight={3} />}
+      </MapContainer>
+    </Box>
+  </Box>
+</Card>
+
+
+                  <Box  sx={{
+                        marginTop: 2,
+                        marginBottom: 2,
+                        backgroundColor: '#E8F3F3',
+                        display: 'flex',
+                        flexDirection: { xs: 'column', sm: 'row' },
+                        justifyContent: 'space-between', // adds space between children horizontally
+                      }}>
+                  <Box  sx={{
+                        backgroundColor: 'White',
+                        width: { xs: '100%', sm: '49%' }, // full width on xs, 48% on sm and above
+                        padding: 2,
+                        marginBottom: { xs: 2, sm: 0 },
+                        borderRadius: 1,
+                      }}>
+                    <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
+                      Current Crop Information
+                    </Typography>
+                    <hr />
+                      <Box sx={{display: 'flex', justifyContent: 'center', width: '100%', margin:1 }}>
+                              <table style={{ width: '100%', borderRadius:'10px' }}>
                                 <tbody>
                                   <tr>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Farm name :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farm?.farm_name}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop name :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.crop_name}</b></td>
                                   </tr>
                                   <tr>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Farm area :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farm?.area.toFixed(2)}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop Stage :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.currentStage}</b></td>
                                   </tr>
                                   <tr>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Location :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{location.slice(0, 2).join(', ')}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop Type :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.crop_type}</b></td>
                                   </tr>
-                                  {/* <tr>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Location :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.user_location}</b></td>
-                                  </tr>
+                                  {crop[0]?.age_of_crop && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Age Of Crop :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.age_of_crop}</b></td>
+                                  </tr>}
                                   <tr>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Language :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.lang_preference?.trim() || 'English'}</b></td>
-                                  </tr> */}
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Days Completed :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.dayCompleted}</b></td>
+                                  </tr>
+                                  {crop[0]?.sowing_date && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Sowing Date :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.sowing_date}</b></td>
+                                  </tr>}
+                                  {crop[0]?.initial_crop_stage_date && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Pruning Date :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.initial_crop_stage_date}</b></td>
+                                  </tr>}
+                                 {crop[0]?.harvesting_date && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Harvested Date :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.harvesting_date}</b></td>
+                                  </tr>}
                                 </tbody>
                               </table>
-                            </Box>
+                        </Box>                    
+                  </Box>
 
-                            <Box sx={{display: 'flex', justifyContent: 'center', width: '100%' , margin:1}}>
-                            
-                          <Map
-                          center={centerPosition} zoom={15} style={{ height: "500px", width: "100%", marginTop:"20px" }}>
-                            <TileLayer
-                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                                              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-                                          />
-
-                                {position?.length > 1 && (
-                                    <PolylineComp positions={position} color="blue" weight={3} />
-                                )}
-                            </Map>
-
-                            </Box>
-                          </Box>
-
-                  </Card>
-
-              <Card sx={{ padding: 2 , backgroundColor: divColor ? '#d0f0c0' :'#e4e5f1' }}>
-
-                    <Box sx={{padding:2}}>
-                        <Typography><b>Farm ID : {farmId}</b></Typography>
-                        </Box>  
-                    <Box  display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} sx={{borderRadius: 1, boxShadow: 1, backgroundColor: '#f5f5f5', padding:2}}>
-                        
-                        
-                    <Box sx={{ width: '100%'}}>
-
-                            <Box >
-                                <Typography><b>Farm name : </b>{farm?.farm_name}</Typography>
-                                <Typography><b>Farm area : </b>{farm?.area.toFixed(2)}</Typography>
-                                <Typography><b>Current crop : </b>{farm?.crop_name}</Typography>
-                                <Typography><b>Crop variety : </b>{farm?.variety}</Typography>
-                                {farm?.sowing_date != null && (
-                                <Typography><b>Sowing Date : </b>{dayjs(farm?.sowing_date).format('DD-MM-YYYY')}</Typography>
-                            )}
-                            </Box>
-                    
-                    </Box>
-                    <Box sx={{ width: '100%' }}>
-
-                    <Box >
-                   <Typography>
-                      <b>Crop stage: </b>{cropStage !== undefined ? cropStage : "Harvested"}
+                    <Box  sx={{
+                            backgroundColor: 'White',
+                            width: { xs: '100%', sm: '49%' },
+                            padding: 2,
+                            borderRadius: 1,
+                          }}>
+                      <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
+                      Farm Alerts
                     </Typography>
-
-                    <Typography>
-                      <b>Days completed: </b>{farm?.sowing_date != null ? dayjs().diff(dayjs(farm.sowing_date), "day") : dayjs().diff(dayjs(farm?.initial_crop_stage_date), "day")} 
-                    </Typography>
-
-
-                                {/* {farm?.sowing_date != null && (
-                                <Typography><b>Days completed : </b>{dayjs().diff(dayjs(farm.sowing_date), "day")} days</Typography>
-                                )}
-                                {farm?.initial_crop_stage_date != null && (
-                                <Typography><b>Days completed : </b>{dayjs().diff(dayjs(farm.initial_crop_stage_date), "day")} days</Typography>
-                                )} */}
-                        
-                        {farm?.initial_crop_stage_date != null && (
-                            <>
-                                <Typography><b>Initial crop stage : </b>{dayjs(farm?.initial_crop_stage_date).format('DD-MM-YYYY')}</Typography>
-                                <Typography><b>Initial crop stage Date : </b>{farm?.initial_crop_stage}</Typography>
-                                
-
-                            </>
-                        )}
-
-                    {/* <Typography><b>Weather station : </b>{farm.farm_id != null && allDevice.includes(farm.farm_id) ? "Yes" : "No"}</Typography>
-                    <Typography><b>Weather status : </b>{farm.farm_id != null && active.includes(farm.farm_id) ? "Active" : "Inactive"}</Typography> */}
-                            {farm?.harvesting_date != null && (
-                                <Typography><b>Harvested Date : </b>{farm?.harvesting_date}</Typography>
-                            )}
-                        
-                    </Box>
-                    </Box>
-                    </Box>
+                    <hr />
+                  </Box>
+                </Box>
 
 
-          </Card>
-          
-          <Card>
-          <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
-                      <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                          <Typography sx={{padding:1}} variant="h5">Vegetation maps</Typography>
-                          <Button variant="contained" color='primary' onClick={()=>SetShowNdvi(true)}>View</Button>              
-                      </Grid> 
-                       <Grid >
-                          { showNdvi===true ? ( imageUrlNdvi ? (
-                             <Card sx={{overflow:'scroll', height:'40vh'}}>
-                               <img src={imageUrlNdvi} alt="Fetched Image" style={{ maxWidth: '100%' }} />\
-                             </Card>
-                             ) : 
-                              (<Box display={'flex'} justifyContent={'center'}>
-                                <p><b>Fetching Vegetation maps... </b></p>
-                              </Box>)
-                          ) : (
-                            <></>
-                          )}
-                        </Grid>
-                    </Grid>
+                <Box sx={{ backgroundColor: 'white', padding: 2 }}>
+    <Box sx={{ overflowX: 'auto' }}>
+    <Table sx={{ width: '100%', marginTop: 2 }}>
+                  <TableHead>
+                    <TableRow>
+                    <TableCell sx={{fontWeight:'700'}}>Crop ID</TableCell>
 
-                    <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
-                    <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                        <Typography sx={{padding:1}} variant="h5">Moisture maps</Typography>
-                        <Button variant="contained" color='primary' onClick={()=>SetShowNdmi(true)}>View</Button>              
-                    </Grid> 
-                    <Grid sx={{ width: '100%'}}>
-                        { showNdmi===true ? ( imageUrlNdmi ? (
-                          <Card sx={{overflow:'scroll', height:'40vh'}}>
-                            <img  src={imageUrlNdmi} alt="Fetched Image" style={{ maxWidth: '100%' }} />
-                            </Card>
-                        ) : 
-                        (<Box display={'flex'} justifyContent={'center'}>
-                          <p><b>Fetching Moisture maps...</b> </p>
-                        </Box>)
-                        ) : (
-                            <></>
-                        )}
-                        </Grid>
-                    </Grid>
-                 </Grid>
-
-                               {/* average NDMI & NDVI*/}
-
-              <Grid marginTop={2} display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
-                      <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                          <Typography sx={{padding:1}} variant="h5">Vegetation (Avg.)</Typography>
-                      </Grid> 
-                      <div style={{ width: '105%', height: 'auto' }}>
-                            <LineChart
-                              series={[
-                                {
-                                  
-                                  data: avgNdvi || [], 
-                                  color: '#003152',
-                                },
-                              ]}
-                              xAxis={[
-                                {
-                                  
-                                  scaleType: 'band',
-                                  data: dateNdvi || [], 
-                                  label: 'Date',
-                                  labelStyle:{
-                                    transform:'translateY(60px)'
-                                  },
-                                  tickLabelStyle:{
-                                    transform: 'rotate(-90deg) translate(-55px )', 
-                                  }
-                                },
-                              ]}
-                              yAxis={[
-                                {
-                                  
-                                  scaleType: 'linear',
-                                  label: 'Average',
-                                },
-                              ]}
-                              margin={{bottom:100 }}
-                              sx={
-                              {
-                                      [`.${axisClasses.left} .${axisClasses.label}`]: {
-      
-                                        transform: 'translateX(-9px)',
-                                      },
-                                    }
-                                
-                              }
-                              height={390}
-                            />
-
-                        </div>
-                    </Grid>
-                    
-
-                    <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
-                    <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                        <Typography sx={{padding:1}} variant="h5">Moisture (Avg.)</Typography>      
-                    </Grid> 
-                    <div style={{ width: '105%', height: 'auto' }}>
-                          <LineChart
-                            series={[
-                              {
-                                data: avgNdmi || [], 
-                                color: '#003152',
-                              },
-                            ]}
-                            xAxis={[
-                              {
-                                
-                                scaleType: 'band',
-                                data: dateNdmi || [], 
-                                label: 'Date',
-                                labelStyle:{
-                                  transform:'translateY(60px)'
-                                },
-                                tickLabelStyle:{
-                                  transform: 'rotate(-90deg) translate(-55px)', 
-                                }
-                              },
-                            ]}
-                            yAxis={[
-                              {
-                                scaleType: 'linear',
-                                label: 'Average',
-                              },
-                            ]}
-                          margin={{bottom:100 }}
-                          sx={
-                           {
-                                  [`.${axisClasses.left} .${axisClasses.label}`]: {
-  
-                                    transform: 'translateX(-9px)',
-                                  },
-                                }
-                             
-                          }
-                            height={390}
-                          />
-                        </div>
-                    </Grid>
-              </Grid>
+                      <TableCell sx={{fontWeight:'700'}}>Crop Name</TableCell>
+                      <TableCell sx={{fontWeight:'700'}}>Crop Type</TableCell>
+                      <TableCell sx={{fontWeight:'700'}}>Current Stage</TableCell>
+                      <TableCell sx={{fontWeight:'700'}}>Sowing / Pruning Date</TableCell>
+                      <TableCell sx={{fontWeight:'700'}}>Harvesting Date</TableCell>
+                      <TableCell sx={{fontWeight:'700'}}>Age of Crop</TableCell>
+                      <TableCell sx={{fontWeight:'700'}}>Days Completed</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                      { crop?.length ? (
+                        crop?.map((c) => (
+                          <TableRow key={c?.id || 'id'}>
+                            <TableCell>{c?.id}</TableCell>
+                            <TableCell>{c?.crop_name}</TableCell>
+                            <TableCell>{c?.crop_type}</TableCell>
+                            <TableCell>{c?.currentStage}</TableCell>
+                            <TableCell>{c?.sowing_date ? c?.sowing_date :c?.initial_crop_stage_date}</TableCell>
+                            <TableCell>{c?.harvesting_date}</TableCell>
+                            <TableCell>{c?.age_of_crop || 'N/A'}</TableCell>
+                            <TableCell>{c?.harvesting_date ? '' : c?.dayCompleted}</TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={7} align="center">
+                            No crop data available.
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                </Table>
+    </Box>
                 
-                 {/*Histogram*/}
-              <Grid sx={{display:'flex', justifyContent:'right', margin:2} }>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DatePicker
-                  label="MM/DD/YYYY"
-                  value={date}
-                  onChange={(newDate) => setDate(newDate)}
-                  slots={{
-                    day: (props) => renderDayWithBadge(props.day, null, props),
-                  }}
+              </Box>
+
+    <Box sx={{ textAlign: 'center' }}>
+    
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', marginTop: 2 }}>
+      <Button
+        // variant="contained"
+        // color={activeDiv === 1 ? 'primary' : 'default'}
+        onClick={() => setActiveDiv(1)}
+        sx={{ marginLeft:  { xs: 0, sm: 20 },  width: { xs: '140px', sm: '25%' },fontSize: '22px', color: activeDiv === 1 ? '#00A9AC' : 'gray' ,fontWeight:800,borderBottom: activeDiv === 1 ? '2px solid #00A9AC' : '2px solid transparent',
+        transition: 'border-bottom 0.3s ease', }}
+      >
+        Remote Sensing Data
+      </Button>
+      <Button
+        // variant="contained"
+      
+        onClick={() => setActiveDiv(2)}
+        sx={{ marginRight:  { xs: 0, sm: 20 }, width: { xs: '140px', sm: '25%' }, fontSize: '22px', color: activeDiv === 2 ? '#00A9AC' : 'gray' , fontWeight:800 , borderBottom: activeDiv === 2 ? '2px solid #00A9AC' : '2px solid transparent',
+        transition: 'border-bottom 0.3s ease',} }
+      >
+        IoT
+      </Button>
+      </Box>
+
+      
+      <Box sx={{ marginTop: 2 }}>
+        {activeDiv === 1 && (
+          <Box sx={{  borderRadius: 1 }}>
+            <Box sx={{ backgroundColor:'white', padding: 2, borderRadius: 1 }}>
+
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Grid sx={{ width: '100px' }}>
+                  <Controller
+                    name="histogram"
+                    control={control}
+                    defaultValue="ndvi" // default value here
+                    render={({ field }) => (
+                      <FormControl fullWidth>
+                        <InputLabel htmlFor="histogram">Histogram</InputLabel>
+                        <Select {...field} id="histogram" label="Histogram">
+                          <MenuItem key="ndvi" value="ndvi">NDVI</MenuItem>
+                          <MenuItem key="ndmi" value="ndmi">NDMI</MenuItem>
+                        </Select>
+                      </FormControl>
+                    )}
                   />
-              </LocalizationProvider>
-              </Grid>
-
-              <Grid  display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
-                      <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                          <Typography sx={{padding:1}} variant="h5">Vegetation</Typography>
-                      </Grid> 
-                      <div style={{ width: '105%', height: 'auto', }}>
-                        <BarChart
-                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDVI" }]}
-                          yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
-                          series={[
-                            
-                            { data: frequencyNdvi,
-                              color: '#003152',
-                              
-            
-                            }
-                          ]}
-                          height={400}
-                          
-                          />
-                      </div>
-                    </Grid>
-
-                    <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
-                    <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                        <Typography sx={{padding:1}} variant="h5">Moisture</Typography>      
-                    </Grid> 
-                    <div style={{ width: '105%', height: 'auto',}}>
-                        <BarChart
-                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDMI" }]}
-                          yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
-                          series={[
-                            { data: frequencyNdmi,
-                              color: '#003152',
-                            }
-                          ]}
-                          height={400}
-                          />
-                      </div>
-                    </Grid>
-              </Grid>
-          </Card>
-
-          <Card sx={{mt:1}}>
-          {/* {data?.map((el) => (
-              <Grid
-                key={el.parameter}
-                sx={{
-                  padding: 2,
-                  marginTop: 1,
-                  width: '100%',
-                  borderRadius: 1,
-                  boxShadow: 5,
-                  backgroundColor: 'white',
-                }}
-              >
-                <Typography sx={{ display: 'flex', justifyContent: 'center' }} variant="h5">
-                  {el.header}
-                </Typography>
-  
-                <Grid sx={{ display: 'flex', justifyContent: 'end' }}>
-                  <Button sx={{ marginRight: '10px' }} onClick={() => oneDayData(el.parameter, el.limit)} variant="outlined">
-                    1 Day
-                  </Button>
-  
-                  <Button onClick={() => oneWeekData(el.parameter, farmId, el.limit)} variant="outlined">
-                    1 Week
-                  </Button>
                 </Grid>
-  
-                <div style={{ margin: '5px', width: '100%', height: 'auto' }}>
-                  <LineChart
-                    series={[
-                      {
-                        data: el.reading || [],
-                        color: el.color,
-                      },
-                    ]}
-                    xAxis={[
-                      {
-                        scaleType: 'band',
-                        data: el.timestamp || [],
-                        label: 'Timestamp',
-                        labelStyle: {
-                          transform: 'translateY(80px)',
-                        },
-                        tickLabelStyle: {
-                          transform: 'rotate(-90deg) translate(-66px)',
-                        },
-                      },
-                    ]}
-                    yAxis={[
-                      {
-                        scaleType: 'linear',
-                        label: el.label,
-                      },
-                    ]}
-                    margin={{ bottom: 122 }}
-                    sx={{
-                      [`.${axisClasses.left} .${axisClasses.label}`]: {
-                        transform: 'translateX(-9px)',
-                      },
-                    }}
-                    height={390}
+
+                <Grid sx={{ flexGrow: 1, display: 'flex', marginLeft: 2 }}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="MM/DD/YYYY"
+                      value={date}
+                      onChange={(newDate) => setDate(newDate)}
+                      slots={{
+                        day: (props) => renderDayWithBadge(props.day, null, props),
+                      }}
+                    />
+                  </LocalizationProvider>
+                </Grid>
+              </Box>
+
+
+            {selectedHistogram === 'ndvi' ? (
+              <Grid  sx={{marginTop:1}}>
+              <div style={{  height: 'auto', }}>
+                <BarChart
+                  xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDVI" }]}
+                  yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
+                  series={[
+                    
+                    { data: frequencyNdvi,
+                      color: '#40BCBEB2',
+                      
+        
+                    }
+                  ]}
+                  height={400}
+                  
                   />
-                </div>
-              </Grid>
-            ))} */}
-{data
-        ?.filter((el) => el.reading && el.reading.length > 0)
-        .map((el) => (
-          <Grid
-            key={el.parameter}
-            sx={{
-              padding: 2,
-              marginTop: 2,
-              width: '100%',
-              borderRadius: 1,
-              boxShadow: 5,
-              backgroundColor: 'white',
-            }}
-          >
-            <Grid container alignItems="center" justifyContent="space-between">
-              <Typography variant="h6">{el.header}</Typography>
-              <IconButton onClick={() => toggleExpand(el.parameter)}>
-                {expanded[el.parameter] ? <ExpandLess /> : <ExpandMore />}
-              </IconButton>
+              </div>
+            </Grid>
+            ) : (
+              <Grid sx={{marginTop:1}} >
+                <div style={{  height: 'auto',}}>
+                    <BarChart
+                      xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDMI" }]}
+                      yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
+                      series={[
+                        { data: frequencyNdmi,
+                          color: '#40BCBEB2',
+                        }
+                      ]}
+                      height={400}
+                      />
+                  </div>
+                </Grid>
+            )}
+            </Box>
+
+
+            <Box sx={{ backgroundColor:'white', padding: 2, borderRadius: 1, marginTop: 2 }}>
+
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Grid sx={{ width: '100px' }}>
+                  <Controller
+                    name="average"
+                    control={control}
+                    defaultValue="ndvi" // default value here
+                    render={({ field }) => (
+                      <FormControl fullWidth>
+                        <InputLabel htmlFor="average">Average</InputLabel>
+                        <Select {...field} id="average" label="Average">
+                          <MenuItem key="ndvi" value="ndvi">NDVI</MenuItem>
+                          <MenuItem key="ndmi" value="ndmi">NDMI</MenuItem>
+                        </Select>
+                      </FormControl>
+                    )}
+                  />
+                </Grid>
+
+              </Box>
+
+
+            {selectedAverage === 'ndvi' ? (
+              <Grid  sx={{marginTop:1}}>
+              <div style={{ width: '100%', height: 'auto' }}>
+                <LineChart
+                  series={[
+                    {
+                      
+                      data: avgNdvi || [], 
+                      color: '#00A9AC',
+                    },
+                  ]}
+                  xAxis={[
+                    {
+                      
+                      scaleType: 'band',
+                      data: dateNdvi || [], 
+                      label: 'Date',
+                      labelStyle:{
+                        transform:'translateY(60px)'
+                      },
+                      tickLabelStyle:{
+                        transform: 'rotate(-90deg) translate(-55px )', 
+                      }
+                    },
+                  ]}
+                  yAxis={[
+                    {
+                      
+                      scaleType: 'linear',
+                      label: 'Average',
+                    },
+                  ]}
+                  margin={{bottom:100 }}
+                  sx={
+                  {
+                          [`.${axisClasses.left} .${axisClasses.label}`]: {
+
+                            transform: 'translateX(-9px)',
+                          },
+                        }
+                    
+                  }
+                  height={390}
+                />
+
+            </div>
+            </Grid>
+            ) : (
+              <Grid sx={{marginTop:1}} >
+                <div style={{ width: '100%', height: 'auto' }}>
+                    <LineChart
+                      series={[
+                        {
+                          data: avgNdmi || [], 
+                          color: '#00A9AC',
+                        },
+                      ]}
+                      xAxis={[
+                        {
+                          
+                          scaleType: 'band',
+                          data: dateNdmi || [], 
+                          label: 'Date',
+                          labelStyle:{
+                            transform:'translateY(60px)'
+                          },
+                          tickLabelStyle:{
+                            transform: 'rotate(-90deg) translate(-55px)', 
+                          }
+                        },
+                      ]}
+                      yAxis={[
+                        {
+                          scaleType: 'linear',
+                          label: 'Average',
+                        },
+                      ]}
+                    margin={{bottom:100 }}
+                    sx={
+                    {
+                            [`.${axisClasses.left} .${axisClasses.label}`]: {
+
+                              transform: 'translateX(-9px)',
+                            },
+                          }
+                      
+                    }
+                      height={390}
+                    />
+                  </div>
+                </Grid>
+            )}
+            </Box>
+
+            <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
+                <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, backgroundColor: 'white'}}>
+                  <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
+                      <Typography sx={{padding:1}} variant="h5">Vegetation maps</Typography>
+                           
+                  </Grid> 
+                  <Grid >
+                      {imageUrlNdvi ? (
+                        <Card sx={{overflow:'scroll', height:'40vh'}}>
+                          <img src={imageUrlNdvi} alt="Fetched Image" style={{ maxWidth: '100%' }} />\
+                        </Card>
+                       
+                      ) : (
+                        <p>No Image</p>
+                      )}
+                    </Grid>
+                </Grid>
+
+                <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1,  backgroundColor: 'white'}} >
+                <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
+                    <Typography sx={{padding:1}} variant="h5">Moisture maps</Typography>
+            
+                </Grid> 
+                <Grid sx={{ width: '100%'}}>
+                    { imageUrlNdmi ? (
+                      <Card sx={{overflow:'scroll', height:'40vh'}}>
+                        <img  src={imageUrlNdmi} alt="Fetched Image" style={{ maxWidth: '100%' }} />
+                        </Card>
+              
+                    ) : (
+                      <p>No Image</p>
+                    )}
+                    </Grid>
+                </Grid>
             </Grid>
 
-            <Collapse in={expanded[el.parameter]} timeout="auto" unmountOnExit>
-              <Grid sx={{ display: 'flex', justifyContent: 'end', marginTop: 1 }}>
-                <Button
+
+          </Box>
+
+        )}
+
+        {activeDiv === 2 && (
+          <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Grid sx={{backgroundColor:'white' }}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="From"
+                      value={dateAvgTableFrom}
+                      onChange={(newDate) => setDateAvgTableFrom(newDate)}
+                       format="DD/MM/YYYY"
+                     
+                    />
+                  </LocalizationProvider>
+                </Grid>
+
+                <Grid sx={{backgroundColor:'white' }}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="To"
+                      value={dateAvgTableTo}
+                      onChange={(newDate) => setDateAvgTableTo(newDate)}
+                       format="DD/MM/YYYY"
+                     
+                    />
+                  </LocalizationProvider>
+                </Grid>
+
+                <Button sx={{backgroundColor:'#00A9AC', color:'white', height:'40px'}} onClick={handleAvgData} >
+                          View
+                </Button>
+            </Box>
+
+            <Box>
+            {rangeData && rangeData.length > 0 ? (<TableContainer component={Paper} sx={{ marginTop: 2 , borderRadius : '10px'}}>
+      <Table>
+        <TableHead>
+          <TableRow sx={{ backgroundColor: '#00A9AC' }}>
+            <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center' }} />
+            <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center' }}/>
+            {rangeData.map((data) => (
+              <TableCell key={data.date} colSpan={3} sx={{border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center', fontWeight: '700' , color: 'white', fontSize: '14px'}}>
+                {data.date ? data.date : 'Range Data'}
+              </TableCell>
+            ))}
+          </TableRow>
+          <TableRow sx={{ backgroundColor: '#F4EDED' }}>
+          <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center',fontWeight: '700' }}>Parameter</TableCell>
+          <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center',fontWeight: '700' }}>Segment</TableCell>
+            {rangeData.map(() => (
+              <>
+                <TableCell sx={{border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' }}>Max</TableCell>
+                <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center',fontWeight: '700' }}>Min</TableCell>
+                <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center',fontWeight: '700' }}>Avg</TableCell>
+              </>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {metricGroups.map(({ key, category, unit }, index) => {
+            const showCategory = index === 0 || category !== metricGroups[index - 1].category;
+
+            return (
+              <TableRow key={key}>
+                <TableCell sx={{border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' , width: '250px'}}>
+                  {`${key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} (${unit})`}
+                </TableCell>
+                <TableCell sx={{border: '1px solid #ccc', borderRight:'1px solid black',textAlign: 'center', fontWeight: '700',  width: '200px' }}>
+                  {category}
+                </TableCell>
+                {rangeData.map((data) => {
+                  const maxKey = `max_${key}` as keyof RangeAvg;
+                  const minKey = `min_${key}` as keyof RangeAvg;
+                  const avgKey = `avg_${key}` as keyof RangeAvg;
+
+                  return (
+                    <>
+                      <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center' }}>
+                        {parseFloat(data[maxKey] as string) || parseFloat(data[maxKey] as string) === 0
+                          ? parseFloat(data[maxKey] as string).toFixed(1)
+                          : data[maxKey]}
+                      </TableCell>
+                      <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center' }}>
+                        {parseFloat(data[minKey] as string) || parseFloat(data[minKey] as string) === 0
+                          ? parseFloat(data[minKey] as string).toFixed(1)
+                          : data[minKey]}
+                      </TableCell>
+                      <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center' }}>
+                        {parseFloat(data[avgKey] as string) || parseFloat(data[avgKey] as string) === 0
+                          ? parseFloat(data[avgKey] as string).toFixed(1)
+                          : data[avgKey]}
+                      </TableCell>
+                     
+                    </>
+                  );
+                })}
+              </TableRow>
+            );
+          })}
+
+          <TableRow>
+            <TableCell sx={{border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' }}>Precipitation (mm)</TableCell>
+            
+            <TableCell  sx={{border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center', fontWeight: '700' }}>Weather</TableCell>
+            {rangeData.map((data) => (
+              <TableCell sx={{ border: '1px solid #ccc', borderRight:'1px solid black',textAlign: 'center' }} colSpan={3} key={data.date}>
+                {parseFloat(data.cumulative_precipitation as string) || parseFloat(data.cumulative_precipitation as string) === 0
+                          ? parseFloat(data.cumulative_precipitation as string).toFixed(1)
+                          : data.cumulative_precipitation }
+              </TableCell>
+            ))}
+          </TableRow>
+        </TableBody>
+      </Table>
+    </TableContainer> ): (<p>No data to display</p>)}
+
+
+
+
+            </Box>
+
+
+            <Box>
+            <div>
+            {Object.entries(ButtonTypes).map(([key, label]) => (
+              <Button 
+                key={key} 
+                variant="contained" 
+                color="primary" 
+                onClick={() => handleClick(label)}
+                sx={{ margin: '20px', fontWeight:700, width: '170px', backgroundColor: activeButton === label ? '#00A9AC' : '#E8F3F3', color: activeButton === label ? 'white' : 'black', borderRadius: '10px', '&:hover': { backgroundColor: activeButton === label ? '#008C8C' : '#D0E6E6' }, border: '2px solid #00A9AC' }
+                }
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+            </Box>
+
+        <Box sx={{ backgroundColor: '#E8F3F3', padding: 2 }}>
+                    {data
+                ?.filter((el) => el.reading && el.reading.length > 0 && selectedCategory.includes(el.parameter))
+                .map((el) => (
+                  <Grid
+                    key={el.parameter}
+                    sx={{
+                      padding: 2,
+                      marginTop: 2,
+                      width: '100%',
+                      borderRadius: 1,
+                      boxShadow: 5,
+                      backgroundColor: 'white',
+                    }}
+                  >
+
+
+            
+              <Grid sx={{  width: '100%', borderRadius: '10px'}}>
+              <Typography sx={{ display: 'flex', justifyContent: 'center' }} variant="h5">
+                    {`${el.header}`}
+                  </Typography>
+              <Grid sx={{display:'flex', justifyContent:'end'}}>
+              <Button
                   sx={{ marginRight: '10px' }}
                   onClick={() => oneDayData(el.parameter, el.limit)}
                   variant="outlined"
@@ -1098,6 +1578,7 @@ useEffect(() => {
                   1 Week
                 </Button>
               </Grid>
+       
 
               <div style={{ margin: '5px', width: '100%', height: 'auto' }}>
                 <LineChart
@@ -1135,82 +1616,19 @@ useEffect(() => {
                   height={390}
                 />
               </div>
-            </Collapse>
+              
+              </Grid>
           </Grid>
         ))}
-
-
-          </Card>
-
-          <Box sx={{ display: 'flex', justifyContent: 'center', marginTop: 2, width: '100%' }}>
-
-            <TableRow>
-  <TableCell colSpan={12} sx={{ paddingY: 2 }}>
-    <Typography variant="h6" gutterBottom align="center">
-      Crop Details
-    </Typography>
-    <Table
-      size="small"
-      sx={{
-        width: '100%',
-        border: '1px solid #ccc',
-        borderCollapse: 'collapse',
-      }}
-    >
-      <TableHead>
-        <TableRow>
-          {[
-            'Crop ID',
-            'Crop Name',
-            'Crop Type',
-            'Crop Stage',
-            'Sowing Date',
-            'Initial Crop Stage Date',
-            'Harvesting Date',
-            'Yield',
-          ].map((header, index) => (
-            <TableCell
-              key={index}
-              sx={{
-                border: '1px solid #ccc',
-                fontWeight: 'bold',
-                backgroundColor: '#f0f0f0',
-              }}
-            >
-              {header}
-            </TableCell>
-          ))}
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {allCrops[`${farm?.farm_id}`]?.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={12} align="center" sx={{ border: '1px solid #ccc' }}>
-              No crops available
-            </TableCell>
-          </TableRow>
-        ) : (
-          allCrops[`${farm?.farm_id}`]?.map((crop, index) => (
-            <TableRow key={index}>
-              <TableCell sx={{ border: '1px solid #ccc' }}>{crop?.id}</TableCell>
-              <TableCell sx={{ border: '1px solid #ccc' }}>{crop?.crop_name}</TableCell>
-              <TableCell sx={{ border: '1px solid #ccc' }}>{crop?.crop_type}</TableCell>
-              <TableCell sx={{ border: '1px solid #ccc' }}>{crop?.initial_crop_stage}</TableCell>
-              <TableCell sx={{ border: '1px solid #ccc' }}>{dayjs(crop?.sowing_date).format('DD-MM-YYYY')}</TableCell>
-              <TableCell sx={{ border: '1px solid #ccc' }}>{crop?.initial_crop_stage_date}</TableCell>
-              <TableCell sx={{ border: '1px solid #ccc' }}>{crop?.harvesting_date}</TableCell>
-              <TableCell sx={{ border: '1px solid #ccc' }}>{crop?.yield}</TableCell>
-            </TableRow>
-          ))
+          </Box>
+             
+          </Box>
+          
         )}
-      </TableBody>
-    </Table>
-  </TableCell>
-</TableRow>
+      </Box>
+    </Box>
 
-
-            </Box>
-          </Card>
+          </Box>
         </Box>  
         </ThemeProvider>
         

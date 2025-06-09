@@ -706,7 +706,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
         console.log('in'); 
     
         const data = await axios.post(
-          'http://localhost:3302/admin/farmer/iotdataStatsByRange',
+          'https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange',
           { 
             farm_id: farmId,
           }
@@ -758,7 +758,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
          
           try{
        
-            const data = await axios.post(`http://localhost:3302/admin/farmer/iotdataStatsByRange`,{
+            const data = await axios.post(`https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange`,{
               farm_id: farmId,
               start_date: dateAvgTableFrom?.format('YYYY-MM-DD'),
               end_date: dateAvgTableTo?.format('YYYY-MM-DD')

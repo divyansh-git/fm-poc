@@ -19,16 +19,16 @@ export default function Layout({ children }: LayoutProps): React.JSX.Element {
           body: {
             '--MainNav-height': '56px',
             '--MainNav-zIndex': 1000,
-            '--SideNav-width': '280px',
+            '--SideNav-width': '242px',
             '--SideNav-zIndex': 1100,
-            '--MobileNav-width': '320px',
+            '--MobileNav-width': '242px',
             '--MobileNav-zIndex': 1100,
           },
         }}
       />
       <Box
         sx={{
-          bgcolor: 'var(--mui-palette-background-default)',
+          bgcolor: '#E8F3F3',
           display: 'flex',
           flexDirection: 'column',
           position: 'relative',
@@ -39,7 +39,7 @@ export default function Layout({ children }: LayoutProps): React.JSX.Element {
         <Box sx={{ display: 'flex', flex: '1 1 auto', flexDirection: 'column', pl: { lg: 'var(--SideNav-width)' } }}>
           <MainNav />
           <main>
-            <Container maxWidth="xl" sx={{ py: '10px' }}>
+            <Container sx={{ py: '10px' , minWidth:'100%', maxWidth:'100%'}}>
               {children}
             </Container>
           </main>

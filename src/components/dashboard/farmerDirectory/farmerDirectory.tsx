@@ -23,7 +23,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { fetchfarm, fetchfarmer } from '@/lib/apifetch/farmFetch';
 import { object, z as zod } from 'zod'
 import { fetchIoTData } from '@/lib/apifetch/report';
-import { fetchAllCrops, fetchAllDevice, fetchAllFarmer, fetchcropCalender } from '@/lib/apifetch/FarmerDirectoryRoutes';
+import { fetchAllCrops, fetchAllDevice, fetchAllFarmer } from '@/lib/apifetch/FarmerDirectoryRoutes';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import axios from 'axios';

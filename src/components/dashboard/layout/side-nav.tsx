@@ -22,11 +22,16 @@ import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 import { fontSize } from '@mui/system';
 import { useRouter } from 'next/navigation';
 
-export function SideNav(): React.JSX.Element {
+interface MobileNavProps {
+
+  activeNavData?: 'nav1' | 'nav2';  
+}
+
+export function SideNav({ activeNavData }: MobileNavProps): React.JSX.Element {
   const pathname = usePathname();
   const [activeNav, setActiveNav] = React.useState<'nav1' | 'nav2'>('nav1');
 
-  const currentNavItems = activeNav === 'nav1' ? navItems1 : navItems2;
+  const currentNavItems = activeNavData === 'nav1' ? navItems1 : navItems2;
 
   const router = useRouter();
 
@@ -42,13 +47,14 @@ export function SideNav(): React.JSX.Element {
         '--NavItem-icon-color': 'black',
         '--NavItem-icon-active-color': 'var(--mui-palette-primary-contrastText)',
         '--NavItem-icon-disabled-color': 'var(--mui-palette-neutral-600)',
-        bgcolor: 'lightgray',
+        bgcolor: 'White',
         color: 'black',
         display: { xs: 'none', lg: 'flex' },
         flexDirection: 'column',
         height: '100%',
         left: 0,
-        maxWidth: '100%',
+        maxWidth: '242px',
+        minWidth:'242px',
         position: 'fixed',
         scrollbarWidth: 'none',
         top: 0,
@@ -64,31 +70,6 @@ export function SideNav(): React.JSX.Element {
 
 
 
-       <Box sx={{marginLeft:5}}>
-         {/* Nav1 and Nav2 Toggle Buttons */}
-         <Stack direction="row" spacing={1}>
-          <Button
-            variant={activeNav === 'nav1' ? 'contained' : 'outlined'}
-            onClick={() => {setActiveNav('nav1');
-              router.push(`/dashboard`);}
-            }
-            size="small"
-          >
-            FDC
-          </Button>
-          <Button
-        variant={activeNav === 'nav2' ? 'contained' : 'outlined'}
-         onClick={() => {
-          setActiveNav('nav2');
-             router.push(`/dashboard/farmerDirectory`);
-         }}
-  size="small"
-        >
-        FM App
-      </Button>
-
-        </Stack>
-       </Box>
 
       </Stack>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
@@ -96,7 +77,7 @@ export function SideNav(): React.JSX.Element {
           {renderNavItems({ pathname, items: currentNavItems })}
       </Box>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
-      <p style={{fontSize:'12px', fontWeight: '700'}}>@ 2025 Escorts Kubota Ltd. All rights reserved.</p>
+      <p style={{fontSize:'9.5px', fontWeight: '700'}}>@ 2025 Escorts Kubota Ltd. All rights reserved.</p>
       {/* <Stack spacing={2} sx={{ p: '12px' }}>
         <div>
           <Typography color="var(--mui-palette-neutral-100)" variant="subtitle2">
@@ -222,7 +203,8 @@ function NavItem({ disabled, external, href, icon, matcher, pathname, title }: N
         sx={{
           alignItems: 'center',
           borderRadius: 1,
-          color: 'var(--NavItem-color)',
+          color: '#353535',
+          fontFamily:'Montserrat, Times, sans-serif',
           cursor: 'pointer',
           display: 'flex',
           flex: '0 0 auto',
@@ -236,16 +218,29 @@ function NavItem({ disabled, external, href, icon, matcher, pathname, title }: N
             color: 'var(--NavItem-disabled-color)',
             cursor: 'not-allowed',
           }),
-          ...(active && { bgcolor: 'var(--NavItem-active-background)', color: 'var(--NavItem-active-color)' }),
+          ...(active && {  color: '#00A9AC' , fontWeight:'20px',  position: 'relative', // ensure positioning for ::after
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            top: '50%',
+            right: 0,             // adjust distance from right edge
+            transform: 'translateY(-50%)',
+            width: '4px',
+            height: '28px',
+            borderTopLeftRadius:'5px',
+            borderBottomLeftRadius: '5px',
+            backgroundColor: '#00A9AC',
+          },}),
         }}
       >
         <Box sx={{ alignItems: 'center', display: 'flex', justifyContent: 'center', flex: '0 0 auto' }}>
           {Icon ? (
             <Icon
-              fill={active ? 'var(--NavItem-icon-active-color)' : 'var(--NavItem-icon-color)'}
+              // fill={active ? 'var(--NavItem-icon-active-color)' : 'var(--NavItem-icon-color)'}
               fontSize="var(--icon-fontSize-md)"
               weight={active ? 'fill' : undefined}
             />
+            
           ) : null}
         </Box>
         <Box sx={{ flex: '1 1 auto' }}>

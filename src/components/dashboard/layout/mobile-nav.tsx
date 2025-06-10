@@ -25,13 +25,16 @@ export interface MobileNavProps {
   onClose?: () => void;
   open?: boolean;
   items?: NavItemConfig[];
+   activeNavData: 'nav1' | 'nav2';  
 }
 
-export function MobileNav({ open, onClose }: MobileNavProps): React.JSX.Element {
+
+
+export function MobileNav({ open, onClose, activeNavData }: MobileNavProps): React.JSX.Element {
   const pathname = usePathname();
   const [activeNav, setActiveNav] = React.useState<'nav1' | 'nav2'>('nav1');
 
-  const currentNavItems = activeNav === 'nav1' ? navItems1 : navItems2;
+  const currentNavItems = activeNavData === 'nav1' ? navItems1 : navItems2;
 
   const router = useRouter();
 
@@ -48,11 +51,11 @@ export function MobileNav({ open, onClose }: MobileNavProps): React.JSX.Element 
         '--NavItem-icon-color': 'black',
         '--NavItem-icon-active-color': 'var(--mui-palette-primary-contrastText)',
         '--NavItem-icon-disabled-color': 'var(--mui-palette-neutral-600)',
-        bgcolor: 'lightgray',
+        bgcolor: 'white',
         color: 'black',
           display: 'flex',
           flexDirection: 'column',
-          maxWidth: '100%',
+          maxWidth: '223px',
           scrollbarWidth: 'none',
           width: 'var(--MobileNav-width)',
           zIndex: 'var(--MobileNav-zIndex)',
@@ -67,31 +70,6 @@ export function MobileNav({ open, onClose }: MobileNavProps): React.JSX.Element 
           <Logo color="light" height={32} width={122} />
         </Box>
 
-        <Box sx={{marginLeft:5}}>
-         {/* Nav1 and Nav2 Toggle Buttons */}
-         <Stack direction="row" spacing={1}>
-          <Button
-            variant={activeNav === 'nav1' ? 'contained' : 'outlined'}
-            onClick={() => {setActiveNav('nav1');
-              router.push(`/dashboard`);}
-            }
-            size="small"
-          >
-            FDC
-          </Button>
-          <Button
-        variant={activeNav === 'nav2' ? 'contained' : 'outlined'}
-         onClick={() => {
-          setActiveNav('nav2');
-             router.push(`/dashboard/farmerDirectory`);
-         }}
-  size="small"
-        >
-        FM App
-      </Button>
-
-        </Stack>
-       </Box>
 
         {/* <Box
           sx={{
@@ -120,7 +98,7 @@ export function MobileNav({ open, onClose }: MobileNavProps): React.JSX.Element 
         {renderNavItems({ pathname, items: currentNavItems })}
       </Box>
       <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
-      <h5>@ 2025 Escorts Kubota Ltd. All rights reserved.</h5>
+      <p style={{fontSize:'9.5px', fontWeight: '700'}}>@ 2025 Escorts Kubota Ltd. All rights reserved.</p>
       {/* <Stack spacing={2} sx={{ p: '12px' }}>
         <div>
           <Typography color="var(--mui-palette-neutral-100)" variant="subtitle2">

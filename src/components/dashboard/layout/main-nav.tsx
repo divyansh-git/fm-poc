@@ -24,6 +24,8 @@ import { Button, Card, CardContent, CircularProgress, Typography } from '@mui/ma
 import axios from 'axios';
 import { typography } from '@mui/system';
 import N from './N';
+import { useRouter } from 'next/navigation';
+import { SideNav } from './side-nav';
 
 interface NotificationItem {
   farm_id: string;
@@ -35,8 +37,11 @@ interface NotificationItem {
 export function MainNav(): React.JSX.Element {
   const [openNav, setOpenNav] = React.useState<boolean>(false);
   const [notifications, setNotifications] = React.useState<NotificationItem[]>([]);
+    const [activeNav, setActiveNav] = React.useState<'nav1' | 'nav2'>('nav1');
+  
 
   const [loading, setLoading] = React.useState(true);
+    const router = useRouter();
 
 
     const fetchData = async () => {
@@ -96,6 +101,52 @@ export function MainNav(): React.JSX.Element {
             >
               <ListIcon />
             </IconButton>
+             <Box sx={{marginLeft:1}}>
+         {/* Nav1 and Nav2 Toggle Buttons */}
+                <Stack direction="row" spacing={1}>
+                  <Button
+                    variant={activeNav === 'nav1' ? 'contained' : 'outlined'}
+                    onClick={() => {setActiveNav('nav1');
+                      router.push(`/dashboard`);}
+                    }
+                    size="small"
+                     sx={{
+                      
+                      color: '#C9C9C9',
+                      borderColor: '#C9C9C9',
+                      ...(activeNav === 'nav1' && {
+                        backgroundColor: '#00A9AC',
+                        color: 'white',
+                        borderColor: '#00A9AC',
+                      }), 
+                    }}
+                  >
+                    FDC
+                  </Button>
+                  <Button 
+                variant={activeNav === 'nav2' ? 'contained' : 'outlined'}
+                onClick={() => {
+                  setActiveNav('nav2');
+                    router.push(`/dashboard/farmerDirectory`);
+                }}
+          size="small"
+              sx={{
+               
+              color: '#C9C9C9',
+              borderColor: '#C9C9C9',
+              ...(activeNav === 'nav2' && {
+                backgroundColor: '#00A9AC',
+                color: 'white',
+                borderColor: '#00A9AC',
+              }),
+            }}
+
+                >
+                FM App
+              </Button>
+
+                </Stack>
+              </Box>
             {/* <Tooltip title="Search">
               <IconButton>
                 <MagnifyingGlassIcon />
@@ -180,7 +231,9 @@ export function MainNav(): React.JSX.Element {
           setOpenNav(false);
         }}
         open={openNav}
+        activeNavData={activeNav}
       />
+      <SideNav  activeNavData={activeNav}/>
     </React.Fragment>
   );
 }

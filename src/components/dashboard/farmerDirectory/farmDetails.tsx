@@ -43,7 +43,7 @@ import { CssBaseline } from '@mui/material';
 import {  TileLayer } from 'react-leaflet';
 import {LatLngTuple } from 'leaflet';
 // import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
+// import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';  
 import { start } from "repl";
 

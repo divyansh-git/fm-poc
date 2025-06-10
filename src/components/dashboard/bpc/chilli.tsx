@@ -35,6 +35,7 @@ import {
   GridRowModel,
   GridRowEditStopReasons,
   GridSlots,
+  GridToolbarProps,
 } from '@mui/x-data-grid';
 import {
   randomId,
@@ -531,7 +532,7 @@ export default function Chilli() {
         disableColumnSorting={false}
         disableColumnResize
         slots={{
-          toolbar: EditToolbar as GridSlots['toolbar']
+          toolbar: EditToolbar as React.ComponentType<GridToolbarProps>
         }}
         slotProps={{
           toolbar: { setRows, setRowModesModel, rowNumber, setShowAlert, setRowNumber,bpcUser },

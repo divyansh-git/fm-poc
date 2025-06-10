@@ -12,8 +12,8 @@ import { useRouter } from 'next/navigation';
 
 export const metadata = { title: `Overview | Dashboard | ${config.site.name}` } satisfies Metadata;
 
-export default function Page({params}:{params:{farm_id:number}}): React.JSX.Element {
-  const {farm_id} =params
+export default async function Page({params}:{params:Promise<{farm_id:number}>}): Promise<React.JSX.Element> {
+  const {farm_id} =await params
   console.log(farm_id)
 
   return (

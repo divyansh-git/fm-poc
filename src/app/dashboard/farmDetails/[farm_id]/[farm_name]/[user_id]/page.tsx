@@ -9,8 +9,8 @@ export const metadata = {
   title: `Overview | Dashboard | ${config.site.name}`,
 } satisfies Metadata;
 
-export default function Page({ params }: { params: { farm_id: number; farm_name: string; user_id :number } }): React.JSX.Element {
-  const { farm_id, farm_name , user_id} = params;
+export default async function Page({ params }: { params: Promise<{ farm_id: number; farm_name: string; user_id :number }> }): Promise<React.JSX.Element> {
+  const { farm_id, farm_name , user_id} =await params;
   console.log( farm_id, farm_name, user_id)
   return (
 

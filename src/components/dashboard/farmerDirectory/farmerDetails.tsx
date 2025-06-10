@@ -12,7 +12,6 @@ import { fetchAllCrops, fetchAllDevice, fetchcropCalender, fetchFarmerByID } fro
 
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
-import FarmerDetailPage from './FarmerDetailPage';
 import { useRouter } from 'next/navigation';
 
 import { CssBaseline } from '@mui/material';

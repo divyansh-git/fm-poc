@@ -46,6 +46,7 @@ import {LatLngTuple } from 'leaflet';
 // import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';  
 import { start } from "repl";
+import download from '../../../../public/assets/material-symbols_download-rounded.svg'
 
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
 // const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
@@ -948,6 +949,53 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     return <Loader/>; 
   }
   
+  const downloadCSV = () => {
+    if (!rangeData || rangeData.length === 0) return;
+  
+    let csvContent = 'Parameter';
+  
+    // Add date headers
+    rangeData.forEach(data => {
+      const label = data?.date ?? 'Range';
+      csvContent += `,${label} Max,${label} Min,${label} Avg`;
+      // // Add date-specific headers
+      // csvContent += `,${data.date} Max,${data.date} Min,${data.date} Avg`;
+    });
+    csvContent += '\n';
+  
+    // Add metric data rows
+    metricGroups.forEach(({ key, category, unit }) => {
+      let row = `${key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} (${unit})`;
+  
+      rangeData.forEach((data) => {
+        const max = (data as any)[`max_${key}`];
+        const min = (data as any)[`min_${key}`];
+        const avg = (data as any)[`avg_${key}`];
+  
+        row += `,${max ?? ''},${min ?? ''},${avg ?? ''}`;
+      });
+  
+      csvContent += row + '\n';
+    });
+  
+    // Add precipitation row
+    let precipRow = 'Precipitation (mm)';
+    rangeData.forEach((data) => {
+      precipRow += `,${data.cumulative_precipitation ?? ''},,`; // pad for colSpan=3
+    });
+    csvContent += precipRow + '\n';
+  
+    // Trigger download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'range_data.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+  
 
    return (
     <>
@@ -1104,6 +1152,10 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
 
                 <Box sx={{ backgroundColor: 'white', padding: 2 }}>
     <Box sx={{ overflowX: 'auto' }}>
+    <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
+                      Crop History
+                    </Typography>
+                    <hr />
     <Table sx={{ width: '100%', marginTop: 2 }}>
                   <TableHead>
                     <TableRow>
@@ -1433,6 +1485,15 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
                 <Button sx={{backgroundColor:'#00A9AC', color:'white', height:'40px'}} onClick={handleAvgData} >
                           View
                 </Button>
+
+                <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadCSV}>
+                <img 
+                  src="/assets/material-symbols_download-rounded.svg" 
+                  alt="Download CSV" 
+                  style={{ height: 20 }} 
+                />
+              </Button>
+
             </Box>
 
             <Box>
@@ -1440,8 +1501,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
       <Table>
         <TableHead>
           <TableRow sx={{ backgroundColor: '#00A9AC' }}>
-            <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center' }} />
-            <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center' }}/>
+            <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center' }} />
             {rangeData.map((data) => (
               <TableCell key={data.date} colSpan={3} sx={{border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center', fontWeight: '700' , color: 'white', fontSize: '14px'}}>
                 {data.date ? data.date : 'Range Data'}
@@ -1449,8 +1509,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
             ))}
           </TableRow>
           <TableRow sx={{ backgroundColor: '#F4EDED' }}>
-          <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center',fontWeight: '700' }}>Parameter</TableCell>
-          <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center',fontWeight: '700' }}>Segment</TableCell>
+          <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center',fontWeight: '700' }}>Parameter</TableCell>
             {rangeData.map(() => (
               <>
                 <TableCell sx={{border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' }}>Max</TableCell>
@@ -1466,11 +1525,8 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
 
             return (
               <TableRow key={key}>
-                <TableCell sx={{border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' , width: '250px'}}>
+                <TableCell sx={{border: '1px solid #ccc', textAlign: 'center',borderRight:'1px solid black', fontWeight: '700' , width: '250px'}}>
                   {`${key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} (${unit})`}
-                </TableCell>
-                <TableCell sx={{border: '1px solid #ccc', borderRight:'1px solid black',textAlign: 'center', fontWeight: '700',  width: '200px' }}>
-                  {category}
                 </TableCell>
                 {rangeData.map((data) => {
                   const maxKey = `max_${key}` as keyof RangeAvg;
@@ -1505,7 +1561,6 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
           <TableRow>
             <TableCell sx={{border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' }}>Precipitation (mm)</TableCell>
             
-            <TableCell  sx={{border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center', fontWeight: '700' }}>Weather</TableCell>
             {rangeData.map((data) => (
               <TableCell sx={{ border: '1px solid #ccc', borderRight:'1px solid black',textAlign: 'center' }} colSpan={3} key={data.date}>
                 {parseFloat(data.cumulative_precipitation as string) || parseFloat(data.cumulative_precipitation as string) === 0

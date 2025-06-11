@@ -326,7 +326,7 @@ interface FarmerIdProps {
                           <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farm?.farm_name}</b></td>
                         </tr>
                         <tr>
-                          <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Farm area :</td>
+                          <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Farm area (Acre) :</td>
                           <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farm?.area.toFixed(2)}</b></td>
                         </tr>
                         <tr>
@@ -357,7 +357,7 @@ interface FarmerIdProps {
                         )}
                         {farm?.initial_crop_stage &&(
                           <tr>
-                            <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Initial crop stage :</td>
+                            <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop mapping stage :</td>
                             <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farm?.initial_crop_stage}</b></td>
                           </tr>
 
@@ -365,7 +365,7 @@ interface FarmerIdProps {
                         {farm?.initial_crop_stage_date && (
                           <>
                             <tr>
-                              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Initial crop Date :</td>
+                              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop mapping date :</td>
                               <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(farm?.initial_crop_stage_date).format('DD-MM-YYYY')}</b></td>
                             </tr>
                           </>
@@ -376,7 +376,7 @@ interface FarmerIdProps {
                         </tr>
                         <tr>
                           <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Weather status :</td>
-                          <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{active.includes(farm.farm_id) ? "Active" : "Inactive"}</b></td>
+                          <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px', color:active.includes(farm.farm_id)? 'red': 'black' }}><b>{active.includes(farm.farm_id) ? "Active" : "Inactive"}</b></td>
                         </tr>
                         {farm?.harvesting_date && (
                           <tr>

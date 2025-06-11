@@ -155,7 +155,7 @@ function renderNavItems({ items = [], pathname }: { items?: NavItemConfig[]; pat
  weight={active ? 'fill' : undefined}
  />
  ) : null}
- <Typography sx={{ marginLeft: '7px' }}>{title}</Typography>
+ <Typography sx={{marginLeft:'7px', fontSize:'0.875rem'}}>{title}</Typography>
  </>
  </AccordionSummary>
  <AccordionDetails sx={{ bgcolor: 'white', color: 'black',borderRadius:'10px' }}>

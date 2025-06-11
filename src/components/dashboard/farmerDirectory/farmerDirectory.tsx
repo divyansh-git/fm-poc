@@ -345,17 +345,17 @@ export const FarmerDirectory: React.FC = () => {
           <TableHead>
             <TableRow sx={{ zIndex: 2, position: 'sticky', top: 0, backgroundColor: 'white' }}>
               <TableCell />
-              <TableCell>User ID</TableCell>
+              <TableCell sx={{textAlign:'center'}}>User ID</TableCell>
               <TableCell>Name</TableCell>
-              <TableCell>Age</TableCell>
-              <TableCell sx={{ width: '190px' }}>Location</TableCell>
-              <TableCell>Phone Number</TableCell>
-              <TableCell>Gender</TableCell>
-              <TableCell>WhatsApp</TableCell>
-              <TableCell>Total Farms</TableCell>
-              <TableCell>Total Area (Acre)</TableCell> {/* New Total Area Column */}
-              <TableCell sx={{minWidth:'120px'}}>Registration Date</TableCell>
-              <TableCell>Details</TableCell>
+              <TableCell sx={{textAlign:'center'}}>Age</TableCell>
+              <TableCell sx={{ width: '190px'}}>Location</TableCell>
+              <TableCell sx={{textAlign:'center'}}>Phone Number</TableCell>
+              <TableCell sx={{textAlign:'center'}}>Gender</TableCell>
+              <TableCell sx={{textAlign:'center'}}>WhatsApp</TableCell>
+              <TableCell sx={{textAlign:'center'}}>Total Farms</TableCell>
+              <TableCell sx={{textAlign:'center'}}>Total Area (Acre)</TableCell> {/* New Total Area Column */}
+              <TableCell sx={{minWidth:'120px', textAlign:'center'}}>Registration Date</TableCell>
+              <TableCell sx={{textAlign:'center'}}>Details</TableCell>
 
             </TableRow>
           </TableHead>
@@ -377,18 +377,18 @@ export const FarmerDirectory: React.FC = () => {
                         {openRows[e.user_id] ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                       </IconButton>
                     </TableCell>
-                    <TableCell>{e.user_id}</TableCell>
+                    <TableCell sx={{textAlign:'center'}}>{e.user_id}</TableCell>
                     <TableCell>{e.user_name}</TableCell>
-                    <TableCell>{e.user_age}</TableCell>
+                    <TableCell sx={{textAlign:'center'}}>{e.user_age}</TableCell>
                     <TableCell>{e.user_location}</TableCell>
-                    <TableCell>{e.phone_number}</TableCell>
-                    <TableCell>{e.user_gender}</TableCell>
-                    <TableCell>{e.user_whatsapp ? 'yes' : 'No'}</TableCell>
+                    <TableCell sx={{textAlign:'center'}}>{e.phone_number}</TableCell>
+                    <TableCell sx={{textAlign:'center'}}>{e.user_gender}</TableCell>
+                    <TableCell sx={{textAlign:'center'}}>{e.user_whatsapp ? 'yes' : 'No'}</TableCell>
 
-                    <TableCell>{e.farms.length}</TableCell>
-                    <TableCell>{totalArea.toFixed(2)}</TableCell> {/* Display Total Area */}
-                    <TableCell>{dayjs(e.user_created_at).format('DD-MM-YYYY')}</TableCell>
-                    <TableCell> 
+                    <TableCell sx={{textAlign:'center'}}>{e.farms.length}</TableCell>
+                    <TableCell sx={{textAlign:'center'}}>{totalArea.toFixed(2)}</TableCell> {/* Display Total Area */}
+                    <TableCell sx={{textAlign:'center'}}>{dayjs(e.user_created_at).format('DD-MM-YYYY')}</TableCell>
+                    <TableCell sx={{textAlign:'center'}}> 
                       <Button
                       sx={{backgroundColor:'#00A9AC'}}
                       

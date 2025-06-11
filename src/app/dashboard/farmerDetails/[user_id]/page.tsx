@@ -15,6 +15,7 @@ export const metadata = { title: `Overview | Dashboard | ${config.site.name}` } 
 
 export default async function Page({params}:{params:Promise<{user_id:number}>}): Promise<React.JSX.Element> {
   const {user_id} = await params
+
   console.log(user_id)
 
   return (

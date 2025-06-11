@@ -13,8 +13,8 @@ import FarmerDetails from '@/components/dashboard/farmerDirectory/farmerDetails'
 
 export const metadata = { title: `Overview | Dashboard | ${config.site.name}` } satisfies Metadata;
 
-export default function Page({params}:{params:{user_id:number}}): React.JSX.Element {
-  const {user_id} =params
+export default async function Page({params}:{params:Promise<{user_id:number}>}): Promise<React.JSX.Element> {
+  const {user_id} =await params
   console.log(user_id)
 
   return (

@@ -10,11 +10,11 @@ import { Stack } from '@mui/system';
 import { Loader } from '@/components/loader/laoder';
 import { checkAdminAccess } from '@/lib/apifetch/authRole';
 
-export default function Page({ params }: { params: { id: string } }): React.JSX.Element {
+export default async function Page({ params }: { params: Promise<{ id: string }> }): Promise<React.JSX.Element> {
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(true); // Loading state
 
-  const {id} =params
+  const {id} =await params
   console.log(id)
 
   React.useEffect(() => {

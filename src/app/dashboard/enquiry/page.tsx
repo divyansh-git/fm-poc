@@ -5,7 +5,11 @@ import { useRouter } from 'next/navigation';
 import { config } from '@/config';
 import { Loader } from '@/components/loader/laoder';
 import { checkAdminAccess } from '@/lib/apifetch/authRole';
+import ApexChart from '@/components/dashboard/enquiry/apex';
 import { Enquiry } from '@/components/dashboard/enquiry/enquiry';
+import MultiChartDashboard from '@/components/dashboard/enquiry/apex';
+
+
 
 export default function Page(): React.JSX.Element {
   const router = useRouter();

@@ -1,19 +1,73 @@
-import React, { useEffect } from "react";
+'use client'
+import React, { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
-import ApexCharts, { ApexOptions } from "apexcharts";
-import dayjs from "dayjs";
 import axios from "axios";
+import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-
-type RangeType = {
-  [key: string]: number[];
-};
+import { ApexOptions } from "apexcharts";
+import ApexCharts from "apexcharts";
 
 type ReadingData = {
   obj: {
     reading: number | { [key: string]: number };
     timestamp?: string;
   };
+};
+
+type RangeType = { [key: string]: number[] };
+type HeadersType = { [key: string]: string };
+type LabelType = { [key: string]: string };
+type ColorType = { [key: string]: string };
+
+const headers: HeadersType = {
+  rain_guage_readings: "Rain Guage",
+  battery_voltage_readings: "Battery Voltage",
+  atmospheric_tempratrature_readings: "Atmospheric Temperature",
+  atmospheric_pressure_redings: "Atmospheric Pressure",
+  atmospheric_humidity_readings: "Atmospheric Humidity",
+  soil_temprature_readings: "Soil Temperature",
+  lux_readings: "Lux Readings",
+  wind_speed_readings: "Wind Speed",
+  soil_moisture_reading_1: "Soil Moisture 1",
+  soil_moistre_readings_2: "Soil Moisture 2",
+  soil_humidity_readings: "Soil Humidity",
+  leaf_wetness_readings: "Leaf Wetness",
+  solar_voltage_readings: "Solar Voltage",
+  npk_readings: "NPK Readings",
+};
+
+const label: LabelType = {
+  rain_guage_readings: "mm",
+  battery_voltage_readings: "Voltage",
+  atmospheric_tempratrature_readings: "°Celsius",
+  atmospheric_pressure_redings: "hPa",
+  atmospheric_humidity_readings: "%RH",
+  soil_temprature_readings: "°Celsius",
+  lux_readings: "w/m²",
+  wind_speed_readings: "km/hr",
+  soil_moisture_reading_1: "cb",
+  soil_moistre_readings_2: "cb",
+  soil_humidity_readings: "%RH",
+  leaf_wetness_readings: "%RH",
+  solar_voltage_readings: "Voltage",
+  npk_readings: "NPK Readings",
+};
+
+const color: ColorType = {
+  rain_guage_readings: "#1f77b4",
+  atmospheric_tempratrature_readings: "red",
+  atmospheric_pressure_redings: "blue",
+  atmospheric_humidity_readings: "lightgreen",
+  soil_temprature_readings: "orange",
+  lux_readings: "black",
+  wind_speed_readings: "gray",
+  soil_moisture_reading_1: "brown",
+  soil_moistre_readings_2: "brown",
+  soil_humidity_readings: "purple",
+  leaf_wetness_readings: "green",
+  solar_voltage_readings: "pink",
+  battery_voltage_readings: "#bcbd22",
+  npk_readings: "red",
 };
 
 const range: RangeType = {
@@ -33,196 +87,109 @@ const range: RangeType = {
   npk_readings: [0, 400],
 };
 
-const ApexChart: React.FC = () => {
-  const [data, setData] = React.useState<[number, number][]>([]);
-  const [state, setState] = React.useState<{
-    series: { data: [number, number][] }[];
-    options: ApexOptions;
-    selection: string;
-  }>({
-    series: [
-      {
-        data: [],
-      },
-    ],
-    options: {
-      chart: {
-        id: "area-datetime",
-        type: "area",
-        height: 350,
-        zoom: {
-          autoScaleYaxis: true,
-        },
-      },
-      annotations: {
-        yaxis: [
-          {
-            y: 30,
-            borderColor: "#999",
-            label: {
-              
-              style: {
-                color: "#fff",
-                background: "#00E396",
-              },
-            },
-          },
-        ],
-        xaxis: [
-          {
-            x: new Date("14 Nov 2012").getTime(),
-            borderColor: "#999",
-            label: {
-              text: "Rally",
-              style: {
-                color: "#fff",
-                background: "#775DD0",
-              },
-            },
-          },
-        ],
-      },
-      dataLabels: {
-        enabled: false,
-      },
-      markers: {
-        size: 0,
-      },
-      xaxis: {
-        type: "datetime",
-        min: new Date("01 Mar 2025").getTime(),
-        tickAmount: 6,
-      },
-      tooltip: {
-        x: {
-          format: "dd MMM yyyy",
-        },
-      },
-      fill: {
-        type: "gradient",
-        gradient: {
-          shadeIntensity: 1,
-          opacityFrom: 0.7,
-          opacityTo: 0.9,
-          stops: [0, 100],
-        },
-      },
-    },
-    selection: "one_year",
-  });
+const startDate = "2023/01/01";
+const endDate = "2025/06/12";
+const farm_id = 539;
 
-  // Sync series data when `data` changes
-  useEffect(() => {
-    setState((prev) => ({
-      ...prev,
-      series: [{ data }],
-    }));
-  }, [data]);
+const MultiChartDashboard: React.FC = () => {
+
+  let a = new Date();
+  let b = new Date();
+  b.setDate(a.getDate() - 1);
+
+  const [charts, setCharts] = useState<
+    { parameter: string; label: string; data: [number, number][] }[]
+  >([]);
+  const [selectedTimeline, setSelectedTimeline] = useState<string>("one_day");
+  const [zoomRange, setZoomRange] = useState<[number, number] | null>([b.valueOf(), a.valueOf()+19800000]);
+
 
   useEffect(() => {
-    const fetchData = async () => {
-      const startDate = "2025/01/01";
-      const endDate = "2025/06/11";
-      const farm_id = 539;
-      const Parameter = "atmospheric_tempratrature_readings";
+    console.log('in')
+    const fetchAll = async () => {
+      const chartResults: {
+        parameter: string;
+        label: string;
+        data: [number, number][];
+      }[] = [];
 
-      try {
-        const response = await axios.get<{ result: ReadingData[] }>(
-          `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
-        );
+      for (const key in headers) {
+        try {
+          const response = await axios.get<{ result: ReadingData[] }>(
+            `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
+          );
 
-        const filteredData = response.data.result.filter((item) => {
-          if (typeof item.obj.reading === "object") {
-            // If reading is object, you might want to filter differently or just include all for now
-            return true; 
-          } else {
-            return (
-              item.obj.reading <= range[Parameter][1] &&
-              range[Parameter][0] <= item.obj.reading
-            );
-          }
-        });
+          const filtered = response.data.result.filter((item) => {
+            const reading = item.obj.reading;
+            if (typeof reading === "object") return true;
+            return reading <= range[key][1] && reading >= range[key][0];
+          });
 
-        const Readings = filteredData.map((item) => {
-          if (typeof item.obj.reading === "object") {
-            return item.obj.reading["leaf_humi"] ?? 0; // fallback 0 if undefined
-          } else {
-            return item.obj.reading;
-          }
-        });
+          const readings = filtered.map((item) => {
+            const reading = item.obj.reading;
+            return typeof reading === "object"
+              ? reading["leaf_humi"] ?? 0
+              : reading;
+          });
 
-        dayjs.extend(customParseFormat);
+          const timestamps = filtered.map((item) => {
+            const input = item.obj.timestamp || "";
+            const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
+            // console.log(parsed)
+            return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf()+19800000;
+          });
 
-        const Timestamps = filteredData.map((item) => {
-          const input = item.obj.timestamp || "";
-          const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
-          const timestampMs = parsed.valueOf();
+          const zipped: [number, number][] = timestamps.map((ts, i) => [
+            ts,
+            Number(readings[i]),
+          ]);
 
-          if (isNaN(timestampMs)) {
-            console.warn("Invalid timestamp:", input);
-            return 0;
-          }
-          return timestampMs;
-        });
-
-        const zipped: [number, number][] = Timestamps.map((ts, i) => [
-          ts,
-          Number(Readings[i]),
-        ]);
-
-        setData(zipped);
-      } catch (error) {
-        console.error("Error fetching data:", error);
+          chartResults.push({
+            parameter: key,
+            label: headers[key],
+            data: zipped,
+          });
+        } catch (err) {
+          console.error(`Failed fetching ${key}:`, err);
+        }
       }
+
+      setCharts(chartResults);
     };
 
-    fetchData();
+    fetchAll();
   }, []);
 
   const updateData = (timeline: string) => {
-    setState((prev) => ({
-      ...prev,
-      selection: timeline,
-    }));
+    setSelectedTimeline(timeline); // update timeline state
+    console.log(timeline)
 
     switch (timeline) {
-      case "one_month":
-        ApexCharts.exec(
-          "area-datetime",
-          "zoomX",
-          new Date("28 May 2025").getTime(),
-          new Date("27 Jun 2025").getTime()
-        );
+      case "one_day":
+         let a = new Date();
+         let b = new Date();
+        b.setDate(a.getDate() - 1);
+        setZoomRange([b.valueOf(), a.valueOf()+19800000]);
+
+        break;    
+      case "one_week":
+        let c = new Date();
+        let d = new Date();
+        d.setDate(c.getDate() - 7);
+        setZoomRange([d.valueOf(), c.valueOf()]);
         break;
-      case "six_months":
-        ApexCharts.exec(
-          "area-datetime",
-          "zoomX",
-          new Date("27 Jan 2025").getTime(),
-          new Date("27 Jun 2025").getTime()
-        );
-        break;
-      case "one_year":
-        ApexCharts.exec(
-          "area-datetime",
-          "zoomX",
-          new Date("27 Feb 2012").getTime(),
-          new Date("27 Feb 2013").getTime()
-        );
-        break;
-      case "ytd":
-        ApexCharts.exec(
-          "area-datetime",
-          "zoomX",
-          new Date("01 Jan 2013").getTime(),
-          new Date("27 Feb 2013").getTime()
-        );
+
+        case "one_month":
+        let e = new Date();
+        let f = new Date();
+        f.setDate(e.getDate() - 30);
+        setZoomRange([f.valueOf(), e.valueOf()]);
         break;
       case "all":
         ApexCharts.exec(
           "area-datetime",
           "zoomX",
-          new Date("23 Jan 2024").getTime(),
+          new Date("1 Jan 2023").getTime(),
           new Date("27 Jun 2025").getTime()
         );
         break;
@@ -230,52 +197,117 @@ const ApexChart: React.FC = () => {
         break;
     }
   };
+  
 
   return (
-    <div>
-      <div id="chart">
-        <div
-          className="toolbar"
-          style={{ marginBottom: 20, display: "flex", gap: 10 }}
-        >
-          {["one_month", "six_months", "one_year", "ytd", "all"].map((key) => (
-            <button
-              key={key}
-              id={key}
-              onClick={() => updateData(key)}
-              className={state.selection === key ? "active" : ""}
-              style={{
-                padding: "6px 12px",
-                cursor: "pointer",
-                backgroundColor: state.selection === key ? "#775DD0" : "#eee",
-                color: state.selection === key ? "white" : "black",
-                border: "none",
-                borderRadius: 4,
-              }}
-            >
-              {key === "one_month"
-                ? "1M"
-                : key === "six_months"
-                ? "6M"
-                : key === "one_year"
-                ? "1Y"
-                : key.toUpperCase()}
-            </button>
-          ))}
-        </div>
-
-        <div id="chart-timeline">
-          <ReactApexChart
-            options={state.options}
-            series={state.series}
-            type="area"
-            height={350}
-          />
-        </div>
+    <>
+      <div
+        className="toolbar"
+        style={{ marginBottom: 20, display: "flex", gap: 10 }}
+      >
+        {["one_day", "one_week", "one_year", "ytd", "all"].map((key) => (
+          <button
+            key={key}
+            id={key}
+            onClick={() => {
+              updateData(key);
+              console.log(key);
+            }}
+            
+            style={{
+              padding: "6px 12px",
+              cursor: "pointer",
+              backgroundColor: selectedTimeline === key ? "#775DD0" : "#eee",
+              color: selectedTimeline === key ? "white" : "black",
+              border: "none",
+              borderRadius: 4,
+            }}
+          >
+            {key === "one_day"
+              ? "1D"
+              : key === "one_week"
+              ? "1W"
+              : key === "one_year"
+              ? "1Y"
+              : key.toUpperCase()}
+          </button>
+        ))}
       </div>
-      <div id="html-dist"></div>
-    </div>
+
+      <div style={{ padding: "20px" }}>
+        {charts.map(({ parameter, label: chartLabel, data }) => {
+          const options: ApexOptions = {
+            chart: {
+              id: `area-datetime-${parameter}`,
+              type: "area",
+              height: 350,
+              zoom: { autoScaleYaxis: true },
+              toolbar: {
+                show: true,
+                tools: {
+                  pan: true,
+                  zoom: true,
+                  zoomin: true,
+                  zoomout: true,
+                  reset: true,
+                  download: false,
+                  selection: false,
+                },
+                autoSelected: "pan",
+              },
+            },
+            colors: ['#00A877'],
+            dataLabels: { enabled: false },
+            markers: { size: 0 },
+            xaxis: {
+              type: "datetime",
+              min: zoomRange?.[0],
+              max: zoomRange?.[1],
+              labels: { show: true },
+              tooltip: { enabled: true },
+            },
+            
+            yaxis: {
+              // opposite: true,
+              labels: {
+                formatter: (val) => `${val}`,
+                style: {
+                  fontWeight: 500,
+                },
+              },
+            },
+            tooltip: {
+              x: { format: "hh:mm:ss, dd MMM yyyy" },
+              y: {
+                formatter: (val) => `${val}`,
+              },
+            },
+            fill: {
+              type: "gradient",
+              gradient: {
+                shadeIntensity: 1,
+                opacityFrom: 0.7,
+                opacityTo: 0.9,
+                stops: [0, 100],
+              },
+            },
+          };
+
+          return (
+            <div key={parameter} style={{ marginBottom: "50px" }}>
+              <h3>{chartLabel}</h3>
+              <ReactApexChart
+                options={options}
+                series={[{ name: chartLabel, data }]}
+                type="area"
+                height={350}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 };
 
-export default ApexChart;
+export default MultiChartDashboard;

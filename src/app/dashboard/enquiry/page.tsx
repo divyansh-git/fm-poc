@@ -7,6 +7,7 @@ import { Loader } from '@/components/loader/laoder';
 import { checkAdminAccess } from '@/lib/apifetch/authRole';
 import ApexChart from '@/components/dashboard/enquiry/apex';
 import { Enquiry } from '@/components/dashboard/enquiry/enquiry';
+import MultiChartDashboard from '@/components/dashboard/enquiry/apex';
 
 
 

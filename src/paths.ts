@@ -17,6 +17,7 @@ export const paths = {
     FarmerDetails: '/dashboard/farmerDetails',
     ActivateWeatherStation: '/dashboard/ActivateWeatherStation',
     IrrigationNotifications: '/dashboard/IrrigationNotification',
+    graph:'/dashboard/graph',
     cropCalendar: {
       cropCalendarShort: '/dashboard/cropCalendar/cropCalendarShort',
       cropCalendarLong: '/dashboard/cropCalendar/cropCalendarLong',

@@ -147,7 +147,7 @@ const label:LabelType={
   atmospheric_humidity_readings:"%RH",
   soil_temprature_readings:"°Celsius",
   lux_readings:"w/m²",
-  wind_speed_readings:"km/hr",
+  wind_speed_readings:"km/",
   soil_moisture_reading_1:"cb",
   soil_moistre_readings_2:"cb",
   soil_humidity_readings:"%RH",
@@ -346,7 +346,7 @@ export type Values = zod.infer<typeof schema>;
   const [centerPosition, setCenterPosition] = useState<LatLngTuple>();
   const [activeDiv, setActiveDiv] = useState<number>(1);
   const [isClient, setIsClient] = useState(false);
-  const [activeButton, setActiveButton] = useState<string | null>(null);
+  const [activeButton, setActiveButton] = useState<string | null>('Weather');
   const [rangeData, setRangeData] = useState<RangeAvg[]>([])
   // const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [selectedCategory, setSelectedCategory] = useState<string[]>([
@@ -1037,7 +1037,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
               </td>
             </tr>
             <tr>
-              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Farm area :</td>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Farm area (Acre):</td>
               <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
                 <b>{farm?.area.toFixed(2)}</b>
               </td>
@@ -1207,7 +1207,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
         sx={{ marginLeft:  { xs: 0, sm: 20 },  width: { xs: '140px', sm: '25%' },fontSize: '22px', color: activeDiv === 1 ? '#00A9AC' : 'gray' ,fontWeight:800,borderBottom: activeDiv === 1 ? '2px solid #00A9AC' : '2px solid transparent',
         transition: 'border-bottom 0.3s ease', }}
       >
-        Remote Sensing Data
+        Remote Sensing
       </Button>
       <Button
         // variant="contained"
@@ -1225,9 +1225,13 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
         {activeDiv === 1 && (
           <Box sx={{  borderRadius: 1 }}>
             <Box sx={{ backgroundColor:'white', padding: 2, borderRadius: 1 }}>
+            <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' , textAlign:'left'}}>
+                     Histogram
+                    </Typography>
+                    <hr />
 
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Grid sx={{ width: '100px' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginTop:2 }}>
+                <Grid sx={{ width: '120px' }}>
                   <Controller
                     name="histogram"
                     control={control}
@@ -1236,8 +1240,8 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
                       <FormControl fullWidth>
                         <InputLabel htmlFor="histogram">Histogram</InputLabel>
                         <Select {...field} id="histogram" label="Histogram">
-                          <MenuItem key="ndvi" value="ndvi">NDVI</MenuItem>
-                          <MenuItem key="ndmi" value="ndmi">NDMI</MenuItem>
+                          <MenuItem key="ndvi" value="ndvi">Vegetation</MenuItem>
+                          <MenuItem key="ndmi" value="ndmi">Moisture</MenuItem>
                         </Select>
                       </FormControl>
                     )}
@@ -1260,7 +1264,9 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
 
 
             {selectedHistogram === 'ndvi' ? (
+              
               <Grid  sx={{marginTop:1}}>
+                
               <div style={{  height: 'auto', }}>
                 <BarChart
                   xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDVI" }]}
@@ -1298,9 +1304,12 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
 
 
             <Box sx={{ backgroundColor:'white', padding: 2, borderRadius: 1, marginTop: 2 }}>
-
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Grid sx={{ width: '100px' }}>
+            <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' , textAlign:'left'}}>
+                     Average Reading
+                    </Typography>
+                    <hr />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginTop:2 }}>
+                <Grid sx={{ width: '120px' }}>
                   <Controller
                     name="average"
                     control={control}
@@ -1309,8 +1318,8 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
                       <FormControl fullWidth>
                         <InputLabel htmlFor="average">Average</InputLabel>
                         <Select {...field} id="average" label="Average">
-                          <MenuItem key="ndvi" value="ndvi">NDVI</MenuItem>
-                          <MenuItem key="ndmi" value="ndmi">NDMI</MenuItem>
+                          <MenuItem key="ndvi" value="ndvi">Vegetation</MenuItem>
+                          <MenuItem key="ndmi" value="ndmi">Moisture</MenuItem>
                         </Select>
                       </FormControl>
                     )}
@@ -1457,7 +1466,11 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
 
         {activeDiv === 2 && (
           <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' , textAlign:'left'}}>
+                     IoT Data
+                    </Typography>
+                    <hr />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginTop:2 }}>
             <Grid sx={{backgroundColor:'white' }}>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
@@ -1503,9 +1516,22 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
           <TableRow sx={{ backgroundColor: '#00A9AC' }}>
             <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center' }} />
             {rangeData.map((data) => (
-              <TableCell key={data.date} colSpan={3} sx={{border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center', fontWeight: '700' , color: 'white', fontSize: '14px'}}>
-                {data.date ? data.date : 'Range Data'}
-              </TableCell>
+              <TableCell
+              key={data.date || 'range-data'}
+              colSpan={3}
+              sx={{
+                border: '1px solid #ccc',
+                borderRight: '1px solid black',
+                textAlign: 'center',
+                fontWeight: '700',
+                color: 'white',
+                fontSize: '14px'
+              }}
+            >
+              {data.date && dayjs(data.date).isValid()
+                ? dayjs(data.date).format('DD/MM/YYYY')
+                : 'Range Data'}
+            </TableCell>
             ))}
           </TableRow>
           <TableRow sx={{ backgroundColor: '#F4EDED' }}>
@@ -1580,7 +1606,11 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
 
 
             <Box>
-            <div>
+            <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' , textAlign:'left', marginTop:2}}>
+                     IoT Charts
+                    </Typography>
+                    <hr />
+            <div style={{marginTop:2}}>
             {Object.entries(ButtonTypes).map(([key, label]) => (
               <Button 
                 key={key} 

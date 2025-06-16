@@ -358,12 +358,6 @@ const handleCustomClick = () => {
   setShowCustom(!showCustom);
 };
 
-const handleSearch = () => {
-  console.log("Start Date:", customStartDate);
-  console.log("End Date:", customendDate);
-  // Do filtering here
-};
-
 
   const { control, watch } = useForm({
     defaultValues: {

@@ -121,7 +121,7 @@ export function MainNav(): React.JSX.Element {
  }), 
  }}
  >
- FDC
+ FD
  </Button>
  <Button 
  variant={activeNav === 'nav2' ? 'contained' : 'outlined'}
@@ -142,7 +142,7 @@ export function MainNav(): React.JSX.Element {
  }}
 
  >
- FM App
+ FM
  </Button>
 
  </Stack>

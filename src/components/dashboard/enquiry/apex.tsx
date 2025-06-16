@@ -71,7 +71,7 @@ const color: ColorType = {
 };
 
 const range: RangeType = {
-  rain_guage_readings: [0, 2],
+  rain_guage_readings: [0, 100],
   atmospheric_tempratrature_readings: [0, 60],
   atmospheric_pressure_redings: [850, 1150],
   atmospheric_humidity_readings: [0, 110],
@@ -87,15 +87,22 @@ const range: RangeType = {
   npk_readings: [0, 400],
 };
 
-const startDate = "2023/01/01";
-const endDate = "2025/06/12";
-const farm_id = 539;
+
 
 const MultiChartDashboard: React.FC = () => {
 
   let a = new Date();
   let b = new Date();
   b.setDate(a.getDate() - 1);
+  const dayjs = require('dayjs');
+
+
+const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
+
+
+  const endDate = dayjs().format('YYYY/MM/DD');
+  const farm_id = 539;
+  
 
   const [charts, setCharts] = useState<
     { parameter: string; label: string; data: [number, number][] }[]
@@ -105,58 +112,47 @@ const MultiChartDashboard: React.FC = () => {
 
 
   useEffect(() => {
-    console.log('in')
     const fetchAll = async () => {
-      const chartResults: {
-        parameter: string;
-        label: string;
-        data: [number, number][];
-      }[] = [];
-
-      for (const key in headers) {
+      const promises = Object.keys(headers).map(async (key) => {
         try {
           const response = await axios.get<{ result: ReadingData[] }>(
             `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
           );
-
+    
           const filtered = response.data.result.filter((item) => {
             const reading = item.obj.reading;
             if (typeof reading === "object") return true;
             return reading <= range[key][1] && reading >= range[key][0];
           });
-
+    
           const readings = filtered.map((item) => {
             const reading = item.obj.reading;
-            return typeof reading === "object"
-              ? reading["leaf_humi"] ?? 0
-              : reading;
+            return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
           });
-
+    
           const timestamps = filtered.map((item) => {
             const input = item.obj.timestamp || "";
             const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
-            // console.log(parsed)
-            return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf()+19800000;
+            return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf() + 19800000;
           });
-
-          const zipped: [number, number][] = timestamps.map((ts, i) => [
-            ts,
-            Number(readings[i]),
-          ]);
-
-          chartResults.push({
+    
+          const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    
+          return {
             parameter: key,
             label: headers[key],
             data: zipped,
-          });
+          };
         } catch (err) {
           console.error(`Failed fetching ${key}:`, err);
+          return null;
         }
-      }
-
-      setCharts(chartResults);
+      });
+    
+      const results = await Promise.all(promises);
+      setCharts(results.filter(Boolean) as typeof charts);
     };
-
+    
     fetchAll();
   }, []);
 
@@ -189,8 +185,8 @@ const MultiChartDashboard: React.FC = () => {
         ApexCharts.exec(
           "area-datetime",
           "zoomX",
-          new Date("1 Jan 2023").getTime(),
-          new Date("27 Jun 2025").getTime()
+          new Date("1 May 2024").getTime(),
+          endDate
         );
         break;
       default:
@@ -205,7 +201,7 @@ const MultiChartDashboard: React.FC = () => {
         className="toolbar"
         style={{ marginBottom: 20, display: "flex", gap: 10 }}
       >
-        {["one_day", "one_week", "one_year", "ytd", "all"].map((key) => (
+        {["one_day", "one_week", "one_month", "ytd", "all"].map((key) => (
           <button
             key={key}
             id={key}
@@ -227,8 +223,8 @@ const MultiChartDashboard: React.FC = () => {
               ? "1D"
               : key === "one_week"
               ? "1W"
-              : key === "one_year"
-              ? "1Y"
+              : key === "one_month"
+              ? "1M"
               : key.toUpperCase()}
           </button>
         ))}
@@ -242,14 +238,17 @@ const MultiChartDashboard: React.FC = () => {
               type: "area",
               height: 350,
               zoom: { autoScaleYaxis: true },
+              animations: {
+                enabled: false
+              },
               toolbar: {
                 show: true,
                 tools: {
                   pan: true,
-                  zoom: true,
+                  zoom: false,
                   zoomin: true,
                   zoomout: true,
-                  reset: true,
+                  reset: false,
                   download: false,
                   selection: false,
                 },

@@ -56,8 +56,7 @@ export const Home: React.FC = () => {
   const [userfarms, setUserFarms] = useState<FarmData[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [allIoTFarms, setAllIotFarms] = useState<number[]>([]);
-  const [iotFarms, setIotFarms] = useState<number[]>([]);
+
   const [currFarmer, setCurrFarmer] = React.useState<number | null>(null);
   const router = useRouter();
 
@@ -67,22 +66,6 @@ export const Home: React.FC = () => {
     currentFarmer: null,
     }, resolver: zodResolver(schema)
     });
-  
-  useEffect(() => {
-    const getIotFarm = async () => {
-      try{
-        const IoTFarmData = await fetchIoTData()
-        console.log(IoTFarmData)
-        const IotFarms = IoTFarmData.data.results.map((item: IotFarmData) => item.Iot_farm);
-        console.log(IotFarms);
-        setAllIotFarms(IotFarms)
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-    getIotFarm()
-  },[])
 
   useEffect(() => {
     setUserFarms([])
@@ -97,9 +80,6 @@ export const Home: React.FC = () => {
         if (currentFarmer=== null && response?.success) {
           const farmIds = response.crop.map((crop: Crop) => crop.farm_id);
           console.log(farmIds)
-          const IotfarmArray = allIoTFarms.filter((value) => farmIds.includes(value));
-          console.log(IotfarmArray)
-          setIotFarms(IotfarmArray)
           setFarms(response?.crop);
           console.log(response)
         } 
@@ -122,7 +102,7 @@ export const Home: React.FC = () => {
     };
     getFarmData();
 
-  }, [watch('currentFarmer'),allIoTFarms]);
+  }, [watch('currentFarmer')]);
   console.log(userfarms)
 
   const fetchFarmer = async (farmer: string) => {
@@ -201,7 +181,7 @@ export const Home: React.FC = () => {
               <TableCell sx={{color: '#000000 !important'}}>Crop Name</TableCell>
               <TableCell sx={{color: '#000000 !important'}}>Created Date</TableCell>
               <TableCell sx={{color: '#000000 !important'}}>View Details</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>IoT Data</TableCell>
+              
             </TableRow>
           </TableHead>
           <TableBody>
@@ -214,6 +194,7 @@ export const Home: React.FC = () => {
                     <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell>
                     <TableCell>
                       <Button
+                      sx={{backgroundColor:'#00A9AC'}}
                       
                         onClick={() => {
                           router.push(`/dashboard/farmReport/${farm?.farm_id}`);
@@ -224,18 +205,7 @@ export const Home: React.FC = () => {
                         View
                       </Button>
                     </TableCell>
-                    <TableCell>
-                      {iotFarms.includes(farm.farm_id) && <Button
-                      
-                      onClick={() => {
-                        router.push(`/dashboard/iotData/${farm?.farm_id}`);
-                      }}
-                      variant="contained"
-                      startIcon={<ViewIcon />}
-                    >
-                      IoT data
-                    </Button>}
-                    </TableCell>
+        
                   </TableRow>))}
           </TableBody>
         </Table>

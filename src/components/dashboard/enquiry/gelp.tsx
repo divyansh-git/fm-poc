@@ -1,297 +1,267 @@
-// import React, { useEffect } from "react";
-// import ReactApexChart from "react-apexcharts";
-// import ApexCharts, { ApexOptions } from "apexcharts";
-// import dayjs from "dayjs";
-// import axios from "axios";
-// import customParseFormat from "dayjs/plugin/customParseFormat";
+import React, { useState } from 'react';
+import {
+  TableContainer,
+  Paper,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  Button
+} from '@mui/material';
+import dayjs from 'dayjs';
 
-// type RangeType = {
-//   [key: string]: number[];
-// };
+interface RangeAvg {
+    id: number;
+    date:string
+    avg_atmospheric_humidity:number | string
+    avg_atmospheric_pressure:number | string
+    avg_atmospheric_temperature:number | string
+    avg_battery_voltage:number | string
+    avg_canopy_temperature:number | string
+    avg_k_readings:number | string
+    avg_leaf_wetness:number | string
+    avg_n_readings:number | string
+    avg_p_readings:number | string
+    avg_soil_humidity:number | string
+    avg_soil_moisture_1:number | string
+    avg_soil_moisture_2:number | string
+    avg_soil_temperature:number | string
+    avg_solar_voltage:number | string
+    avg_wind_speed:number | string
+    cumulative_precipitation:number | string
+    max_atmospheric_humidity:number | string
+    max_atmospheric_pressure:number | string
+    max_atmospheric_temperature:number | string
+    max_battery_voltage:number | string
+    max_canopy_temperature:number | string
+    max_k_readings:number | string
+    max_leaf_wetness:number | string
+    max_n_readings:number | string
+    max_p_readings:number | string
+    max_soil_humidity:number | string
+    max_soil_moisture_1:number | string
+    max_soil_moisture_2:number | string
+    max_soil_temperature:number | string
+    max_solar_voltage:number | string
+    max_wind_speed:number | string
+    min_atmospheric_humidity:number | string
+    min_atmospheric_pressure: number | string
+    min_atmospheric_temperature: number | string
+    min_battery_voltage: number | string
+    min_canopy_temperature: number | string
+    min_k_readings: number | string
+    min_leaf_wetness: number | string
+    min_n_readings: number | string
+    min_p_readings: number | string
+    min_soil_humidity: number | string
+    min_soil_moisture_1: number | string
+    min_soil_moisture_2: number | string
+    min_soil_temperature: number | string
+    min_solar_voltage: number | string
+    min_wind_speed: number | string
+  }
 
-// type ReadingData = {
-//   obj: {
-//     reading: number | { [key: string]: number };
-//     timestamp?: string;
-//   };
-// };
+// Metric definition
+const metricGroups: { key: string; category: string; unit: string }[] = [
+  { key: 'atmospheric_temperature', category: 'Weather', unit: '°C' },
+  { key: 'atmospheric_pressure', category: 'Weather', unit: 'hPa' },
+  { key: 'atmospheric_humidity', category: 'Weather', unit: '%RH' },
+  { key: 'wind_speed', category: 'Weather', unit: 'km/h' },
+  { key: 'solar_voltage', category: 'Weather', unit: 'V' },
+  { key: 'battery_voltage', category: 'Power Supply', unit: 'V' },
+  { key: 'canopy_temperature', category: 'Crop Condition', unit: '°C' },
+  { key: 'leaf_wetness', category: 'Crop Condition', unit: '%RH' },
+  { key: 'k_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+  { key: 'n_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+  { key: 'p_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+  { key: 'soil_moisture_1', category: 'Soil Moisture', unit: 'cb' },
+  { key: 'soil_moisture_2', category: 'Soil Moisture', unit: 'cb' },
+  { key: 'soil_humidity', category: 'Soil Moisture', unit: '%RH' },
+  { key: 'soil_temperature', category: 'Soil Condition', unit: '°Ct' },
+];
 
-// const range: RangeType = {
-//   rain_guage_readings: [0, 2],
-//   atmospheric_tempratrature_readings: [0, 60],
-//   atmospheric_pressure_redings: [850, 1150],
-//   atmospheric_humidity_readings: [0, 110],
-//   soil_temprature_readings: [0, 60],
-//   lux_readings: [0, 50000],
-//   wind_speed_readings: [0, 20],
-//   soil_moisture_reading_1: [0, 40],
-//   soil_moistre_readings_2: [0, 40],
-//   soil_humidity_readings: [0, 200],
-//   leaf_wetness_readings: [0, 20],
-//   solar_voltage_readings: [0, 30],
-//   battery_voltage_readings: [0, 20],
-//   npk_readings: [0, 400],
-// };
+// Dummy rangeData structure
+// Replace this with actual data from your API or props
+const rangeData = [
+  {
+    date: '2025-06-10',
+    max_atmospheric_temperature: '35.2',
+    min_atmospheric_temperature: '21.5',
+    avg_atmospheric_temperature: '28.6',
+    max_atmospheric_pressure: '1015',
+    min_atmospheric_pressure: '1002',
+    avg_atmospheric_pressure: '1008.5',
+    cumulative_precipitation: '12.3',
+    // ... other metrics
+  },
+  {
+    date: '2025-06-11',
+    max_atmospheric_temperature: '33.0',
+    min_atmospheric_temperature: '22.0',
+    avg_atmospheric_temperature: '27.5',
+    max_atmospheric_pressure: '1014',
+    min_atmospheric_pressure: '1001',
+    avg_atmospheric_pressure: '1007.8',
+    cumulative_precipitation: '0',
+    // ... other metrics
+  }
+];
 
-// const ApexChart: React.FC = () => {
-//   const [data, setData] = React.useState<[number, number][]>([]);
-//   const [state, setState] = React.useState<{
-//     series: {name: string; data: [number, number][] }[];
-//     options: ApexOptions;
-//     selection: string;
-//   }>({
-//     series: [
-//       {
-//         name : "birbal",
-//         data: data,
-//       },
-//     ],
-//     options: {
-//       chart: {
-//         id: "area-datetime",
-//         type: "area",
-//         height: 350,
-//         zoom: {
-//           autoScaleYaxis: true,
-//         },
-//         toolbar: {
-//           show: true,
-//           tools: {
-//             download: false,
-//             selection: false,
-//             // zoom: false,
-//             // zoomin: false,
-//             // zoomout: false,
-//             // pan: false,
-//             // reset: false,
-//           },
-//           autoSelected: "pan",
-//         },
-//       },
-      
-//       annotations: {
-//         yaxis: [
-//           {
-//             y: 30,
-//             borderColor: "#999",
-//             label: {
-              
-//               style: {
-//                 color: "#fff",
-//                 background: "#00E396",
-//               },
-//             },
-//           },
-//         ],
-//         xaxis: [
-//           {
-//             x: new Date("14 Nov 2012").getTime(),
-//             borderColor: "#999",
-//             label: {
-//               text: "Rally",
-//               style: {
-//                 color: "#fff",
-//                 background: "#775DD0",
-//               },
-//             },
-//           },
-//         ],
-//       },
-//       dataLabels: {
-//         enabled: false,
-//       },
-//       markers: {
-//         size: 0,
-//       },
-//       xaxis: {
-//         type: "datetime",
-//         min: new Date("01 Mar 2025").getTime(),
-//         tickAmount: 6,
-//       },
-//       tooltip: {
-//         x: {
-//           format: "hh:mm:ss, dd MMM yyyy",
-//         },
-//       },
-//       fill: {
-//         type: "gradient",
-//         gradient: {
-//           shadeIntensity: 1,
-//           opacityFrom: 0.7,
-//           opacityTo: 0.9,
-//           stops: [0, 100],
-//         },
-//       },
-//     },
-//     selection: "one_year",
-//   });
+const MetricTable = () => {
+  const [showMore, setShowMore] = useState(false);
+  const initialVisibleRows = 5;
 
-//   useEffect(() => {
-//     setState((prev) => ({
-//       ...prev,
-//       series: [{ name: "birbal", data }],
-//     }));
-//   }, [data]);
-  
-//   useEffect(() => {
-//     const fetchData = async () => {
-//       const startDate = "2025/01/01";
-//       const endDate = "2025/06/11";
-//       const farm_id = 539;
-//       const Parameter = "atmospheric_tempratrature_readings";
+  const visibleMetricGroups = showMore
+    ? metricGroups
+    : metricGroups.slice(0, initialVisibleRows);
 
-//       try {
-//         const response = await axios.get<{ result: ReadingData[] }>(
-//           https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}
-//         );
+  return (
+    <>
+      {rangeData && rangeData.length > 0 ? (
+        <TableContainer component={Paper} sx={{ marginTop: 2, borderRadius: '10px' }}>
+          <Table>
+            <TableHead>
+              <TableRow sx={{ backgroundColor: '#00A9AC' }}>
+                <TableCell sx={{ border: '1px solid #ccc', borderRight: '1px solid black', textAlign: 'center' }} />
+                {rangeData.map((data) => (
+                  <TableCell
+                    key={data.date || 'range-data'}
+                    colSpan={3}
+                    sx={{
+                      border: '1px solid #ccc',
+                      borderRight: '1px solid black',
+                      textAlign: 'center',
+                      fontWeight: '700',
+                      color: 'white',
+                      fontSize: '14px'
+                    }}
+                  >
+                    {data.date && dayjs(data.date).isValid()
+                      ? dayjs(data.date).format('DD/MM/YYYY')
+                      : 'Range Data'}
+                  </TableCell>
+                ))}
+              </TableRow>
+              <TableRow sx={{ backgroundColor: '#F4EDED' }}>
+                <TableCell sx={{ border: '1px solid #ccc', borderRight: '1px solid black', textAlign: 'center', fontWeight: '700' }}>Parameter</TableCell>
+                {rangeData.map(() => (
+                  <>
+                    <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' }}>Max</TableCell>
+                    <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' }}>Min</TableCell>
+                    <TableCell sx={{ border: '1px solid #ccc', borderRight: '1px solid black', textAlign: 'center', fontWeight: '700' }}>Avg</TableCell>
+                  </>
+                ))}
+              </TableRow>
+            </TableHead>
 
-//         const filteredData = response.data.result.filter((item) => {
-//           if (typeof item.obj.reading === "object") {
-//             // If reading is object, you might want to filter differently or just include all for now
-//             return true; 
-//           } else {
-//             return (
-//               item.obj.reading <= range[Parameter][1] &&
-//               range[Parameter][0] <= item.obj.reading
-//             );
-//           }
-//         });
+            <TableBody>
+              {visibleMetricGroups.map(({ key, category, unit }, index) => {
+                const showCategory =
+                  index === 0 || category !== visibleMetricGroups[index - 1].category;
 
-//         const Readings = filteredData.map((item) => {
-//           if (typeof item.obj.reading === "object") {
-//             return item.obj.reading["leaf_humi"] ?? 0; // fallback 0 if undefined
-//           } else {
-//             return item.obj.reading;
-//           }
-//         });
+                return (
+                  <React.Fragment key={key}>
+                    {showCategory && (
+                      <TableRow>
+                        <TableCell
+                          colSpan={1 + rangeData.length * 3}
+                          sx={{
+                            backgroundColor: '#e0f7fa',
+                            fontWeight: 700,
+                            textAlign: 'left',
+                            paddingLeft: 2,
+                            border: '1px solid #ccc'
+                          }}
+                        >
+                          {category}
+                        </TableCell>
+                      </TableRow>
+                    )}
 
-//         dayjs.extend(customParseFormat);
+                    <TableRow>
+                      <TableCell
+                        sx={{
+                          border: '1px solid #ccc',
+                          textAlign: 'center',
+                          borderRight: '1px solid black',
+                          fontWeight: '700',
+                          width: '250px'
+                        }}
+                      >
+                        {`${key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} (${unit})`}
+                      </TableCell>
+                      {rangeData.map((data) => {
+                         const maxKey = `max_${key}` as keyof RangeAvg;
+                         const minKey = `min_${key}` as keyof RangeAvg;
+                         const avgKey = `avg_${key}` as keyof RangeAvg;
 
-//         const Timestamps = filteredData.map((item) => {
-//           const input = item.obj.timestamp || "";
-//           const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
-//           const timestampMs = parsed.valueOf();
+                  return (
+                    <>
+                      <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center' }}>
+                        {parseFloat(data[maxKey] as string) || parseFloat(data[maxKey] as string) === 0
+                          ? parseFloat(data[maxKey] as string).toFixed(1)
+                          : data[maxKey]}
+                      </TableCell>
+                      <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center' }}>
+                        {parseFloat(data[minKey] as string) || parseFloat(data[minKey] as string) === 0
+                          ? parseFloat(data[minKey] as string).toFixed(1)
+                          : data[minKey]}
+                      </TableCell>
+                      <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center' }}>
+                        {parseFloat(data[avgKey] as string) || parseFloat(data[avgKey] as string) === 0
+                          ? parseFloat(data[avgKey] as string).toFixed(1)
+                          : data[avgKey]}
+                      </TableCell>
+                     
+                    </>
+                  );
+                      })}
+                    </TableRow>
+                  </React.Fragment>
+                );
+              })}
 
-//           if (isNaN(timestampMs)) {
-//             console.warn("Invalid timestamp:", input);
-//             return 0;
-//           }
-//           return timestampMs;
-//         });
+              {/* Toggle Button */}
+              {metricGroups.length > initialVisibleRows && (
+                <TableRow>
+                  <TableCell colSpan={1 + rangeData.length * 3} align="center">
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      onClick={() => setShowMore(!showMore)}
+                    >
+                      {showMore ? 'View Less' : 'View More'}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )}
 
-//         const zipped: [number, number][] = Timestamps.map((ts, i) => [
-//           ts,
-//           Number(Readings[i]),
-//         ]);
+              {/* Precipitation row at the bottom */}
+              <TableRow>
+                <TableCell sx={{ border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' }}>
+                  Precipitation (mm)
+                </TableCell>
+                {rangeData.map((data) => (
+                  <TableCell
+                    key={`precip-${data.date}`}
+                    sx={{ border: '1px solid #ccc', borderRight: '1px solid black', textAlign: 'center' }}
+                    colSpan={3}
+                  >
+                    {parseFloat(data.cumulative_precipitation) || parseFloat(data.cumulative_precipitation) === 0
+                      ? parseFloat(data.cumulative_precipitation).toFixed(1)
+                      : data.cumulative_precipitation || '--'}
+                  </TableCell>
+                ))}
+              </TableRow>
+            </TableBody>
+          </Table>
+        </TableContainer>
+      ) : (
+        <p>No data to display</p>
+      )}
+    </>
+  );
+};
 
-//         setData(zipped);
-//       } catch (error) {
-//         console.error("Error fetching data:", error);
-//       }
-//     };
-
-//     fetchData();
-//   }, []);
-
-//   const updateData = (timeline: string) => {
-//     setState((prev) => ({
-//       ...prev,
-//       selection: timeline,
-//     }));
-
-//     switch (timeline) {
-//       case "one_month":
-//         ApexCharts.exec(
-//           "area-datetime",
-//           "zoomX",
-//           new Date("28 May 2025").getTime(),
-//           new Date("27 Jun 2025").getTime()
-//         );
-//         break;
-//       case "six_months":
-//         ApexCharts.exec(
-//           "area-datetime",
-//           "zoomX",
-//           new Date("27 Jan 2025").getTime(),
-//           new Date("27 Jun 2025").getTime()
-//         );
-//         break;
-//       case "one_year":
-//         ApexCharts.exec(
-//           "area-datetime",
-//           "zoomX",
-//           new Date("27 Feb 2012").getTime(),
-//           new Date("27 Feb 2013").getTime()
-//         );
-//         break;
-//       case "ytd":
-//         ApexCharts.exec(
-//           "area-datetime",
-//           "zoomX",
-//           new Date("01 Jan 2013").getTime(),
-//           new Date("27 Feb 2013").getTime()
-//         );
-//         break;
-//       case "all":
-//         ApexCharts.exec(
-//           "area-datetime",
-//           "zoomX",
-//           new Date("23 Jan 2024").getTime(),
-//           new Date("27 Jun 2025").getTime()
-//         );
-//         break;
-//       default:
-//         break;
-//     }
-//   };
-
-//   return (
-//     <div>
-//       <div id="chart">
-//         <div
-//           className="toolbar"
-//           style={{ marginBottom: 20, display: "flex", gap: 10 }}
-//         >
-//           {["one_month", "six_months", "one_year", "ytd", "all"].map((key) => (
-//             <button
-//               key={key}
-//               id={key}
-//               onClick={() => updateData(key)}
-//               className={state.selection === key ? "active" : ""}
-//               style={{
-//                 padding: "6px 12px",
-//                 cursor: "pointer",
-//                 backgroundColor: state.selection === key ? "#775DD0" : "#eee",
-//                 color: state.selection === key ? "white" : "black",
-//                 border: "none",
-//                 borderRadius: 4,
-//               }}
-//             >
-//               {key === "one_month"
-//                 ? "1M"
-//                 : key === "six_months"
-//                 ? "6M"
-//                 : key === "one_year"
-//                 ? "1Y"
-//                 : key.toUpperCase()}
-//             </button>
-//           ))}
-//         </div>
-
-//         <div id="chart-timeline">
-//           <ReactApexChart
-//             options={state.options}
-//             series={state.series}
-//             type="area"
-//             height={350}
-//           />
-//         </div>
-//       </div>
-//       <div id="html-dist"></div>
-//     </div>
-//   );
-// };
-
-// export default ApexChart;
-
-
+export default MetricTable;

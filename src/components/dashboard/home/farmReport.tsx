@@ -358,57 +358,57 @@ const MyBarChartComponent = () => {
         
         getFieldActivityData();
         getFarmData()
-        getNdmi()
-        getNdvi()
-        getAvgNdvi()
-        getAvgNdmi()
+        // getNdmi()
+        // getNdvi()
+        // getAvgNdvi()
+        // getAvgNdmi()
         getScoutingData()
         
       },[])
 
-      useEffect(() => {
-          const farmid = farm_id;
-          const farmName = farms[0]?.farm_name || "Unknown"; 
-          const selectedDate = date?.format('YYYY-MM-DD')
-          console.log(farmName);
-        const getHistogramNdvi = async () => {
-          if (!farms.length) return;
-          try {
-            const histogramNdvi = await axios.get(
-              `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmid}&farmName=${farmName}&index=NDVI&date=${selectedDate}`
-            );
-            console.log(histogramNdvi);
-            if(histogramNdvi.data.histogram){
-              console.log(histogramNdvi.data.histogram)
-                setFrequencyNdvi(histogramNdvi.data.histogram)
-                setBinsNdvi(histogramNdvi.data.bins)
-            }
-          } catch (error) {
-            console.error("Error fetching histogram NDVI:", error);
-          }
+      // useEffect(() => {
+      //     const farmid = farm_id;
+      //     const farmName = farms[0]?.farm_name || "Unknown"; 
+      //     const selectedDate = date?.format('YYYY-MM-DD')
+      //     console.log(farmName);
+      //   const getHistogramNdvi = async () => {
+      //     if (!farms.length) return;
+      //     try {
+      //       const histogramNdvi = await axios.get(
+      //         `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmid}&farmName=${farmName}&index=NDVI&date=${selectedDate}`
+      //       );
+      //       console.log(histogramNdvi);
+      //       if(histogramNdvi.data.histogram){
+      //         console.log(histogramNdvi.data.histogram)
+      //           setFrequencyNdvi(histogramNdvi.data.histogram)
+      //           setBinsNdvi(histogramNdvi.data.bins)
+      //       }
+      //     } catch (error) {
+      //       console.error("Error fetching histogram NDVI:", error);
+      //     }
           
-        };
+      //   };
 
-        const getHistogramNdmi = async () => {
-          if (!farms.length) return;
-          try {
-            const histogramNdmi = await axios.get(
-              `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmid}&farmName=${farmName}&index=NDMI&date=${selectedDate}`
-            );
-            console.log(histogramNdmi);
-            if(histogramNdmi.data.histogram){
-              setFrequencyNdmi(histogramNdmi.data.histogram)
-              setBinsNdmi(histogramNdmi.data.bins)
-          }
-          } catch (error) {
-            console.error("Error fetching histogram NDMI:", error);
-          }
-        };
+      //   const getHistogramNdmi = async () => {
+      //     if (!farms.length) return;
+      //     try {
+      //       const histogramNdmi = await axios.get(
+      //         `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmid}&farmName=${farmName}&index=NDMI&date=${selectedDate}`
+      //       );
+      //       console.log(histogramNdmi);
+      //       if(histogramNdmi.data.histogram){
+      //         setFrequencyNdmi(histogramNdmi.data.histogram)
+      //         setBinsNdmi(histogramNdmi.data.bins)
+      //     }
+      //     } catch (error) {
+      //       console.error("Error fetching histogram NDMI:", error);
+      //     }
+      //   };
 
 
-        getHistogramNdvi();
-        getHistogramNdmi();
-      }, [date]); 
+      //   getHistogramNdvi();
+      //   getHistogramNdmi();
+      // }, [date]); 
 
       async function getLocationFromCoordinates(
         lat: number,
@@ -436,34 +436,34 @@ const MyBarChartComponent = () => {
     }
       
 
-      const renderDayWithBadge = (
-    day: Dayjs,
-    selectedDates: Dayjs[] | null,
-    props: PickersDayProps<Dayjs>
-  ) => {
-    const isSpecialDate = (dateNdvi || []).some((targetDate) =>
-      day.isSame(targetDate, "date")
-    );
+  //     const renderDayWithBadge = (
+  //   day: Dayjs,
+  //   selectedDates: Dayjs[] | null,
+  //   props: PickersDayProps<Dayjs>
+  // ) => {
+  //   const isSpecialDate = (dateNdvi || []).some((targetDate) =>
+  //     day.isSame(targetDate, "date")
+  //   );
 
-    return (
-      <Badge
-        badgeContent={isSpecialDate ? "" : null}
-        color="success"
-        overlap="circular"
-        sx={{
-          "& .MuiBadge-badge": {
-            fontSize: "0.6rem", 
-            height: "10px",
-            minWidth: "10px", 
-            padding: "0", 
-            backgroundColor: "#4FC978",
-          },
-        }}
-      >
-        <PickersDay {...props} />
-      </Badge>
-    );
-  };
+  //   return (
+  //     <Badge
+  //       badgeContent={isSpecialDate ? "" : null}
+  //       color="success"
+  //       overlap="circular"
+  //       sx={{
+  //         "& .MuiBadge-badge": {
+  //           fontSize: "0.6rem", 
+  //           height: "10px",
+  //           minWidth: "10px", 
+  //           padding: "0", 
+  //           backgroundColor: "#4FC978",
+  //         },
+  //       }}
+  //     >
+  //       <PickersDay {...props} />
+  //     </Badge>
+  //   );
+  // };
 
       return (
         <>
@@ -517,7 +517,7 @@ const MyBarChartComponent = () => {
 
                 {/* NDMI and NDVI image */}
                
-             <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
+             {/* <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
                     <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
                           <Typography sx={{padding:1}} variant="h5">Vegetation maps</Typography>
@@ -557,7 +557,7 @@ const MyBarChartComponent = () => {
                         )}
                         </Grid>
                     </Grid>
-                 </Grid>
+                 </Grid> */}
 
              
               <Grid>
@@ -565,7 +565,7 @@ const MyBarChartComponent = () => {
               
               {/* average NDMI & NDVI*/}
 
-              <Grid marginTop={2} display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
+              {/* <Grid marginTop={2} display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
                     <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
                           <Typography sx={{padding:1}} variant="h5">Vegetation (Avg.)</Typography>
@@ -662,10 +662,10 @@ const MyBarChartComponent = () => {
                           />
                         </div>
                     </Grid>
-              </Grid>
+              </Grid> */}
                 
                  {/*Histogram*/}
-              <Grid sx={{display:'flex', justifyContent:'right', margin:2} }>
+              {/* <Grid sx={{display:'flex', justifyContent:'right', margin:2} }>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <DatePicker
                   label="MM/DD/YYYY"
@@ -676,8 +676,8 @@ const MyBarChartComponent = () => {
                   }}
                   />
               </LocalizationProvider>
-              </Grid>
-
+              </Grid> */}
+{/* 
               <Grid  display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
                     <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
                       <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
@@ -718,7 +718,7 @@ const MyBarChartComponent = () => {
                           />
                       </div>
                     </Grid>
-              </Grid>
+              </Grid> */}
 
             </Grid>
             <Box >

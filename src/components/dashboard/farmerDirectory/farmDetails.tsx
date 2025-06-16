@@ -8,25 +8,12 @@ import { useForm, Controller, SubmitHandler, set } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
-// import Alert from '@mui/material/Alert';
-// import CardActions from '@mui/material/CardActions';
-// import CardContent from '@mui/material/CardContent';
-// import CardHeader from '@mui/material/CardHeader';
-// import Divider from '@mui/material/Divider';
-// import FormControl from '@mui/material/FormControl';
-// import InputLabel from '@mui/material/InputLabel';
-// import MenuItem from '@mui/material/MenuItem';
-// import OutlinedInput from '@mui/material/OutlinedInput';
 import dayjs, { Dayjs } from 'dayjs';
-// import Select from '@mui/material/Select';
 import { axisClasses, ChartsReferenceLine, LineChart, PiecewiseColorLegend } from '@mui/x-charts';
-// import TextField from '@mui/material/TextField';
-// import FormHelperText from '@mui/material/FormHelperText';
 import { z as zod } from 'zod'
 import { Box, Grid } from '@mui/system';
 import { Collapse, FormControl, InputLabel, MenuItem, Paper, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import axios from 'axios';
-// import CloseIcon from '@mui/icons-material/Close';
 import IconButton from '@mui/material/IconButton';
 import { fetchAllCrops, fetchcrop, fetchFarmByID } from '@/lib/apifetch/FarmerDirectoryRoutes';
 import { Loader } from '@/components/loader/laoder';
@@ -36,17 +23,20 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { Avatar, Badge} from '@mui/material';
 import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
 import { ExpandMore, ExpandLess } from '@mui/icons-material';
-// import { tree } from 'next/dist/build/templates/app-page';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { CssBaseline } from '@mui/material';
-// import FarmMap from './farmMaps'; q
 import {  TileLayer } from 'react-leaflet';
 import {LatLngTuple } from 'leaflet';
-// import 'leaflet/dist/leaflet.css';
-// import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';  
 import { start } from "repl";
 import download from '../../../../public/assets/material-symbols_download-rounded.svg'
+import ReactApexChart from "react-apexcharts";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+import { ApexOptions } from "apexcharts";
+import ApexCharts from "apexcharts";
+import {  TextField } from "@mui/material";
+
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
 // const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
@@ -177,7 +167,7 @@ npk_readings:"red",
 
 
 const range:RangeType={
-  rain_guage_readings:[0,2],
+  rain_guage_readings:[0,80],
   atmospheric_tempratrature_readings:[0,60],
   atmospheric_pressure_redings:[850,1150],
   atmospheric_humidity_readings:[0,110],
@@ -330,6 +320,8 @@ export type Values = zod.infer<typeof schema>;
   const [date, setDate] = useState<Dayjs | null>(dayjs());
   const [dateAvgTableFrom, setDateAvgTableFrom] = useState<Dayjs | null>(dayjs());
   const [dateAvgTableTo, setDateAvgTableTo] = useState<Dayjs | null>(dayjs());
+  const [dateFrom, setDateFrom] = useState<Dayjs | null>(dayjs());
+  const [dateTo, setDateTo] = useState<Dayjs | null>(dayjs());
 
   const [binsNdvi, setBinsNdvi] = useState<number[]>();
   const [frequencyNdvi, setFrequencyNdvi] = useState<number[]>([]);
@@ -356,6 +348,22 @@ export type Values = zod.infer<typeof schema>;
     "wind_speed_readings",
     "lux_readings"
   ]);
+
+const [showMore, setShowMore] = useState(false);
+const [showCustom, setShowCustom] = useState(false);
+const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
+const [customendDate, setCustomEndDate] = useState<Date | null>(null);
+
+const handleCustomClick = () => {
+  setShowCustom(!showCustom);
+};
+
+const handleSearch = () => {
+  console.log("Start Date:", customStartDate);
+  console.log("End Date:", customendDate);
+  // Do filtering here
+};
+
 
   const { control, watch } = useForm({
     defaultValues: {
@@ -387,18 +395,18 @@ export type Values = zod.infer<typeof schema>;
   
   const GraphGroups: { key: string; category: string; unit: string }[] = [
     { key: 'atmospheric_tempratrature_readings', category: 'Weather', unit: '°C' },
-    { key: 'atmospheric_pressure_redings', category: 'Weather', unit: 'hPa' },
     { key: 'atmospheric_humidity_readings', category: 'Weather', unit: '%RH' },
+    { key: 'soil_moisture_reading_1', category: 'Soil Condition', unit: 'cb' },
+    { key: 'soil_moistre_readings_2', category: 'Soil Condition', unit: 'cb' },
+    { key: 'leaf_wetness_readings', category: 'Crop Condition', unit: '%RH' },
+    { key: 'atmospheric_pressure_redings', category: 'Weather', unit: 'hPa' },
     { key: 'wind_speed_readings', category: 'Weather', unit: 'km/h' },
     { key: 'lux_readings', category: 'Weather', unit: 'km/h' },
     { key: 'solar_voltage_readings', category: 'Power Supply', unit: 'V' },
     { key: 'battery_voltage_readings', category: 'Power Supply', unit: 'V' },
-    { key: 'leaf_wetness_readings', category: 'Crop Condition', unit: '%RH' },
     { key: 'npk_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
     // { key: 'n_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
     // { key: 'p_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
-    { key: 'soil_moisture_reading_1', category: 'Soil Condition', unit: 'cb' },
-    { key: 'soil_moistre_readings_2', category: 'Soil Condition', unit: 'cb' },
     { key: 'soil_humidity_readings', category: 'Soil Condition', unit: '%RH' },
     { key: 'soil_temprature_readings', category: 'Soil Condition', unit: '°Ct' },
     { key: 'rain_guage_readings', category: 'Rain', unit: '°Ct' },
@@ -410,6 +418,11 @@ export type Values = zod.infer<typeof schema>;
     metricGroups.map(({ key, category }) => [key, category])
   );
 
+  const initialVisibleRows = 4;
+
+const visibleMetricGroups = showMore
+  ? metricGroups
+  : metricGroups.slice(0, initialVisibleRows);
 
 
   useEffect(() => {
@@ -422,187 +435,109 @@ export type Values = zod.infer<typeof schema>;
   };
 
 
+  let a = new Date();
+  let b = new Date();
+  b.setDate(a.getDate() - 1);
 
 
 
+const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
+  const endDate = dayjs().format('YYYY/MM/DD');
 
-
-  const oneDayData = async (Parameter: string, Range: number[]) => {
-    if (!farmId) return;
   
-    const endDate = dayjs().format('YYYY/MM/DD');
-    const startDate = dayjs().subtract(1, 'day').format('YYYY/MM/DD');
-  
-    try {
-      const oneDayResult = await axios.get<{ result: ReadingData[] }>(
-        `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${Parameter}`
-      );
-  
-      const filteredData = oneDayResult.data.result.filter(item => {
-        if (typeof item.obj.reading === 'object') {
-          const leafHumi = item.obj.reading["leaf_humi"];
-          return leafHumi <= Range[1] && leafHumi >= Range[0];
-        } else {
-          return item.obj.reading <= Range[1] && item.obj.reading >= Range[0];
+
+  const [charts, setCharts] = useState<
+    { parameter: string; label: string; data: [number, number][] }[]
+  >([]);
+  const [selectedTimeline, setSelectedTimeline] = useState<string>("one_day");
+  const [zoomRange, setZoomRange] = useState<[number, number] | null>([b.valueOf(), a.valueOf()+19800000]);
+
+
+  useEffect(() => {
+    const fetchAll = async () => {
+      const promises = Object.keys(headers).map(async (key) => {
+        try {
+          const response = await axios.get<{ result: ReadingData[] }>(
+            `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${key}`
+          );
+    
+          const filtered = response.data.result.filter((item) => {
+            const reading = item.obj.reading;
+            if (typeof reading === "object") return true;
+            return reading <= range[key][1] && reading >= range[key][0];
+          });
+    
+          const readings = filtered.map((item) => {
+            const reading = item.obj.reading;
+            return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
+          });
+    
+          const timestamps = filtered.map((item) => {
+            const input = item.obj.timestamp || "";
+            const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
+            return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf() + 19800000;
+          });
+    
+          const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    
+          return {
+            parameter: key,
+            label: headers[key],
+            data: zipped,
+          };
+        } catch (err) {
+          console.error(`Failed fetching ${key}:`, err);
+          return null;
         }
       });
-  
-      const Readings = filteredData.map(item => {
-        if (typeof item.obj.reading === 'object') {
-          return item.obj.reading["leaf_humi"];
-        } else {
-          return item.obj.reading;
-        }
-      });
-  
-      const Timestamps = filteredData.map(item => {
-        const formattedTime = dayjs(item.obj.timestamp).format('HH:mm');
-        const formattedDate = dayjs(item.obj.timestamp).format('DD MMM');
-        return `${formattedTime}, ${formattedDate}`;
-      });
-  
-      setData(prev =>
-        prev?.map(el => {
-          if (el.parameter === Parameter) {
-            return {
-              ...el,
-              reading: Readings,
-              timestamp: Timestamps
-            };
-          }
-          return el;
-        })
-      );
-      const now = new Date();
-      const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-      const domain = [];
-      for (let i = 0; i <= 24; i++) {
-        const dt = new Date(oneDayAgo.getTime() + i * 60 * 60 * 1000); // hourly ticks
-        domain.push(dt.toISOString());
-      }
-      setXDomain(domain);
-    } catch (error) {
-      console.error("Error fetching 1 day data:", error);
+    
+      const results = await Promise.all(promises);
+      setCharts(results.filter(Boolean) as typeof charts);
+    };
+    
+    fetchAll();
+  }, []);
+
+  const updateData = (timeline: string) => {
+    setSelectedTimeline(timeline); // update timeline state
+    console.log(timeline)
+
+    switch (timeline) {
+      case "one_day":
+         let a = new Date();
+         let b = new Date();
+        b.setDate(a.getDate() - 1);
+        setZoomRange([b.valueOf(), a.valueOf()+19800000]);
+
+        break;    
+      case "one_week":
+        let c = new Date();
+        let d = new Date();
+        d.setDate(c.getDate() - 7);
+        setZoomRange([d.valueOf(), c.valueOf()]);
+        break;
+
+        case "one_month":
+        let e = new Date();
+        let f = new Date();
+        f.setDate(e.getDate() - 30);
+        setZoomRange([f.valueOf(), e.valueOf()]);
+        break;
+      case "all":
+        ApexCharts.exec(
+          "area-datetime",
+          "zoomX",
+          new Date("1 May 2024").getTime(),
+          endDate
+        );
+        break;
+      default:
+        break;
     }
   };
 
-  // const customDate = async (Parameter: string, Range: number[], startDate, endDate) => {
-  //   if (!farmId) return;
-  
-  //   const endDate = dayjs().format('YYYY/MM/DD');
-  //   const startDate = dayjs().subtract(1, 'day').format('YYYY/MM/DD');
-  
-  //   try {
-  //     const oneDayResult = await axios.get<{ result: ReadingData[] }>(
-  //       `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${Parameter}`
-  //     );
-  
-  //     const filteredData = oneDayResult.data.result.filter(item => {
-  //       if (typeof item.obj.reading === 'object') {
-  //         const leafHumi = item.obj.reading["leaf_humi"];
-  //         return leafHumi <= Range[1] && leafHumi >= Range[0];
-  //       } else {
-  //         return item.obj.reading <= Range[1] && item.obj.reading >= Range[0];
-  //       }
-  //     });
-  
-  //     const Readings = filteredData.map(item => {
-  //       if (typeof item.obj.reading === 'object') {
-  //         return item.obj.reading["leaf_humi"];
-  //       } else {
-  //         return item.obj.reading;
-  //       }
-  //     });
-  
-  //     const Timestamps = filteredData.map(item => {
-  //       const formattedTime = dayjs(item.obj.timestamp).format('HH:mm');
-  //       const formattedDate = dayjs(item.obj.timestamp).format('DD MMM');
-  //       return `${formattedTime}, ${formattedDate}`;
-  //     });
-  
-  //     setData(prev =>
-  //       prev?.map(el => {
-  //         if (el.parameter === Parameter) {
-  //           return {
-  //             ...el,
-  //             reading: Readings,
-  //             timestamp: Timestamps
-  //           };
-  //         }
-  //         return el;
-  //       })
-  //     );
-  //   } catch (error) {
-  //     console.error("Error fetching 1 day data:", error);
-  //   }
-  // };
-  
-  
-const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
-    const endDate = dayjs().format('YYYY/MM/DD');
-    const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
-  
-    const oneWeekData = await axios.get<{ result: ReadingData[] }>(
-        `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
-    );
-    console.log("zzz", Parameter, oneWeekData.data.result);
-        const filteredOneWeekData = oneWeekData.data.result.filter((item) => {
-          if (typeof item.obj.reading === 'object') {
-            if( Parameter === "leaf_wetness_readings"){
-              const leafHumi = item.obj.reading["leaf_humi"];
-            
-              return (leafHumi <= range[Parameter][1] && leafHumi >= range[Parameter][0]);
-            }
-            else if(Parameter === "npk_readings"){
-              const N = item.obj.reading["N"];
-              return (N <= range[Parameter][1] && N >= range[Parameter][0]);
-            }
-           
-        }
-        else{
-          return (item.obj.reading <=range[Parameter][1] && range[Parameter][0] <= item.obj.reading)
-        }
-      });
-        console.log(Parameter,filteredOneWeekData)
-  
-        const Readings = filteredOneWeekData.map((item) => {
-          if (typeof item.obj.reading === 'object'){
-            if( Parameter === "npk_readings"){
-              const N = item.obj.reading["N"];
-              return N;
-            }
-          else if(Parameter === "leaf_wetness_readings"){
-            const leafHumi = item.obj.reading["leaf_humi"];
-            return leafHumi;
-          }
-            
-            
-            const leafHumi = item.obj.reading["leaf_humi"];
-            return leafHumi;
-          }
-          else{
-            return item.obj.reading
-          }
-       });
-  
-    const Timestamps = filteredOneWeekData.map((item) => {
-    const formattedTime = dayjs(item.obj.timestamp).format('HH:mm');
-    const formattedDate = dayjs(item.obj.timestamp).format('DD MMM');
-    return `${formattedTime}, ${formattedDate}`;
-    });
-    setData((prev) =>
-      prev?.map((el: dataType) => {
-        if (el.parameter === Parameter) {
-          return {
-            ...el,         
-            reading: Readings,  
-            timestamp: Timestamps, 
-          };
-        }
-        return el;  
-      })
-    );
-  }
+
+
 
 
 
@@ -754,7 +689,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     }
   }
 
-  const handleAvgData = async() => {
+  const handleAvgData = async() => { 
          console.log(dateAvgTableFrom, dateAvgTableTo)
          
           try{
@@ -774,6 +709,69 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
         
     
       };
+
+      const handleCustomData = async() => { 
+        setLoading(true)
+        console.log(dateFrom, dateTo)
+        const start =  dateAvgTableFrom?.format('YYYY/MM/DD')
+        const end =  dateAvgTableTo?.format('YYYY/MM/DD')
+        
+        //  try{
+      
+        //    const data = await axios.post(`https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange`,{
+        //      farm_id: farmId,
+        //      start_date: dateAvgTableFrom?.format('YYYY-MM-DD'),
+        //      end_date: dateAvgTableTo?.format('YYYY-MM-DD')
+        //    } )
+        //    console.log(data)
+        //    setRangeData(data?.data?.allData);
+          
+        //  }
+        //  catch(err){
+        //    console.log(err)
+        //  }
+        const promises = Object.keys(headers).map(async (key) => {
+          try {
+            const response = await axios.get<{ result: ReadingData[] }>(
+              `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farmId}&parameter=${key}`
+            );
+      
+            const filtered = response.data.result.filter((item) => {
+              const reading = item.obj.reading;
+              if (typeof reading === "object") return true;
+              return reading <= range[key][1] && reading >= range[key][0];
+            });
+      
+            const readings = filtered.map((item) => {
+              const reading = item.obj.reading;
+              return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
+            });
+      
+            const timestamps = filtered.map((item) => {
+              const input = item.obj.timestamp || "";
+              const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
+              return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf() + 19800000;
+            });
+      
+            const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+            setLoading(false)
+            return {
+              parameter: key,
+              label: headers[key],
+              data: zipped,
+            };
+          } catch (err) {
+            console.error(`Failed fetching ${key}:`, err);
+            setLoading(false)
+            return null;
+          }
+        });
+      
+        const results = await Promise.all(promises);
+        setCharts(results.filter(Boolean) as typeof charts);
+       
+   
+     };
 
 
       const handleClick = (buttonLabel: string) => {
@@ -831,19 +829,6 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
       }
      }
      farmData()
-    const fetchAllDefaultData = async () => {
-      try {
-        const promises = Object.keys(headers).map((parameter) =>
-          oneWeekData(parameter, farmId, range[parameter])
-    );
-    await Promise.all(promises);
-  
-      } catch (err) {
-        console.error("Error loading one-week data on mount", err);
-      }
-    };
-  
-    fetchAllDefaultData();
   }, [farmId]);
 
   useEffect(() => {
@@ -1015,6 +1000,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
         </Typography>
         <span
           style={{
+            
             backgroundColor: '#FFDDDD',
             padding: '10px',
             borderRadius: '5px',
@@ -1025,6 +1011,8 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
         >
           <b>Farm ID : {farmId}</b>
         </span>
+                    <hr style={{marginTop:'20px'}} />
+       
       </Box>
 
       <Box sx={{ display: 'flex', width: '100%' }}>
@@ -1475,8 +1463,8 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
                       label="From"
-                      value={dateAvgTableFrom}
-                      onChange={(newDate) => setDateAvgTableFrom(newDate)}
+                      value={dateFrom}
+                      onChange={(newDate) => setDateFrom(newDate)}
                        format="DD/MM/YYYY"
                      
                     />
@@ -1487,8 +1475,8 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
                       label="To"
-                      value={dateAvgTableTo}
-                      onChange={(newDate) => setDateAvgTableTo(newDate)}
+                      value={dateTo}
+                      onChange={(newDate) => setDateTo(newDate)}
                        format="DD/MM/YYYY"
                      
                     />
@@ -1546,8 +1534,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
           </TableRow>
         </TableHead>
         <TableBody>
-          {metricGroups.map(({ key, category, unit }, index) => {
-            const showCategory = index === 0 || category !== metricGroups[index - 1].category;
+          {visibleMetricGroups.map(({ key, category, unit }, index) => {
 
             return (
               <TableRow key={key}>
@@ -1585,7 +1572,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
           })}
 
           <TableRow>
-            <TableCell sx={{border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' }}>Precipitation (mm)</TableCell>
+            <TableCell sx={{border: '1px solid #ccc', borderRight:'1px solid black', textAlign: 'center', fontWeight: '700' }}>Precipitation (mm)</TableCell>
             
             {rangeData.map((data) => (
               <TableCell sx={{ border: '1px solid #ccc', borderRight:'1px solid black',textAlign: 'center' }} colSpan={3} key={data.date}>
@@ -1594,118 +1581,240 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
                           : data.cumulative_precipitation }
               </TableCell>
             ))}
-          </TableRow>
-        </TableBody>
-      </Table>
-    </TableContainer> ): (<p>No data to display</p>)}
-
-
-
-
-            </Box>
-
-
-            <Box>
-            <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' , textAlign:'left', marginTop:2}}>
-                     IoT Charts
-                    </Typography>
-                    <hr />
-            <div style={{marginTop:2}}>
-            {Object.entries(ButtonTypes).map(([key, label]) => (
-              <Button 
-                key={key} 
-                variant="contained" 
-                color="primary" 
-                onClick={() => handleClick(label)}
-                sx={{ margin: '20px', fontWeight:700, width: '170px', backgroundColor: activeButton === label ? '#00A9AC' : '#E8F3F3', color: activeButton === label ? 'white' : 'black', borderRadius: '10px', '&:hover': { backgroundColor: activeButton === label ? '#008C8C' : '#D0E6E6' }, border: '2px solid #00A9AC' }
-                }
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-            </Box>
-
-        <Box sx={{ backgroundColor: '#E8F3F3', padding: 2 }}>
-                    {data
-                ?.filter((el) => el.reading && el.reading.length > 0 && selectedCategory.includes(el.parameter))
-                .map((el) => (
-                  <Grid
-                    key={el.parameter}
-                    sx={{
-                      padding: 2,
-                      marginTop: 2,
-                      width: '100%',
-                      borderRadius: 1,
-                      boxShadow: 5,
-                      backgroundColor: 'white',
-                    }}
-                  >
-
 
             
-              <Grid sx={{  width: '100%', borderRadius: '10px'}}>
-              <Typography sx={{ display: 'flex', justifyContent: 'center' }} variant="h5">
-                    {`${el.header}`}
-                  </Typography>
-              <Grid sx={{display:'flex', justifyContent:'end'}}>
-              <Button
-                  sx={{ marginRight: '10px' }}
-                  onClick={() => oneDayData(el.parameter, el.limit)}
-                  variant="outlined"
-                >
-                  1 Day
-                </Button>
-                <Button
-                  onClick={() => oneWeekData(el.parameter, farmId, el.limit)}
-                  variant="outlined"
-                >
-                  1 Week
-                </Button>
-              </Grid>
-       
+          </TableRow>
 
-              <div style={{ margin: '5px', width: '100%', height: 'auto' }}>
-                <LineChart
-                  series={[
-                    {
-                      data: el.reading || [],
-                      color: el.color,
-                    },
-                  ]}
-                  xAxis={[
-                    {
-                      scaleType: 'band',
-                      data: el.timestamp || [],
-                      label: 'Timestamp',
-                      labelStyle: {
-                        transform: 'translateY(80px)',
-                      },
-                      tickLabelStyle: {
-                        transform: 'rotate(-90deg) translate(-66px)',
-                      },
-                    },
-                  ]}
-                  yAxis={[
-                    {
-                      scaleType: 'linear',
-                      label: el.label,
-                    },
-                  ]}
-                  margin={{ bottom: 122 }}
-                  sx={{
-                    [`.${axisClasses.left} .${axisClasses.label}`]: {
-                      transform: 'translateX(-9px)',
-                    },
-                  }}
-                  height={390}
-                />
-              </div>
+          
+
+          
+        </TableBody>
+      </Table>
+    </TableContainer> 
+    
+  ): (<p>No data to display</p>)}
+
+                      {/* Toggle Button */}
+                      {metricGroups.length > initialVisibleRows && (
+
+                           
+                              <Button
+                              sx={{border:'none',color:'#00A9AC', fontFamily:'Montserrat,arial', fontSize:'14px', fontWeight:'600',textTransform: 'none'}}
+                                variant="outlined"
+                                size="small"
+                                onClick={() => setShowMore(!showMore)}
+                              >
+                                {showMore ? 'View Less' : 'View More'}
+                              </Button>
+  
+                        )}
+
+
+            </Box>
+
+
+              <Box>
+              <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' , textAlign:'left', marginTop:2}}>
+                      IoT Charts
+                      </Typography>
+                      <hr />
+              <div style={{marginTop:2}}>
+              {Object.entries(ButtonTypes).map(([key, label]) => (
+                <Button 
+                  key={key} 
+                  variant="contained" 
+                  color="primary" 
+                  onClick={() => handleClick(label)}
+                  sx={{ margin: '20px', fontWeight:700, width: '170px', backgroundColor: activeButton === label ? '#00A9AC' : '#E8F3F3', color: activeButton === label ? 'white' : 'black', borderRadius: '10px', '&:hover': { backgroundColor: activeButton === label ? '#008C8C' : '#D0E6E6' }, border: '2px solid #00A9AC' }
+                  }
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+              </Box>
+
+          <Box sx={{ backgroundColor: '#E8F3F3', padding: 2 }}>
+                      
+
+                          
+                            <div
+                              className="toolbar"
+                              style={{ marginBottom: 20, display: "flex", gap: 10 }}
+                            >
+                              {["one_day", "one_week", "one_month"].map((key) => (
+                                <button
+                                  key={key}
+                                  id={key}
+                                  onClick={() => {
+                                    updateData(key);
+                                    console.log(key);
+                                  }}
+                                  
+                                  style={{
+                                    padding: "6px 12px",
+                                    cursor: "pointer",
+                                    backgroundColor: selectedTimeline === key ? "#00A9AC" : "#eee",
+                                    color: selectedTimeline === key ? "white" : "black",
+                                    border: "none",
+                                    borderRadius: 4,
+                                  }}
+                                >
+                                  {key === "one_day"
+                                    ? "1D"
+                                    : key === "one_week"
+                                    ? "1W"
+                                    : key === "one_month"
+                                    ? "1M"
+                                    : key.toUpperCase()}
+                                </button>
+                              ))}
+                            <Box sx={{display:'flex'}}>
+                            <Button
+                              variant="contained"
+                              onClick={handleCustomClick}
+                              sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 1.5, // reduced gap
+                                marginLeft: 1.5,
+                                fontSize: '0.9rem',
+                                backgroundColor: showCustom ? "#00A9AC" : "#E8F3F3",
+                                color: showCustom ? "white" : "black",
+                                borderRadius: "10px",
+                                fontWeight: "bold",
+                                border: "2px solid #00A9AC",
+                                
+                              }}
+                              >
+                              Custom
+                            </Button>
+                            {showCustom &&<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginLeft:2}}>
+                              <Grid sx={{backgroundColor:'white' }}>
+                                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                      <DatePicker
+                                        label="From"
+                                        value={dateAvgTableFrom}
+                                        onChange={(newDate) => setDateAvgTableFrom(newDate)}
+                                        format="DD/MM/YYYY"
+                                        slotProps={{
+                                          textField: {
+                                            size: 'small',
+                                            sx: { fontSize: '0.8rem', width: 130 } // reduced width
+                                          }
+                                        }}
+                                        />
+                                    </LocalizationProvider>
+                                  </Grid>
+
+                                  <Grid sx={{backgroundColor:'white' }}>
+                                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                      <DatePicker
+                                        label="To"
+                                        value={dateAvgTableTo}
+                                        onChange={(newDate) => setDateAvgTableTo(newDate)}
+                                        format="DD/MM/YYYY"
+                                        slotProps={{
+                                          textField: {
+                                            size: 'small',
+                                            sx: { fontSize: '0.8rem', width: 130 } // reduced width
+                                          }
+                                        }}
+                                        />
+                                    </LocalizationProvider>
+                                  </Grid>
+
+                                  <Button sx={{backgroundColor:'#00A9AC', color:'white', height:'40px'}} onClick={handleCustomData} >
+                                            Search
+                                  </Button>
+
               
-              </Grid>
-          </Grid>
-        ))}
-          </Box>
+
+                              </Box>}
+                            </Box>
+                                        </div>
+                            
+                      
+                            <div style={{ padding: "20px" }}>
+                            {charts
+                .filter(({ parameter }) => selectedCategory.includes(parameter))
+                .map(({ parameter, label: chartLabel, data }) => {
+                                const options: ApexOptions = {
+                                  chart: {
+                                    id: `area-datetime-${parameter}`,
+                                    type: "area",
+                                    height: 350,
+                                    zoom: { autoScaleYaxis: true },
+                                    animations: {
+                                      enabled: false
+                                    },
+                                    toolbar: {
+                                      show: true,
+                                      tools: {
+                                        pan: true,
+                                        zoom: false,
+                                        zoomin: true,
+                                        zoomout: true,
+                                        reset: false,
+                                        download: false,
+                                        selection: false,
+                                      },
+                                      autoSelected: "pan",
+                                    },
+                                  },
+                                  colors: ['#00A877'],
+                                  dataLabels: { enabled: false },
+                                  markers: { size: 0 },
+                                  xaxis: {
+                                    type: "datetime",
+                                    min: zoomRange?.[0],
+                                    max: zoomRange?.[1],
+                                    labels: { show: true },
+                                    tooltip: { enabled: true },
+                                  },
+                                  
+                                  yaxis: {
+                                    // opposite: true,
+                                    labels: {
+                                      formatter: (val) => `${val}`,
+                                      style: {
+                                        fontWeight: 500,
+                                      },
+                                    },
+                                  },
+                                  tooltip: {
+                                    x: { format: "hh:mm:ss, dd MMM yyyy" },
+                                    y: {
+                                      formatter: (val) => `${val}`,
+                                    },
+                                  },
+                                  fill: {
+                                    type: "gradient",
+                                    gradient: {
+                                      shadeIntensity: 1,
+                                      opacityFrom: 0.7,
+                                      opacityTo: 0.9,
+                                      stops: [0, 100],
+                                    },
+                                  },
+                                };
+                      
+                                return (
+                                  <div key={parameter} style={{ marginBottom: "50px", backgroundColor:'white', padding:2, borderRadius:'20px' }}>
+                                    <h3>{chartLabel}</h3>
+                                    <ReactApexChart
+                                    
+                                      options={options}
+                                      series={[{ name: chartLabel, data }]}
+                                      type="area"
+                                      height={350}
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          
+            </Box>
              
           </Box>
           

@@ -624,11 +624,20 @@ export default function Grape() {
                     </Grid>
                     <Grid size={{ sm: 6, xs: 6 }}>
                         <LocalizationProvider dateAdapter={AdapterDayjs}>
-                            <DatePicker sx={{ width: "100%" }} label="BPC Date" onChange={(date) => setDate(date)} 
-                                slots={{
+                              <DatePicker<Dayjs> 
+                                  sx={{ width: "100%" }}
+                                  label="BPC Date"
+                                  onChange={(newValue) => {
+                                    if (dayjs.isDayjs(newValue) || newValue === null) {
+                                      setDate(newValue);
+                                    }
+                                  }}
+                                  slots={{
                                     day: (props) => renderDayWithBadge(props.day, null, props),
-                                  }}/>
-                        </LocalizationProvider>
+                                  }}
+                                />
+                        
+                              </LocalizationProvider>
                     </Grid>
                 </Grid>
             </FormControl>

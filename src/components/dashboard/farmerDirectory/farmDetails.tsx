@@ -25,7 +25,7 @@ import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
 import { ExpandMore, ExpandLess } from '@mui/icons-material';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { CssBaseline } from '@mui/material';
-import {  TileLayer } from 'react-leaflet';
+import {  ImageOverlay, LayersControl, TileLayer } from 'react-leaflet';
 import {LatLngTuple } from 'leaflet';
 import 'leaflet/dist/leaflet.css';  
 import { start } from "repl";
@@ -127,6 +127,43 @@ const headers:HeadersType={
   
 }
 
+interface Task {
+  name: string;
+  months: string[]; // or number[], depending on actual usage
+  description: string;
+  inputs: string[];
+  equipments: string[];
+}
+
+interface FarmTaskPlan {
+  id: number;
+  tasks: Task[];
+  task_hindi: string | null;
+  task_marathi: string | null;
+  stage: string;
+  stage_hindi: string | null;
+  stage_marathi: string | null;
+  months: number[];
+  age: number;
+}
+
+interface NotificationDataPacket {
+  priority: string;
+  farm_id: string;
+  farm_name: string;
+  notification_type: string;
+  week: string;
+  time: string; // ISO timestamp
+}
+
+interface Notification {
+  farm_id: number;
+  notification_title: string;
+  notification_body: string;
+  data_packet: NotificationDataPacket;
+  user_id: string;
+  createdAt: string; // ISO timestamp
+}
 
 
 const label:LabelType={
@@ -207,6 +244,7 @@ interface farms {
     growth_stage: string | null;
     pruning_date: string | null;
     pruning_type: string | null;
+    type: string | null;
     planting_type: string | null;
     harvesting_date: string;
     fruit_pruning_date: string | null;
@@ -353,11 +391,123 @@ const [showMore, setShowMore] = useState(false);
 const [showCustom, setShowCustom] = useState(false);
 const [customStartDate, setCustomStartDate] = useState<Date | null>(null);
 const [customendDate, setCustomEndDate] = useState<Date | null>(null);
+const [cropName , setCropName] = useState<string>()
+const [cropType , setCropType] = useState<string>()
+const [CompletedDay , setCompletedDay] = useState<number>()
+const [calendar, setCalendar] = useState<Task>()
+const [noti, setNoti] = useState<Notification[]>()
+const [index,setIndex]=useState("")
+  const [NDMI, setNDMI] = useState('')
+  const [NDVI, setNDVI] = useState('')
+  const [bounds, setBounds] = useState<LatLngTuple[]>([])
+
+
 
 const handleCustomClick = () => {
   setShowCustom(!showCustom);
 };
 
+let yourDate: string = new Date().toISOString().split('T')[0];
+
+function formatDate(yourDate: string): string {
+  // Convert the string back to a Date object
+  let d: Date = new Date(yourDate);
+  let month: string = '' + (d.getMonth() + 1);
+  let day: string = '' + d.getDate();
+  let year: number = d.getFullYear();
+
+  if (month.length < 2)
+    month = '0' + month;
+  if (day.length < 2)
+    day = '0' + day;
+
+  return [year, month, day].join('-');
+}
+
+const fDate: string = formatDate(yourDate);
+console.log(fDate);
+
+const fetchCoordinateDetails = async () => {
+  const res = await axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/metadata?farmID=${farmId}&farmName=${farmName}`)
+  setBounds(res?.data?.imageoverlaycoords)
+  const data = res?.data?.fieldboundary
+  const regex = /\d+\.\d+/g; // matches all numbers in the string
+  const numbers = data.match(regex).map(Number); // extracts and converts numbers to numbers
+
+  const arrays:LatLngTuple[] = [];
+  for (let i = 0; i < numbers.length; i += 2) {
+      arrays.push([numbers[i + 1], numbers[i]]); // reverse the numbers within each subarray
+  }
+
+  console.log(arrays);
+  setBounds(arrays);
+  // setMapCenter(res?.data?.imageoverlaycoords[0])
+  // setMapCenter([res?.data?.imageoverlaycoords[0][1],res?.data?.imageoverlaycoords[0][0]])
+  console.log([res?.data?.imageoverlaycoords[0][1], res?.data?.imageoverlaycoords[0][0]])
+  console.log(res.data)
+}
+const fetchImageOverlay = async () => {
+    axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDMI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
+    .then(response => {
+      // Assuming 'response' is the response object from axios
+      const contentType = response.headers['content-type'];
+      console.log(contentType);
+      if (contentType === 'image/png') {
+        // Process PNG image
+        const imageBlob = new Blob([response.data], { type: 'image/png' });
+        setNDMI(URL.createObjectURL(imageBlob))
+          console.log(URL.createObjectURL(imageBlob))
+        // Do something with the PNG URL, like set it to an image src
+      } else if (contentType === 'image/svg+xml') {
+        // Process SVG image
+        const svgBlob = new Blob([response.data], { type: 'image/svg+xml' });
+        setNDMI(URL.createObjectURL(svgBlob))
+        console.log(URL.createObjectURL(svgBlob))
+        // Do something with the SVG URL
+      } else {
+        // Handle other content types or throw an error
+        console.error('Unsupported content type:', contentType);
+      }
+    })
+    .catch(error => {
+      // Handle any errors here
+      console.error('Error fetching the image:', error);
+    });
+
+      axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDVI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
+      .then(response => {
+        // Assuming 'response' is the response object from axios
+        const contentType = response.headers['content-type'];
+        
+        if (contentType === 'image/png') {
+          // Process PNG image
+          const imageBlob = new Blob([response.data], { type: 'image/png' });
+          setNDVI(URL.createObjectURL(imageBlob))
+            console.log(URL.createObjectURL(imageBlob))
+          // Do something with the PNG URL, like set it to an image src
+        } else if (contentType === 'image/svg+xml') {
+          // Process SVG image
+          const svgBlob = new Blob([response.data], { type: 'image/svg+xml' });
+          setNDVI(URL.createObjectURL(svgBlob))
+          console.log(URL.createObjectURL(svgBlob))
+          // Do something with the SVG URL
+        } else {
+          // Handle other content types or throw an error
+          console.error('Unsupported content type:', contentType);
+        }
+      })
+      .catch(error => {
+        // Handle any errors here
+        console.error('Error fetching the image:', error);
+      });
+}
+useEffect(() => {
+  if (farmId) {
+    fetchCoordinateDetails()
+      fetchImageOverlay()
+      setIndex(""); // whenever the new location of farm is selected, the historam should dissappear and it should wait for the again selection of NDMI and NDVI values
+  }
+}, [farmId])
 
   const { control, watch } = useForm({
     defaultValues: {
@@ -428,6 +578,14 @@ const visibleMetricGroups = showMore
     setExpanded((prev) => ({ ...prev, [parameter]: !prev[parameter] }));
   };
 
+  const div4Ref = React.useRef<HTMLDivElement | null>(null);
+
+  const scrollToDiv4 = () => {
+    if (div4Ref.current) {
+      div4Ref.current.scrollIntoView();
+    }
+  };
+
 
   let a = new Date();
   let b = new Date();
@@ -441,7 +599,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
   
 
   const [charts, setCharts] = useState<
-    { parameter: string; label: string; data: [number, number][] }[]
+    { parameter: string; label: string; unit: string; data: [number, number][] }[]
   >([]);
   const [selectedTimeline, setSelectedTimeline] = useState<string>("one_day");
   const [zoomRange, setZoomRange] = useState<[number, number] | null>([b.valueOf(), a.valueOf()+19800000]);
@@ -477,6 +635,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           return {
             parameter: key,
             label: headers[key],
+            unit: label[key],
             data: zipped,
           };
         } catch (err) {
@@ -508,23 +667,16 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
         let c = new Date();
         let d = new Date();
         d.setDate(c.getDate() - 7);
-        setZoomRange([d.valueOf(), c.valueOf()]);
+        setZoomRange([d.valueOf(), c.valueOf()+19800000]);
         break;
 
         case "one_month":
         let e = new Date();
         let f = new Date();
         f.setDate(e.getDate() - 30);
-        setZoomRange([f.valueOf(), e.valueOf()]);
+        setZoomRange([f.valueOf(), e.valueOf()+19800000]);
         break;
-      case "all":
-        ApexCharts.exec(
-          "area-datetime",
-          "zoomX",
-          new Date("1 May 2024").getTime(),
-          endDate
-        );
-        break;
+
       default:
         break;
     }
@@ -690,8 +842,8 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
        
             const data = await axios.post(`https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange`,{
               farm_id: farmId,
-              start_date: dateAvgTableFrom?.format('YYYY-MM-DD'),
-              end_date: dateAvgTableTo?.format('YYYY-MM-DD')
+              start_date: dateAvgTableFrom?.format('YYYY/MM/DD'),
+              end_date: dateAvgTableTo?.format('YYYY/MM/DD')
             } )
             console.log(data)
             setRangeData(data?.data?.allData);
@@ -707,23 +859,8 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
       const handleCustomData = async() => { 
         setLoading(true)
         console.log(dateFrom, dateTo)
-        const start =  dateAvgTableFrom?.format('YYYY/MM/DD')
-        const end =  dateAvgTableTo?.format('YYYY/MM/DD')
-        
-        //  try{
-      
-        //    const data = await axios.post(`https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange`,{
-        //      farm_id: farmId,
-        //      start_date: dateAvgTableFrom?.format('YYYY-MM-DD'),
-        //      end_date: dateAvgTableTo?.format('YYYY-MM-DD')
-        //    } )
-        //    console.log(data)
-        //    setRangeData(data?.data?.allData);
-          
-        //  }
-        //  catch(err){
-        //    console.log(err)
-        //  }
+        const start =  dateFrom?.format('YYYY/MM/DD')
+        const end =  dateTo?.format('YYYY/MM/DD')
         const promises = Object.keys(headers).map(async (key) => {
           try {
             const response = await axios.get<{ result: ReadingData[] }>(
@@ -748,7 +885,12 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
             });
       
             const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
-            setLoading(false)
+            const start1 = dateAvgTableFrom?.valueOf();
+            const end1 = dateAvgTableTo?.valueOf();   
+            
+            if (start1 !== undefined && end1 !== undefined) {
+              setZoomRange([start1, end1 + 19800000]);
+            }
             return {
               parameter: key,
               label: headers[key],
@@ -760,9 +902,13 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
             return null;
           }
         });
-      
+        
         const results = await Promise.all(promises);
         setCharts(results.filter(Boolean) as typeof charts);
+        setTimeout(() => {
+          scrollToDiv4();
+        }, 100);
+        setLoading(false)
        
    
      };
@@ -781,13 +927,16 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
       
         console.log("keys", keys);
         setSelectedCategory(keys)
-
+        setTimeout(() => {
+          scrollToDiv4();
+        }, 100);
       };
       
   
   useEffect(() => {
 
     console.log(farmId)
+    let data : any
     const farmData = async() => {
    {
         try{
@@ -799,6 +948,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           console.log(res?.data?.result?.crops[0])
           console.log(res?.data?.result?.crops.reverse())
           setCrop(res?.data?.result?.crops)
+          
           setCropStage(res?.data?.result?.crops[res?.data?.result?.crops.length-1]?.currentStage|| 'Harvested')
           if(res?.data?.result?.crops[res?.data?.result?.crops.length-1]?.currentStage!=undefined && res?.data?.result?.crops[res?.data?.result?.crops.length-1]?.currentStage!='Harvested'){
             setDivColor(true)
@@ -815,7 +965,73 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           const allCrops = await fetchAllCrops();
           console.log(allCrops)
           setAllCrops(allCrops?.data?.result)
-   
+          if(res?.data?.result?.crops[0]?.crop_type=="ST"){
+            if(res?.data?.result?.crops[0]?.type && res?.data?.result?.crops[0]?.planting_type){
+               data = await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${res?.data?.result?.crops[0]?.crop_name}/${res?.data?.result?.crops[0]?.type}/${res?.data?.result?.crops[0]?.planting_type}`)
+            }
+            else{
+               data = await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${res?.data?.result?.crops[0]?.crop_name}`)
+            }
+          }
+          else if(res?.data?.result?.crops[0]?.crop_type=="LT"){
+            console.log(res?.data?.result?.crops[0])
+            if(res?.data?.result?.crops[0]?.crop_name == 'Grape'){
+              if(res?.data?.result?.crops[0]?.fruit_pruning_date){
+                console.log("in")
+                 data =await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/3/Grape%20(Forward)`)
+              }
+              else{
+                console.log("in2")
+                const crop_name = 'Grape (Back)'
+                 data = await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/3/Grape%20(Back)`)
+              }
+              
+            }
+            else{
+              console.log("in3")
+
+               data = await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/${res?.data?.result?.crops[0]?.age_of_crop}/${res?.data?.result?.crops[0]?.crop_name}`)
+            }
+            
+
+
+          }
+          console.log(data?.data?.result)
+          const matchedStage = data?.data?.result.find((item:FarmTaskPlan) => item?.stage === res?.data?.result?.crops[0]?.currentStage);
+          console.log("1", matchedStage)
+          console.log(res?.data?.result?.crops[0]?.dayCompleted)
+          const dayCompleted = res?.data?.result?.crops[0]?.dayCompleted/7
+          const result = matchedStage?.tasks.find((item:Task) => item?.months.includes(dayCompleted.toString()));
+          setCalendar(result)
+          console.log(result)
+         const notify = await axios
+                  .get(`https://fdcserver.escortskubota.com/admin/notificationsAdmin/irrigation-notification/${farmId}`, {
+                    headers: {
+                      Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`,
+                    },
+                  })
+                  console.log(notify?.data?.notifications)
+
+                  const today = new Date().toISOString().split("T")[0];
+
+          const todaysNotifications = notify?.data?.notifications.filter((notification:any) => {
+            const istDateObj = new Date(
+              new Date(notification.createdAt).toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
+            );
+            
+            // Step 2: Extract YYYY-MM-DD safely
+            const yyyy = istDateObj.getFullYear();
+            const mm = String(istDateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(istDateObj.getDate()).padStart(2, '0');
+            
+            const formattedDate = `${yyyy}-${mm}-${dd}`;
+            console.log(formattedDate)
+            console.log(today)
+            return formattedDate === today;
+          });
+          console.log(todaysNotifications)
+          setNoti(todaysNotifications);
+
          }
          catch(err){
           console.log(err)
@@ -987,7 +1203,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           <Card sx={{ padding: 2 }}>
   <Box display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }}>
     {/* Left Box: Farm Information */}
-    <Box sx={{ width: { xs: '100%', sm: '49%' }, padding: 2, marginBottom: { xs: 2, sm: 0 } }}>
+    <Box sx={{ width: { xs: '100%', sm: '49%' },  marginBottom: { xs: 2, sm: 0 } }}>
       <Box>
         <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
           Farm Information
@@ -1010,7 +1226,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
       </Box>
 
       <Box sx={{ display: 'flex', width: '100%' }}>
-        <table style={{ padding: '16px', width: '100%', borderRadius: '10px' }}>
+        <table style={{  width: '100%', borderRadius: '10px' }}>
           <tbody>
             <tr>
               <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Farm name :</td>
@@ -1042,7 +1258,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
     </Box>
 
     {/* Right Box: Map */}
-    <Box sx={{ width: { xs: '100%', sm: '49%' }, display: 'flex', justifyContent: 'center', margin: 1 }}>
+    <Box sx={{ width: { xs: '100%', sm: '49%' }, display: 'flex', justifyContent: 'center'}}>
       <MapContainer
         center={centerPosition}
         zoom={20}
@@ -1053,6 +1269,52 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
         />
         {position?.length > 1 && <Polyline positions={position} color="blue" weight={3} />}
+        {position?.length > 1?<LayersControl >
+                        <LayersControl.Overlay name="NDMI">
+                            <ImageOverlay
+                            eventHandlers={{
+                                add: (e) => {
+                                    if(index==="" || index==="NDMI")
+                                    setIndex("NDMI")
+                                    else
+                                    setIndex("both")
+                                }
+                                ,
+                                remove: (e) => {
+                                  if(index==="both")
+                                  setIndex("NDVI")
+                                  else
+                                  setIndex("")
+                                }
+                              }}
+                                url={NDMI}
+                                bounds={bounds}
+                                zIndex={10}
+                            />
+                        </LayersControl.Overlay>
+                        <LayersControl.Overlay name="NDVI">
+                            <ImageOverlay
+                            eventHandlers={{
+                                add: (e) => {
+                                    if(index==="" || index==="NDVI")
+                                    setIndex("NDVI")
+                                    else
+                                    setIndex("both")
+                                }
+                                ,
+                                remove: (e) => {
+                                    if(index==="both")
+                                    setIndex("NDMI")
+                                    else
+                                    setIndex("")
+                                }
+                              }}
+                                url={NDVI}
+                                bounds={bounds}
+                                zIndex={10}
+                            />
+                        </LayersControl.Overlay>
+                    </LayersControl>:""}
       </MapContainer>
     </Box>
   </Box>
@@ -1078,7 +1340,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                       Current Crop Information
                     </Typography>
                     <hr />
-                      <Box sx={{display: 'flex', justifyContent: 'center', width: '100%', margin:1 }}>
+                      <Box sx={{display: 'flex', justifyContent: 'center', width: '100%' }}>
                               <table style={{ width: '100%', borderRadius:'10px' }}>
                                 <tbody>
                                   <tr>
@@ -1103,15 +1365,16 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                                   </tr>
                                   {crop[0]?.sowing_date && <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Sowing Date :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.sowing_date}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop[0]?.sowing_date).isValid() ? dayjs(crop[0]?.sowing_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
                                   </tr>}
                                   {crop[0]?.initial_crop_stage_date && <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Pruning Date :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.initial_crop_stage_date}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop[0]?.initial_crop_stage_date).isValid() ? dayjs(crop[0]?.initial_crop_stage_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
                                   </tr>}
                                  {crop[0]?.harvesting_date && <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Harvested Date :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.harvesting_date}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop[0]?.harvesting_date).isValid() ? dayjs(crop[0]?.harvesting_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
+                                    
                                   </tr>}
                                 </tbody>
                               </table>
@@ -1128,6 +1391,28 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                       Farm Alerts
                     </Typography>
                     <hr />
+                    {calendar && (
+                      <>
+                        
+                        <p style={{margin:0, padding:0}}><b>Tasks : </b><b style={{color:'red'}}>{calendar.name} </b></p>
+                        <ul style={{margin:0, padding:0, marginLeft: '18px', color:'red'}}>
+                          <li><p style={{margin:0, padding:0, color:'red'}}>{calendar.description}</p></li>
+                        </ul>
+                      </>
+                    )}
+                  {noti && noti.length > 0 && (
+                  <>
+                    {noti.map((notification, index) => (
+                      <p key={index} style={{ margin: 0, padding: 0 }}>
+                        <b>Alert : </b>
+                       
+                        <b style={{ color: 'red' }}>{notification.notification_body}</b>
+                      </p>
+                    ))}
+                  </>
+                )}
+
+
                   </Box>
                 </Box>
 
@@ -1160,8 +1445,18 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                             <TableCell>{c?.crop_name}</TableCell>
                             <TableCell>{c?.crop_type}</TableCell>
                             <TableCell>{c?.currentStage}</TableCell>
-                            <TableCell>{c?.sowing_date ? c?.sowing_date :c?.initial_crop_stage_date}</TableCell>
-                            <TableCell>{c?.harvesting_date}</TableCell>
+                            <TableCell>
+                              {c?.sowing_date
+                                ? dayjs(c?.sowing_date).format('DD/MM/YYYY')
+                                : dayjs(c?.initial_crop_stage_date).format('DD/MM/YYYY')}
+                            </TableCell>
+
+                            <TableCell>
+                            {c?.harvesting_date && dayjs(c?.harvesting_date).isValid()
+                              ? dayjs(c?.harvesting_date).format('DD/MM/YYYY')
+                              : ''}
+                          </TableCell>
+
                             <TableCell>{c?.age_of_crop || 'N/A'}</TableCell>
                             <TableCell>{c?.harvesting_date ? '' : c?.dayCompleted}</TableCell>
                           </TableRow>
@@ -1457,8 +1752,8 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
                       label="From"
-                      value={dateFrom}
-                      onChange={(newDate) => setDateFrom(newDate)}
+                      value={dateAvgTableFrom}
+                      onChange={(newDate) => setDateAvgTableFrom(newDate)}
                        format="DD/MM/YYYY"
                      
                     />
@@ -1469,8 +1764,8 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
                       label="To"
-                      value={dateTo}
-                      onChange={(newDate) => setDateTo(newDate)}
+                      value={dateAvgTableTo}
+                      onChange={(newDate) => setDateAvgTableTo(newDate)}
                        format="DD/MM/YYYY"
                      
                     />
@@ -1607,7 +1902,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
             </Box>
 
 
-              <Box>
+              <Box ref={div4Ref} component="div">
               <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' , textAlign:'left', marginTop:2}}>
                       IoT Charts
                       </Typography>
@@ -1688,13 +1983,13 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                                     <LocalizationProvider dateAdapter={AdapterDayjs}>
                                       <DatePicker
                                         label="From"
-                                        value={dateAvgTableFrom}
-                                        onChange={(newDate) => setDateAvgTableFrom(newDate)}
+                                        value={dateFrom}
+                                        onChange={(newDate) => setDateFrom(newDate)}
                                         format="DD/MM/YYYY"
                                         slotProps={{
                                           textField: {
                                             size: 'small',
-                                            sx: { fontSize: '0.8rem', width: 130 } // reduced width
+                                            sx: { fontSize: '0.8rem', width: 140 } // reduced width
                                           }
                                         }}
                                         />
@@ -1705,13 +2000,13 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                                     <LocalizationProvider dateAdapter={AdapterDayjs}>
                                       <DatePicker
                                         label="To"
-                                        value={dateAvgTableTo}
-                                        onChange={(newDate) => setDateAvgTableTo(newDate)}
+                                        value={dateTo}
+                                        onChange={(newDate) => setDateTo(newDate)}
                                         format="DD/MM/YYYY"
                                         slotProps={{
                                           textField: {
                                             size: 'small',
-                                            sx: { fontSize: '0.8rem', width: 130 } // reduced width
+                                            sx: { fontSize: '0.8rem', width: 140 } // reduced width
                                           }
                                         }}
                                         />
@@ -1732,7 +2027,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                             <div style={{ padding: "20px" }}>
                             {charts
                 .filter(({ parameter }) => selectedCategory.includes(parameter))
-                .map(({ parameter, label: chartLabel, data }) => {
+                .map(({ parameter, label: chartLabel,unit, data }) => {
                                 const options: ApexOptions = {
                                   chart: {
                                     id: `area-datetime-${parameter}`,
@@ -1795,7 +2090,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                       
                                 return (
                                   <div key={parameter} style={{ marginBottom: "50px", backgroundColor:'white', padding:2, borderRadius:'20px' }}>
-                                    <h3>{chartLabel}</h3>
+                                    <div style={{display:'flex', justifyContent:'center'}}><h3 style={{marginRight:'10px'}}>{`${chartLabel}`}</h3><h4>({unit})</h4></div>
                                     <ReactApexChart
                                     
                                       options={options}

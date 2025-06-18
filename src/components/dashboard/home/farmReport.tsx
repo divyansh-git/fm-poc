@@ -139,11 +139,11 @@ const MyBarChartComponent = () => {
 
 
       useEffect(()=>{
+        setLoading(true);
         const farmName = farms[0]?.farm_name || "Unknown"; 
         const farmid = farm_id;
 
         const getFieldActivityData = async () => {
-          setLoading(true);
           try {
             const response = await fetchAllFieldActivity();
             console.log(response);
@@ -170,20 +170,19 @@ const MyBarChartComponent = () => {
               }
               console.log(fieldActivityArray)
               setFieldActivity(fieldActivityArray)
-
+              setLoading(false)
             } else {
               setFieldActivity([]);
+              setLoading(false)
             }
           } catch (error) {
             console.error('Error fetching faild activity data:', error);
             setFieldActivity([]);
-          } finally {
-            setLoading(false);
-          }
+          } 
         };
 
         const getFarmData = async() =>{
-            setLoading(true);
+            
             
             
             try{
@@ -195,7 +194,7 @@ const MyBarChartComponent = () => {
                 const response = await fetchCropById(farmid);
                 console.log(response)
                 if(response?.success && landData.data.success){
-                  setLoading(false)
+                  
                   setCrop(response?.crop[0]?.crop_name)
                   setRow(response?.crop[0]?.row_spacing/10)
                   setPlant(response?.crop[0]?.plant_spacing/10)
@@ -363,6 +362,7 @@ const MyBarChartComponent = () => {
         // getAvgNdvi()
         // getAvgNdmi()
         getScoutingData()
+        
         
       },[])
 

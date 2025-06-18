@@ -64,7 +64,7 @@ export const FieldActivityOverview: React.FC = () => {
       <Card sx={{overflow:'scroll', height:'40vh'}}>
         <Divider />
         <Table stickyHeader>
-        {!farms.length?<caption>Field activity has not been done yet.</caption>:<></>}
+        {!farms || farms.length === 0 ?<caption>Field activity has not been done yet.</caption>:<></>}
           <TableHead sx={{ position: 'sticky', top: 0}}>
           <TableRow>
               <TableCell sx={{fontWeight:'bold', color: '#000000 !important'}}  align="center" colSpan={4}>Farm Activity Details</TableCell>
@@ -83,7 +83,7 @@ export const FieldActivityOverview: React.FC = () => {
               .sort((a, b) => dayjs(b.activity_date).isBefore(dayjs(a.activity_date)) ? -1 : 1).map((farm) => {
               console.log(farm)
               return(
-              <TableRow key={farm.farm_id}>
+              <TableRow key={`${farm.farm_id}-${farm.activity}-${farm.activity_date}`}>
                 <TableCell>{farm.farm_name} ({farm.farm_id})</TableCell>
                 <TableCell>{farm.crop_name}</TableCell>
                 <TableCell>{farm.activity}</TableCell>

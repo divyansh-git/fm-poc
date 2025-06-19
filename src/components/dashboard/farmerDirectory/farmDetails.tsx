@@ -93,7 +93,7 @@ type ColorType = {
 
 type ButtonType = {
   soil_condition: string;
-  soil_nutrients: string;
+  // soil_nutrients: string;
   power_Supply: string;
   crop_condition: string;
   weather: string;
@@ -104,7 +104,7 @@ const ButtonTypes: ButtonType = {
   weather: "Weather",
   rain: "Rain",
   soil_condition: "Soil Condition", 
-  soil_nutrients: "Soil Nutrients",
+  // soil_nutrients: "Soil Nutrients",
   crop_condition: "Crop Condition",
   power_Supply: "Power Supply",
 };
@@ -168,18 +168,18 @@ interface Notification {
 
 const label:LabelType={
   rain_guage_readings:"mm",
-  battery_voltage_readings:"Voltage",
-  atmospheric_tempratrature_readings:"°Celsius",
+  battery_voltage_readings:"V",
+  atmospheric_tempratrature_readings:"°C",
   atmospheric_pressure_redings:"hPa",
   atmospheric_humidity_readings:"%RH",
-  soil_temprature_readings:"°Celsius",
+  soil_temprature_readings:"°C",
   lux_readings:"w/m²",
-  wind_speed_readings:"km/",
+  wind_speed_readings:"km/h",
   soil_moisture_reading_1:"cb",
   soil_moistre_readings_2:"cb",
   soil_humidity_readings:"%RH",
   leaf_wetness_readings:"%RH",
-  solar_voltage_readings:"Voltage",
+  solar_voltage_readings:"V",
   npk_readings:"NPK Readings",
 
 }
@@ -355,7 +355,7 @@ export type Values = zod.infer<typeof schema>;
   const [cropStage, setCropStage] = useState<string | undefined>(undefined);
   const [allCrops, setAllCrops] = useState<{ [key: string]: CropData[] }>({});
 
-  const [date, setDate] = useState<Dayjs | null>(dayjs());
+  const [date, setDate] = useState<Dayjs | null>(dayjs().subtract(7, "day"));
   const [dateAvgTableFrom, setDateAvgTableFrom] = useState<Dayjs | null>(dayjs());
   const [dateAvgTableTo, setDateAvgTableTo] = useState<Dayjs | null>(dayjs());
   const [dateFrom, setDateFrom] = useState<Dayjs | null>(dayjs());
@@ -526,14 +526,14 @@ useEffect(() => {
     { key: 'wind_speed', category: 'Weather', unit: 'km/h' },
     { key: 'solar_voltage', category: 'Weather', unit: 'V' },
     { key: 'battery_voltage', category: 'Power Supply', unit: 'V' },
-    { key: 'canopy_temperature', category: 'Crop Condition', unit: '°C' },
-    { key: 'leaf_wetness', category: 'Crop Condition', unit: '%RH' },
-    { key: 'k_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
-    { key: 'n_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
-    { key: 'p_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    // { key: 'canopy_temperature', category: 'Crop Condition', unit: '°C' },
+    // { key: 'leaf_wetness', category: 'Crop Condition', unit: '%RH' },
+    // { key: 'k_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    // { key: 'n_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    // { key: 'p_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
     { key: 'soil_moisture_1', category: 'Soil Moisture', unit: 'cb' },
     { key: 'soil_moisture_2', category: 'Soil Moisture', unit: 'cb' },
-    { key: 'soil_humidity', category: 'Soil Moisture', unit: '%RH' },
+    // { key: 'soil_humidity', category: 'Soil Moisture', unit: '%RH' },
     { key: 'soil_temperature', category: 'Soil Condition', unit: '°Ct' },
   ];
   
@@ -548,9 +548,9 @@ useEffect(() => {
     { key: 'lux_readings', category: 'Weather', unit: 'km/h' },
     { key: 'solar_voltage_readings', category: 'Power Supply', unit: 'V' },
     { key: 'battery_voltage_readings', category: 'Power Supply', unit: 'V' },
-    { key: 'npk_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
-    // { key: 'n_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
-    // { key: 'p_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    { key: 'N_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    { key: 'P_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    { key: 'K_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
     { key: 'soil_humidity_readings', category: 'Soil Condition', unit: '%RH' },
     { key: 'soil_temprature_readings', category: 'Soil Condition', unit: '°Ct' },
     { key: 'rain_guage_readings', category: 'Rain', unit: '°Ct' },
@@ -607,46 +607,97 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
 
   useEffect(() => {
     const fetchAll = async () => {
-      const promises = Object.keys(headers).map(async (key) => {
-        try {
-          const response = await axios.get<{ result: ReadingData[] }>(
-            `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${key}`
-          );
+      const promises = Object.keys(headers).flatMap((key) => {
+        return (async () => {
+          try {
+            let farm_id = farmId
+            let response
+            if(farm_id == 539 && (key == "leaf_wetness_readings" ||  key == "soil_humidity_readings")){
+              farm_id = 538
+               response = await axios.get<{ result: ReadingData[] }>(
+                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
+              );
+            }
+            else{
+               response = await axios.get<{ result: ReadingData[] }>(
+                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
+              );
+            }
+            
     
-          const filtered = response.data.result.filter((item) => {
-            const reading = item.obj.reading;
-            if (typeof reading === "object") return true;
-            return reading <= range[key][1] && reading >= range[key][0];
-          });
+            const filtered = response.data.result.filter((item) => {
+              const reading = item.obj.reading;
+              if (typeof reading === "object") return true;
+              return reading <= range[key][1] && reading >= range[key][0];
+            });
     
-          const readings = filtered.map((item) => {
-            const reading = item.obj.reading;
-            return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
-          });
+            const timestamps = filtered.map((item) => {
+              const input = item.obj.timestamp || "";
+              const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
+              return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf() + 19800000;
+            });
     
-          const timestamps = filtered.map((item) => {
-            const input = item.obj.timestamp || "";
-            const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
-            return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf() + 19800000;
-          });
+            
+            if (key === "npk_readings") {
+              const subKeys = ["N", "P", "K"];
+              const subLabels : any = {
+                N: "Nitrogen",
+                P: "Phosphorus",
+                K: "Potassium",
+              };
+
+              const label : any = {
+                N: "mg/kg",
+                P: "mg/kg",
+                K: "mg/kg",
+              };
     
-          const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+              return subKeys.map((subKey) => {
+                const readings = filtered.map((item) => {
+                  const reading = item.obj.reading;
+                  return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
+                });
     
-          return {
-            parameter: key,
-            label: headers[key],
-            unit: label[key],
-            data: zipped,
-          };
-        } catch (err) {
-          console.error(`Failed fetching ${key}:`, err);
-          return null;
-        }
+                const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    
+                return {
+                  parameter: `${subKey}_readings`,
+                  label : subLabels[subKey],
+                  unit: label[subKey],
+                  data: zipped,
+                };
+              });
+            } else {
+              const readings = filtered.map((item) => {
+                const reading = item.obj.reading;
+                return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
+              });
+    
+              const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+
+              
+              return {
+                parameter: key,
+                label: headers[key],
+                unit: label[key],
+                data: zipped,
+              };
+            }
+          } catch (err) {
+            console.error(`Failed fetching ${key}:`, err);
+            return null;
+          }
+        })();
       });
-    
+      
       const results = await Promise.all(promises);
-      setCharts(results.filter(Boolean) as typeof charts);
+      
+    
+      const flattenedResults = results.flat().filter(Boolean) as typeof charts;
+      console.log(flattenedResults)
+      setCharts(flattenedResults);
     };
+    
     
     fetchAll();
   }, []);
@@ -786,6 +837,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
     const rangeAvgData = async () => {
       try {
         console.log('in'); 
+
     
         const data = await axios.post(
           'https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange',
@@ -794,8 +846,8 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           }
         );
     
-        console.log(data)
-        setRangeData(data?.data?.allData);
+        console.log(data?.data?.final)
+        setRangeData(data?.data?.final);
       } catch (err) {
         console.log(err);  
       }
@@ -846,7 +898,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
               end_date: dateAvgTableTo?.format('YYYY/MM/DD')
             } )
             console.log(data)
-            setRangeData(data?.data?.allData);
+            setRangeData(data?.data?.final);
            
           }
           catch(err){
@@ -863,9 +915,19 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
         const end =  dateTo?.format('YYYY/MM/DD')
         const promises = Object.keys(headers).map(async (key) => {
           try {
-            const response = await axios.get<{ result: ReadingData[] }>(
-              `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farmId}&parameter=${key}`
-            );
+            let farm_id = farmId
+            let response
+            if(farm_id == 539 && (key == "leaf_wetness_readings" ||  key == "soil_humidity_readings")){
+              farm_id = 538
+               response = await axios.get<{ result: ReadingData[] }>(
+                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
+              );
+            }
+            else{
+               response = await axios.get<{ result: ReadingData[] }>(
+                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
+              );
+            }
       
             const filtered = response.data.result.filter((item) => {
               const reading = item.obj.reading;
@@ -873,20 +935,51 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
               return reading <= range[key][1] && reading >= range[key][0];
             });
       
-            const readings = filtered.map((item) => {
-              const reading = item.obj.reading;
-              return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
-            });
       
             const timestamps = filtered.map((item) => {
               const input = item.obj.timestamp || "";
               const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
               return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf() + 19800000;
             });
+
+            if (key === "npk_readings") {
+              const subKeys = ["N", "P", "K"];
+              const subLabels : any = {
+                N: "Nitrogen",
+                P: "Phosphorus",
+                K: "Potassium",
+              };
+
+              const label : any = {
+                N: "mg/kg",
+                P: "mg/kg",
+                K: "mg/kg",
+              };
+    
+              return subKeys.map((subKey) => {
+                const readings = filtered.map((item) => {
+                  const reading = item.obj.reading;
+                  return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
+                });
+    
+                const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    
+                return {
+                  parameter: `${subKey}_readings`,
+                  label : subLabels[subKey],
+                  unit: label[subKey],
+                  data: zipped,
+                };
+              });
+            } else {
+              const readings = filtered.map((item) => {
+                const reading = item.obj.reading;
+                return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
+              });
       
             const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
-            const start1 = dateAvgTableFrom?.valueOf();
-            const end1 = dateAvgTableTo?.valueOf();   
+            const start1 = dateFrom?.valueOf();
+            const end1 = dateTo?.valueOf();   
             
             if (start1 !== undefined && end1 !== undefined) {
               setZoomRange([start1, end1 + 19800000]);
@@ -894,8 +987,10 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
             return {
               parameter: key,
               label: headers[key],
+              unit: label[key],
               data: zipped,
             };
+          }
           } catch (err) {
             console.error(`Failed fetching ${key}:`, err);
             setLoading(false)
@@ -904,7 +999,9 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
         });
         
         const results = await Promise.all(promises);
-        setCharts(results.filter(Boolean) as typeof charts);
+        const flattenedResults = results.flat().filter(Boolean) as typeof charts;
+        console.log(flattenedResults)
+        setCharts(flattenedResults);
         setTimeout(() => {
           scrollToDiv4();
         }, 100);
@@ -948,7 +1045,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           console.log(res?.data?.result?.crops[0])
           console.log(res?.data?.result?.crops.reverse())
           setCrop(res?.data?.result?.crops)
-          
+          console.log(res?.data?.result?.crops)
           setCropStage(res?.data?.result?.crops[res?.data?.result?.crops.length-1]?.currentStage|| 'Harvested')
           if(res?.data?.result?.crops[res?.data?.result?.crops.length-1]?.currentStage!=undefined && res?.data?.result?.crops[res?.data?.result?.crops.length-1]?.currentStage!='Harvested'){
             setDivColor(true)
@@ -1001,7 +1098,8 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           console.log("1", matchedStage)
           console.log(res?.data?.result?.crops[0]?.dayCompleted)
           const dayCompleted = res?.data?.result?.crops[0]?.dayCompleted/7
-          const result = matchedStage?.tasks.find((item:Task) => item?.months.includes(dayCompleted.toString()));
+          let whole1 = Math.floor(dayCompleted);
+          const result = matchedStage?.tasks.find((item:Task) => item?.months.includes(whole1.toString()));
           setCalendar(result)
           console.log(result)
          const notify = await axios
@@ -1444,7 +1542,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                             <TableCell>{c?.id}</TableCell>
                             <TableCell>{c?.crop_name}</TableCell>
                             <TableCell>{c?.crop_type}</TableCell>
-                            <TableCell>{c?.currentStage}</TableCell>
+                            <TableCell>{c?.harvesting_date ? 'Harvested' : c?.currentStage}</TableCell>
                             <TableCell>
                               {c?.sowing_date
                                 ? dayjs(c?.sowing_date).format('DD/MM/YYYY')
@@ -1528,9 +1626,10 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                 <Grid sx={{ flexGrow: 1, display: 'flex', marginLeft: 2 }}>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DatePicker
-                      label="MM/DD/YYYY"
+                      label="DD/MM/YYYY"
                       value={date}
                       onChange={(newDate) => setDate(newDate)}
+                      format="DD/MM/YYYY"
                       slots={{
                         day: (props) => renderDayWithBadge(props.day, null, props),
                       }}
@@ -1812,7 +1911,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
             ))}
           </TableRow>
           <TableRow sx={{ backgroundColor: '#F4EDED' }}>
-          <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center',fontWeight: '700' }}>Parameter</TableCell>
+          <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black',fontWeight: '700' }}>Parameter</TableCell>
             {rangeData.map(() => (
               <>
                 <TableCell sx={{border: '1px solid #ccc', textAlign: 'center', fontWeight: '700' }}>Max</TableCell>
@@ -1827,7 +1926,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
 
             return (
               <TableRow key={key}>
-                <TableCell sx={{border: '1px solid #ccc', textAlign: 'center',borderRight:'1px solid black', fontWeight: '700' , width: '250px'}}>
+                <TableCell sx={{border: '1px solid #ccc',borderRight:'1px solid black', fontWeight: '700' , width: '250px'}}>
                   {`${key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} (${unit})`}
                 </TableCell>
                 {rangeData.map((data) => {
@@ -1861,7 +1960,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           })}
 
           <TableRow>
-            <TableCell sx={{border: '1px solid #ccc', borderRight:'1px solid black', textAlign: 'center', fontWeight: '700' }}>Precipitation (mm)</TableCell>
+            <TableCell sx={{border: '1px solid #ccc', borderRight:'1px solid black',  fontWeight: '700' }}>Precipitation (mm)</TableCell>
             
             {rangeData.map((data) => (
               <TableCell sx={{ border: '1px solid #ccc', borderRight:'1px solid black',textAlign: 'center' }} colSpan={3} key={data.date}>
@@ -2053,7 +2152,16 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                                   },
                                   colors: ['#00A877'],
                                   dataLabels: { enabled: false },
-                                  markers: { size: 0 },
+                                  markers: {
+                                    size: 4,
+                                    colors: ['#00A877'],
+                                    strokeColors: '#fff',
+                                    strokeWidth: 2,
+                                    hover: {
+                                      size: 6,
+                                    },
+                                  },
+                                  
                                   xaxis: {
                                     type: "datetime",
                                     min: zoomRange?.[0],

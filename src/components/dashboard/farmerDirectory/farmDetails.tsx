@@ -97,12 +97,12 @@ type ButtonType = {
   power_Supply: string;
   crop_condition: string;
   weather: string;
-  rain: string;
+
 };
 
 const ButtonTypes: ButtonType = {
   weather: "Weather",
-  rain: "Rain",
+
   soil_condition: "Soil Condition", 
   // soil_nutrients: "Soil Nutrients",
   crop_condition: "Crop Condition",
@@ -110,13 +110,13 @@ const ButtonTypes: ButtonType = {
 };
 
 const headers:HeadersType={
-  rain_guage_readings:"Rain Guage",
   battery_voltage_readings:"Battery Voltage",
   atmospheric_tempratrature_readings:"Atmospheric Temperature",
   atmospheric_pressure_redings:"Atmospheric Pressure",
   atmospheric_humidity_readings:"Atmospheric Humidity",
   soil_temprature_readings:"Soil Temperature",
   lux_readings:"Lux Readings",
+  rain_guage_readings:"Precipitation",
   wind_speed_readings:"Wind Speed",
   soil_moisture_reading_1:"Soil Moisture 1",
   soil_moistre_readings_2:"Soil Moisture 2",
@@ -355,7 +355,7 @@ export type Values = zod.infer<typeof schema>;
   const [cropStage, setCropStage] = useState<string | undefined>(undefined);
   const [allCrops, setAllCrops] = useState<{ [key: string]: CropData[] }>({});
 
-  const [date, setDate] = useState<Dayjs | null>(dayjs().subtract(7, "day"));
+  const [date, setDate] = useState<Dayjs | null>(dayjs());
   const [dateAvgTableFrom, setDateAvgTableFrom] = useState<Dayjs | null>(dayjs());
   const [dateAvgTableTo, setDateAvgTableTo] = useState<Dayjs | null>(dayjs());
   const [dateFrom, setDateFrom] = useState<Dayjs | null>(dayjs());
@@ -388,7 +388,8 @@ export type Values = zod.infer<typeof schema>;
     "atmospheric_pressure_redings",
     "atmospheric_humidity_readings",
     "wind_speed_readings",
-    "lux_readings"
+    "lux_readings",
+    'rain_guage_readings'
   ]);
 
 const [showMore, setShowMore] = useState(false);
@@ -534,7 +535,7 @@ useEffect(() => {
     { key: 'soil_moisture_1', category: 'Soil Moisture', unit: 'cb' },
     { key: 'soil_moisture_2', category: 'Soil Moisture', unit: 'cb' },
     // { key: 'soil_humidity', category: 'Soil Moisture', unit: '%RH' },
-    { key: 'soil_temperature', category: 'Soil Condition', unit: '°Ct' },
+    { key: 'soil_temperature', category: 'Soil Condition', unit: '°C' },
   ];
   
   const GraphGroups: { key: string; category: string; unit: string }[] = [
@@ -553,8 +554,8 @@ useEffect(() => {
     { key: 'P_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
     { key: 'K_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
     { key: 'soil_humidity_readings', category: 'Soil Condition', unit: '%RH' },
-    { key: 'soil_temprature_readings', category: 'Soil Condition', unit: '°Ct' },
-    { key: 'rain_guage_readings', category: 'Rain', unit: '°Ct' },
+    { key: 'soil_temprature_readings', category: 'Soil Condition', unit: '°C' },
+    { key: 'rain_guage_readings', category: 'Weather', unit: 'mm' },
     
     
   ];
@@ -678,8 +679,8 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
               };
 
               const label : any = {
-                leaf_humi: "°C",
-                leaf_temp: "%RH",
+                leaf_humi: "%RH",
+                leaf_temp: "°C",
               };
     
               return subKeys.map((subKey) => {
@@ -1011,8 +1012,8 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
               };
 
               const label : any = {
-                leaf_humi: "°C",
-                leaf_temp: "%RH",
+                leaf_humi: "%RH",
+                leaf_temp: "°C",
               };
     
               return subKeys.map((subKey) => {

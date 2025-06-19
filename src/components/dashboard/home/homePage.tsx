@@ -179,7 +179,7 @@ export const Home: React.FC = () => {
               <TableCell sx={{color: '#000000 !important'}}>Farm ID</TableCell>
               <TableCell sx={{color: '#000000 !important'}}>Farm name</TableCell>
               <TableCell sx={{color: '#000000 !important'}}>Crop Name</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>Created Date</TableCell>
+              {/* <TableCell sx={{color: '#000000 !important'}}>Created Date</TableCell> */}
               <TableCell sx={{color: '#000000 !important'}}>View Details</TableCell>
               
             </TableRow>
@@ -191,7 +191,7 @@ export const Home: React.FC = () => {
                     <TableCell>{farm.farm_id}</TableCell>
                     <TableCell>{farm.farm_name}</TableCell>
                     <TableCell>{farm.crop_name}</TableCell>
-                    <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell>
+                    {/* <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell> */}
                     <TableCell>
                       <Button
                       sx={{backgroundColor:'#00A9AC'}}

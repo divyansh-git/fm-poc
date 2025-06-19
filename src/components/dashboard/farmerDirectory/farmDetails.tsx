@@ -361,7 +361,7 @@ export type Values = zod.infer<typeof schema>;
   const [dateFrom, setDateFrom] = useState<Dayjs | null>(dayjs());
   const [dateTo, setDateTo] = useState<Dayjs | null>(dayjs());
 
-  const [binsNdvi, setBinsNdvi] = useState<number[]>();
+  const [binsNdvi, setBinsNdvi] = useState<number[]>([]);
   const [frequencyNdvi, setFrequencyNdvi] = useState<number[]>([]);
   const [binsNdmi, setBinsNdmi] = useState<number[]>();
   const [frequencyNdmi, setFrequencyNdmi] = useState<number[]>([]);
@@ -378,6 +378,10 @@ export type Values = zod.infer<typeof schema>;
   const [isClient, setIsClient] = useState(false);
   const [activeButton, setActiveButton] = useState<string | null>('Weather');
   const [rangeData, setRangeData] = useState<RangeAvg[]>([])
+  const [index,setIndex]=useState("")
+  const [NDMI, setNDMI] = useState('')
+  const [NDVI, setNDVI] = useState('')
+  const [bounds, setBounds] = useState<LatLngTuple[]>([])
   // const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [selectedCategory, setSelectedCategory] = useState<string[]>([
     "atmospheric_tempratrature_readings",
@@ -396,10 +400,6 @@ const [cropType , setCropType] = useState<string>()
 const [CompletedDay , setCompletedDay] = useState<number>()
 const [calendar, setCalendar] = useState<Task>()
 const [noti, setNoti] = useState<Notification[]>()
-const [index,setIndex]=useState("")
-  const [NDMI, setNDMI] = useState('')
-  const [NDVI, setNDVI] = useState('')
-  const [bounds, setBounds] = useState<LatLngTuple[]>([])
 
 
 
@@ -1546,7 +1546,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                 
               <div style={{  height: 'auto', }}>
                 <BarChart
-                  xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDVI" }]}
+                  xAxis={[{ scaleType: 'band', data: binsNdvi, label: "NDVI" }]}
                   yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
                   series={[
                     
@@ -1565,7 +1565,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
               <Grid sx={{marginTop:1}} >
                 <div style={{  height: 'auto',}}>
                     <BarChart
-                      xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDMI" }]}
+                      xAxis={[{ scaleType: 'band', data: binsNdmi, label: "NDMI" }]}
                       yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
                       series={[
                         { data: frequencyNdmi,

@@ -1361,7 +1361,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           <Card sx={{ padding: 2 }}>
   <Box display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }}>
     {/* Left Box: Farm Information */}
-    <Box sx={{ width: { xs: '100%', sm: '49%' },  marginBottom: { xs: 2, sm: 0 } }}>
+    <Box sx={{ width: { xs: '100%', sm: '49%' },  marginBottom: { xs: 2, sm: 0 } ,marginRight:'70px'}}>
       <Box>
         <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
           Farm Information
@@ -1383,7 +1383,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
        
       </Box>
 
-      <Box sx={{ display: 'flex', width: '100%' }}>
+      <Box sx={{ display: 'flex', width: '93%' }}>
         <table style={{  width: '100%', borderRadius: '10px' }}>
           <tbody>
             <tr>

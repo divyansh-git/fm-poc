@@ -542,7 +542,8 @@ useEffect(() => {
     { key: 'atmospheric_humidity_readings', category: 'Weather', unit: '%RH' },
     { key: 'soil_moisture_reading_1', category: 'Soil Condition', unit: 'cb' },
     { key: 'soil_moistre_readings_2', category: 'Soil Condition', unit: 'cb' },
-    { key: 'leaf_wetness_readings', category: 'Crop Condition', unit: '%RH' },
+    { key: 'leaf_humi', category: 'Crop Condition', unit: '%RH' },
+    { key: 'leaf_temp', category: 'Crop Condition', unit: '%RH' },
     { key: 'atmospheric_pressure_redings', category: 'Weather', unit: 'hPa' },
     { key: 'wind_speed_readings', category: 'Weather', unit: 'km/h' },
     { key: 'lux_readings', category: 'Weather', unit: 'km/h' },
@@ -662,6 +663,35 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
     
                 return {
                   parameter: `${subKey}_readings`,
+                  label : subLabels[subKey],
+                  unit: label[subKey],
+                  data: zipped,
+                };
+              });
+            }
+            else if (key === "leaf_wetness_readings") {
+              const subKeys = ["leaf_humi", "leaf_temp"];
+              const subLabels : any = {
+                leaf_humi: "Leaf Wetness",
+                leaf_temp: "Canopy Temperature",
+               
+              };
+
+              const label : any = {
+                leaf_humi: "°C",
+                leaf_temp: "%RH",
+              };
+    
+              return subKeys.map((subKey) => {
+                const readings = filtered.map((item) => {
+                  const reading = item.obj.reading;
+                  return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
+                });
+    
+                const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    
+                return {
+                  parameter: `${subKey}`,
                   label : subLabels[subKey],
                   unit: label[subKey],
                   data: zipped,
@@ -971,7 +1001,37 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                   data: zipped,
                 };
               });
-            } else {
+            }
+            else if (key === "leaf_wetness_readings") {
+              const subKeys = ["leaf_humi", "leaf_temp"];
+              const subLabels : any = {
+                leaf_humi: "Leaf Wetness",
+                leaf_temp: "Canopy Temperature",
+               
+              };
+
+              const label : any = {
+                leaf_humi: "°C",
+                leaf_temp: "%RH",
+              };
+    
+              return subKeys.map((subKey) => {
+                const readings = filtered.map((item) => {
+                  const reading = item.obj.reading;
+                  return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
+                });
+    
+                const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    
+                return {
+                  parameter: `${subKey}`,
+                  label : subLabels[subKey],
+                  unit: label[subKey],
+                  data: zipped,
+                };
+              });
+            }
+             else {
               const readings = filtered.map((item) => {
                 const reading = item.obj.reading;
                 return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;

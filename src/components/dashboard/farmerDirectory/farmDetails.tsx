@@ -840,7 +840,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
 
     
         const data = await axios.post(
-          'http://localhost:3302/admin/farmer/iotdataStatsByRange',
+          'https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange',
           { 
             farm_id: farmId,
           }
@@ -892,7 +892,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
          
           try{
        
-            const data = await axios.post(`http://localhost:3302/admin/farmer/iotdataStatsByRange`,{
+            const data = await axios.post(`https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange`,{
               farm_id: farmId,
               start_date: dateAvgTableFrom?.format('YYYY/MM/DD'),
               end_date: dateAvgTableTo?.format('YYYY/MM/DD')

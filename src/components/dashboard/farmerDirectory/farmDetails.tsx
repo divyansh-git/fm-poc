@@ -51,7 +51,12 @@ const theme = createTheme({
 });
 
 
-
+type SensorData = {
+  parameter: string;
+  label: string;
+  unit: string;
+  data: [number, number][];
+};
 
 interface addTractorProps {
     // setModal: React.Dispatch<React.SetStateAction<boolean>>;
@@ -110,7 +115,6 @@ const ButtonTypes: ButtonType = {
 };
 
 const headers:HeadersType={
-  battery_voltage_readings:"Battery Voltage",
   atmospheric_tempratrature_readings:"Atmospheric Temperature",
   atmospheric_pressure_redings:"Atmospheric Pressure",
   atmospheric_humidity_readings:"Atmospheric Humidity",
@@ -122,8 +126,9 @@ const headers:HeadersType={
   soil_moistre_readings_2:"Soil Moisture 2",
   soil_humidity_readings:"Soil Humidity",
   leaf_wetness_readings:"Leaf Wetness",
-  solar_voltage_readings:"Solar Voltage",
   npk_readings:"NPK Readings",
+  solar_voltage_readings:"Solar Voltage",
+  battery_voltage_readings:"Battery Voltage",
   
 }
 
@@ -404,6 +409,7 @@ const [noti, setNoti] = useState<Notification[]>()
 
 
 
+
 const handleCustomClick = () => {
   setShowCustom(!showCustom);
 };
@@ -425,8 +431,6 @@ function formatDate(yourDate: string): string {
   return [year, month, day].join('-');
 }
 
-const fDate: string = formatDate(yourDate);
-console.log(fDate);
 
 const fetchCoordinateDetails = async () => {
   const res = await axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/metadata?farmID=${farmId}&farmName=${farmName}`)
@@ -604,7 +608,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
     { parameter: string; label: string; unit: string; data: [number, number][] }[]
   >([]);
   const [selectedTimeline, setSelectedTimeline] = useState<string>("one_day");
-  const [zoomRange, setZoomRange] = useState<[number, number] | null>([b.valueOf(), a.valueOf()+19800000]);
+  const [zoomRange,  setZoomRange] = useState<[number, number] | null>([b.valueOf()+18000000, a.valueOf()+19800000]);
 
 
   useEffect(() => {
@@ -742,7 +746,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
          let a = new Date();
          let b = new Date();
         b.setDate(a.getDate() - 1);
-        setZoomRange([b.valueOf(), a.valueOf()+19800000]);
+        setZoomRange([b.valueOf()+18000000, a.valueOf()+19800000]);
 
         break;    
       case "one_week":
@@ -951,12 +955,12 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
             if(farm_id == 539 && (key == "leaf_wetness_readings" ||  key == "soil_humidity_readings")){
               farm_id = 538
                response = await axios.get<{ result: ReadingData[] }>(
-                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
+                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farm_id}&parameter=${key}`
               );
             }
             else{
                response = await axios.get<{ result: ReadingData[] }>(
-                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
+                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farm_id}&parameter=${key}`
               );
             }
       
@@ -1039,11 +1043,15 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
               });
       
             const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
-            const start1 = dateFrom?.valueOf();
-            const end1 = dateTo?.valueOf();   
+            const start1 =  dateFrom?.format('YYYY/MM/DD, 00:00:00')
+            const end1 =  dateTo?.format('YYYY/MM/DD, 23:59:59')
+            const start2 = dateFrom?.startOf('day').valueOf();       // 00:00:00
+            const end2 = dateTo?.endOf('day').valueOf(); 
+            console.log(start2)
+            console.log(end2) 
             
-            if (start1 !== undefined && end1 !== undefined) {
-              setZoomRange([start1, end1 + 19800000]);
+            if (start2 !== undefined && end2 !== undefined) {
+              setZoomRange([start2+19800000, end2+19800000]);
             }
             return {
               parameter: key,
@@ -1349,7 +1357,96 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
     link.click();
     document.body.removeChild(link);
   };
+
+  const formatTimestamp = (timestamp: number): string => {
+    const date = new Date(timestamp);
+    const pad = (n: number) => n.toString().padStart(2, '0');
   
+    const day = pad(date.getUTCDate());
+    const month = pad(date.getUTCMonth() + 1); // Months are 0-indexed
+    const year = date.getUTCFullYear();
+  
+    const hours = pad(date.getUTCHours());
+    const minutes = pad(date.getUTCMinutes());
+    const seconds = pad(date.getUTCSeconds());
+  
+    return `${day}/${month}/${year} (${hours}:${minutes}:${seconds})`;
+  };
+  
+
+  const handleDownload = () => {
+    // Step 1: Collect all unique timestamps
+    const getFilteredSensorData = (data: SensorData[], zoomRange: [number, number] | null): SensorData[] => {
+      if (!zoomRange) return data;
+    
+      const [start, end] = zoomRange;
+    
+      return charts.map(sensor => ({
+        ...sensor,
+        data: sensor.data.filter(([timestamp]) => timestamp >= start && timestamp <= end),
+      }));
+    };
+    const filteredData = getFilteredSensorData(charts, zoomRange)
+    
+    const timestampMap: Record<number, Record<string, number>> = {};
+
+    filteredData.forEach(sensor => {
+      sensor.data.forEach(([timestamp, value]) => {
+        if (!timestampMap[timestamp]) {
+          timestampMap[timestamp] = {};
+        }
+        timestampMap[timestamp][sensor.label] = value;
+      });
+    });
+
+    const labels = filteredData.map(s => s.label);
+    const header = ['Timestamp', ...labels];
+    const rows: string[][] = [];
+
+    for (const timestampStr of Object.keys(timestampMap).sort()) {
+      const timestamp = Number(timestampStr);
+      const formattedTimestamp = formatTimestamp(timestamp);
+      const row: string[] = [formattedTimestamp];
+
+      for (const label of labels) {
+        const value = timestampMap[timestamp]?.[label] ?? '';
+        row.push(value.toString());
+      }
+
+      rows.push(row);
+    }
+    console.log(rows)
+
+    const csvContent = [header, ...rows]
+      .map(row => row.join(','))
+      .join('\n');
+
+      // console.log(csvContent);
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    let [start , end] :any = zoomRange
+    const date = new Date(start);
+
+    const pad = (n: number) => n.toString().padStart(2, '0');
+  
+    const day = pad(date.getUTCDate());
+    const month = pad(date.getUTCMonth() + 1); // Months are 0-indexed
+    const year = date.getUTCFullYear();
+
+    const startDate = `${day}-${month}-${year}`;
+    const endDateObj = new Date(end);
+    const endDay = pad(endDateObj.getUTCDate());
+    const endMonth = pad(endDateObj.getUTCMonth() + 1); // Months are 0-indexed
+    const endYear = endDateObj.getUTCFullYear();
+    const endDate = `${endDay}-${endMonth}-${endYear}`;
+    a.download = `${startDate}_${endDate}_${farmId}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
    return (
     <>
@@ -1554,8 +1651,8 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                       <>
                         
                         <p style={{margin:0, padding:0}}><b>Tasks : </b><b style={{color:'red'}}>{calendar.name} </b></p>
-                        <ul style={{margin:0, padding:0, marginLeft: '18px', color:'red'}}>
-                          <li><p style={{margin:0, padding:0, color:'red'}}>{calendar.description}</p></li>
+                        <ul style={{margin:0, padding:0, marginLeft: '18px'}}>
+                          <li><p style={{margin:0, padding:0}}>{calendar.description}</p></li>
                         </ul>
                       </>
                     )}
@@ -1641,7 +1738,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
         // color={activeDiv === 1 ? 'primary' : 'default'}
         onClick={() => setActiveDiv(1)}
         sx={{ marginLeft:  { xs: 0, sm: 20 },  width: { xs: '140px', sm: '25%' },fontSize: '22px', color: activeDiv === 1 ? '#00A9AC' : 'gray' ,fontWeight:800,borderBottom: activeDiv === 1 ? '2px solid #00A9AC' : '2px solid transparent',
-        transition: 'border-bottom 0.3s ease', }}
+        transition: 'border-bottom 0.3s ease',textTransform:'none' }}
       >
         Remote Sensing
       </Button>
@@ -1650,7 +1747,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
       
         onClick={() => setActiveDiv(2)}
         sx={{ marginRight:  { xs: 0, sm: 20 }, width: { xs: '140px', sm: '25%' }, fontSize: '22px', color: activeDiv === 2 ? '#00A9AC' : 'gray' , fontWeight:800 , borderBottom: activeDiv === 2 ? '2px solid #00A9AC' : '2px solid transparent',
-        transition: 'border-bottom 0.3s ease',} }
+        transition: 'border-bottom 0.3s ease',textTransform:'none'} }
       >
         IoT
       </Button>
@@ -1943,6 +2040,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                   style={{ height: 20 }} 
                 />
               </Button>
+              
 
             </Box>
 
@@ -2180,6 +2278,14 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
               
 
                               </Box>}
+                              <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px', marginLeft:'10px' }} onClick={handleDownload}>
+                                  <img 
+                                    src="/assets/material-symbols_download-rounded.svg" 
+                                    alt="Download CSV" 
+                                    style={{ height: 20 }} 
+                                  />
+                                </Button>
+              
                             </Box>
                                         </div>
                             
@@ -2213,15 +2319,15 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                                   },
                                   colors: ['#00A877'],
                                   dataLabels: { enabled: false },
-                                  markers: {
-                                    size: 4,
-                                    colors: ['#00A877'],
-                                    strokeColors: '#fff',
-                                    strokeWidth: 2,
-                                    hover: {
-                                      size: 6,
-                                    },
-                                  },
+                                  // markers: {
+                                  //   size: 4,
+                                  //   colors: ['#00A877'],
+                                  //   strokeColors: '#fff',
+                                  //   strokeWidth: 2,
+                                  //   hover: {
+                                  //     size: 6,
+                                  //   },
+                                  // },
                                   
                                   xaxis: {
                                     type: "datetime",
@@ -2241,7 +2347,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                                     },
                                   },
                                   tooltip: {
-                                    x: { format: "hh:mm:ss, dd MMM yyyy" },
+                                    x: { format: "hh:mm:ss TT, dd MMM yyyy" },
                                     y: {
                                       formatter: (val) => `${val}`,
                                     },

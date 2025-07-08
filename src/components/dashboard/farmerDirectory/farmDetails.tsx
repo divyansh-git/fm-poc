@@ -12,7 +12,7 @@ import dayjs, { Dayjs } from 'dayjs';
 import { axisClasses, ChartsReferenceLine, LineChart, PiecewiseColorLegend } from '@mui/x-charts';
 import { z as zod } from 'zod'
 import { Box, Grid } from '@mui/system';
-import { Collapse, FormControl, InputLabel, MenuItem, Paper, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { CircularProgress, Collapse, FormControl, InputLabel, MenuItem, Paper, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import axios from 'axios';
 import IconButton from '@mui/material/IconButton';
 import { fetchAllCrops, fetchcrop, fetchFarmByID } from '@/lib/apifetch/FarmerDirectoryRoutes';
@@ -35,7 +35,7 @@ import customParseFormat from "dayjs/plugin/customParseFormat";
 import { ApexOptions } from "apexcharts";
 import ApexCharts from "apexcharts";
 import {  TextField } from "@mui/material";
-
+import Plotly from 'plotly.js-dist-min';
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
@@ -98,7 +98,7 @@ type ColorType = {
 
 type ButtonType = {
   soil_condition: string;
-  // soil_nutrients: string;
+  soil_nutrients: string;
   power_Supply: string;
   crop_condition: string;
   weather: string;
@@ -109,27 +109,45 @@ const ButtonTypes: ButtonType = {
   weather: "Weather",
 
   soil_condition: "Soil Condition", 
-  // soil_nutrients: "Soil Nutrients",
+  soil_nutrients: "Soil Nutrients",
   crop_condition: "Crop Condition",
   power_Supply: "Power Supply",
 };
 
 const headers:HeadersType={
-  atmospheric_tempratrature_readings:"Atmospheric Temperature",
-  atmospheric_pressure_redings:"Atmospheric Pressure",
-  atmospheric_humidity_readings:"Atmospheric Humidity",
-  soil_temprature_readings:"Soil Temperature",
-  lux_readings:"Lux Readings",
-  rain_guage_readings:"Precipitation",
-  wind_speed_readings:"Wind Speed",
-  soil_moisture_reading_1:"Soil Moisture 1",
-  soil_moistre_readings_2:"Soil Moisture 2",
-  soil_humidity_readings:"Soil Humidity",
-  leaf_wetness_readings:"Leaf Wetness",
-  npk_readings:"NPK Readings",
-  solar_voltage_readings:"Solar Voltage",
-  battery_voltage_readings:"Battery Voltage",
+  atmospheric_tempratrature_readings:"Atmospheric Temperature (°C)",
+  atmospheric_pressure_redings:"Atmospheric Pressure (hPa)",
+  atmospheric_humidity_readings:"Atmospheric Humidity (%RH)",
+  soil_temprature_readings:"Soil Temperature (°C)",
+  lux_readings:"Lux Readings (w/m²)",
+  rain_guage_readings:"Precipitation (mm)",
+  wind_speed_readings:"Wind Speed (km/h)",
+  soil_moisture_reading_1:"Soil Moisture 1 (cb)",
+  soil_moistre_readings_2:"Soil Moisture 2 (cb)",
+  soil_humidity_readings:"Soil Humidity (%RH)",
+  leaf_wetness_readings:"Leaf Wetness (%RH)",
+  npk_readings:"NPK Readings (N, P, K)",
+  solar_voltage_readings:"Solar Voltage (V)",
+  battery_voltage_readings:"Battery Voltage (V)",
   
+}
+
+const label:LabelType={
+  rain_guage_readings:"mm",
+  battery_voltage_readings:"V",
+  atmospheric_tempratrature_readings:"°C",
+  atmospheric_pressure_redings:"hPa",
+  atmospheric_humidity_readings:"%RH",
+  soil_temprature_readings:"°C",
+  lux_readings:"w/m²",
+  wind_speed_readings:"km/h",
+  soil_moisture_reading_1:"cb",
+  soil_moistre_readings_2:"cb",
+  soil_humidity_readings:"%RH",
+  leaf_wetness_readings:"%RH",
+  solar_voltage_readings:"V",
+  npk_readings:"NPK Readings",
+
 }
 
 interface Task {
@@ -171,23 +189,6 @@ interface Notification {
 }
 
 
-const label:LabelType={
-  rain_guage_readings:"mm",
-  battery_voltage_readings:"V",
-  atmospheric_tempratrature_readings:"°C",
-  atmospheric_pressure_redings:"hPa",
-  atmospheric_humidity_readings:"%RH",
-  soil_temprature_readings:"°C",
-  lux_readings:"w/m²",
-  wind_speed_readings:"km/h",
-  soil_moisture_reading_1:"cb",
-  soil_moistre_readings_2:"cb",
-  soil_humidity_readings:"%RH",
-  leaf_wetness_readings:"%RH",
-  solar_voltage_readings:"V",
-  npk_readings:"NPK Readings",
-
-}
 
 const color:ColorType={
 rain_guage_readings:"#1f77b4",
@@ -211,7 +212,7 @@ npk_readings:"red",
 const range:RangeType={
   rain_guage_readings:[0,80],
   atmospheric_tempratrature_readings:[0,60],
-  atmospheric_pressure_redings:[850,1150],
+  atmospheric_pressure_redings:[0,1150],
   atmospheric_humidity_readings:[0,110],
   soil_temprature_readings:[0,60],
   lux_readings:[0,50000],
@@ -327,6 +328,12 @@ interface farms {
     yield:string
   }
 
+  type ChartData = {
+    key: string;
+    label: string;
+    x: string[];
+    y: number[];
+  };
 
 interface ApiResponse {
   [key: string]: Array<Object>; // Allows any key with array values
@@ -382,11 +389,13 @@ export type Values = zod.infer<typeof schema>;
   const [activeDiv, setActiveDiv] = useState<number>(1);
   const [isClient, setIsClient] = useState(false);
   const [activeButton, setActiveButton] = useState<string | null>('Weather');
+  const [activeButtonRange, setActiveButtonRange] = useState<number | null>();
   const [rangeData, setRangeData] = useState<RangeAvg[]>([])
   const [index,setIndex]=useState("")
   const [NDMI, setNDMI] = useState('')
   const [NDVI, setNDVI] = useState('')
   const [bounds, setBounds] = useState<LatLngTuple[]>([])
+  const [fullChartData, setFullChartData] = useState<ChartData[]>([]);
   // const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [selectedCategory, setSelectedCategory] = useState<string[]>([
     "atmospheric_tempratrature_readings",
@@ -406,7 +415,8 @@ const [cropType , setCropType] = useState<string>()
 const [CompletedDay , setCompletedDay] = useState<number>()
 const [calendar, setCalendar] = useState<Task>()
 const [noti, setNoti] = useState<Notification[]>()
-
+const [isDownloadingNDMI, setIsDownloadingNDMI] = useState(false);
+const [isDownloadingNDVI, setIsDownloadingNDVI] = useState(false);
 
 
 
@@ -531,14 +541,14 @@ useEffect(() => {
     { key: 'wind_speed', category: 'Weather', unit: 'km/h' },
     { key: 'solar_voltage', category: 'Weather', unit: 'V' },
     { key: 'battery_voltage', category: 'Power Supply', unit: 'V' },
-    // { key: 'canopy_temperature', category: 'Crop Condition', unit: '°C' },
-    // { key: 'leaf_wetness', category: 'Crop Condition', unit: '%RH' },
-    // { key: 'k_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
-    // { key: 'n_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
-    // { key: 'p_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    { key: 'canopy_temperature', category: 'Crop Condition', unit: '°C' },
+    { key: 'leaf_wetness', category: 'Crop Condition', unit: '%RH' },
+    { key: 'k_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    { key: 'n_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
+    { key: 'p_readings', category: 'Soil Nutrients', unit: 'mg/kg' },
     { key: 'soil_moisture_1', category: 'Soil Moisture', unit: 'cb' },
     { key: 'soil_moisture_2', category: 'Soil Moisture', unit: 'cb' },
-    // { key: 'soil_humidity', category: 'Soil Moisture', unit: '%RH' },
+    { key: 'soil_humidity', category: 'Soil Moisture', unit: '%RH' },
     { key: 'soil_temperature', category: 'Soil Condition', unit: '°C' },
   ];
   
@@ -610,163 +620,481 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
   const [selectedTimeline, setSelectedTimeline] = useState<string>("one_day");
   const [zoomRange,  setZoomRange] = useState<[number, number] | null>([b.valueOf()+18000000, a.valueOf()+19800000]);
 
+const [chartData, setChartData] = useState<ChartData[]>([])
 
-  useEffect(() => {
-    const fetchAll = async () => {
-      const promises = Object.keys(headers).flatMap((key) => {
-        return (async () => {
+    useEffect(() => {
+      setLoading(true)
+      const fetchAll = async () => {
+        const results: ChartData[] = [];
+        let y: number[] = [];
+  
+        for (const key in headers) {
           try {
-            let farm_id = farmId
-            let response
-            if(farm_id == 539 && (key == "leaf_wetness_readings" ||  key == "soil_humidity_readings")){
-              farm_id = 538
-               response = await axios.get<{ result: ReadingData[] }>(
-                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
-              );
+            const resp = await axios.get(
+              `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${key}`
+            );
+  
+            const result = resp.data.result;
+  
+            const x: string[] = result.map((d: any) => {
+              const utcDate = new Date(d.obj.timestamp);
+              const istOffset = 5.5 * 60 * 60 * 1000; // 5 hours 30 minutes in ms
+              const istDate = new Date(utcDate.getTime() + istOffset);
+              return istDate.toISOString(); // or use istDate.toLocaleString('en-IN') for readable format
+            });
+            
+            if(key==='leaf_wetness_readings') {
+              const subKeys = ["leaf_humi", "leaf_temp"];
+                const subLabels : any = {
+                  leaf_humi: "Leaf Wetness (%RH)",
+                  leaf_temp: "Canopy Temperature (°C)",
+                 
+                };
+                for(const subKey of subKeys) {
+                  y = result.map((d: any) =>
+                    parseFloat(d.obj.reading[subKey])
+                  );
+                  results.push({ key: `${subKey}`, label: subLabels[subKey], x, y });
+                }
+            }
+            else if(key === 'npk_readings') {
+              const subKeys = ["N", "P", "K"];
+              const subLabels: any = {
+                N: "Nitrogen (mg/kg)",
+                P: "Phosphorus (mg/kg)",
+                K: "Potassium (mg/kg)",
+              };
+              for (const subKey of subKeys) {
+                y = result.map((d: any) =>
+                  parseFloat(d.obj.reading[subKey])
+                );
+                results.push({ key: `${subKey}_readings`, label: subLabels[subKey], x, y });
+              }
             }
             else{
-               response = await axios.get<{ result: ReadingData[] }>(
-                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
+               y = result.map((d: any) =>
+                parseFloat(d.obj.reading)
               );
+              results.push({ key, label: headers[key], x, y });
             }
-            
-    
-            const filtered = response.data.result.filter((item) => {
-              const reading = item.obj.reading;
-              if (typeof reading === "object") return true;
-              return reading <= range[key][1] && reading >= range[key][0];
-            });
-    
-            const timestamps = filtered.map((item) => {
-              const input = item.obj.timestamp || "";
-              const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
-              return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf() + 19800000;
-            });
-    
-            
-            if (key === "npk_readings") {
-              const subKeys = ["N", "P", "K"];
-              const subLabels : any = {
-                N: "Nitrogen",
-                P: "Phosphorus",
-                K: "Potassium",
-              };
+  
+          } catch (err) {
+            console.error(`Failed to fetch data for ${key}`, err);
+          }
+        }
+  
+        setChartData(results);
+        console.log(results)
+        setFullChartData(results); // Store full dataset
+      setLoading(false);
 
-              const label : any = {
-                N: "mg/kg",
-                P: "mg/kg",
-                K: "mg/kg",
-              };
-    
-              return subKeys.map((subKey) => {
-                const readings = filtered.map((item) => {
-                  const reading = item.obj.reading;
-                  return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
-                });
-    
-                const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
-    
-                return {
-                  parameter: `${subKey}_readings`,
-                  label : subLabels[subKey],
-                  unit: label[subKey],
-                  data: zipped,
-                };
-              });
-            }
-            else if (key === "leaf_wetness_readings") {
-              const subKeys = ["leaf_humi", "leaf_temp"];
+      };
+  
+      fetchAll();
+    }, []);
+
+    const customDate = async () => {
+      setLoading(true);
+      const start =  dateFrom?.format('YYYY/MM/DD')
+      const end =  dateTo?.format('YYYY/MM/DD')
+      const results: ChartData[] = [];
+      let y: number[] = [];
+
+      for (const key in headers) {
+        try {
+          const resp = await axios.get(
+            `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farmId}&parameter=${key}`
+          );
+
+          const result = resp.data.result;
+
+          const x: string[] = result.map((d: any) => {
+            const utcDate = new Date(d.obj.timestamp);
+            const istOffset = 5.5 * 60 * 60 * 1000; // 5 hours 30 minutes in ms
+            const istDate = new Date(utcDate.getTime() + istOffset);
+            return istDate.toISOString(); // or use istDate.toLocaleString('en-IN') for readable format
+          });
+          
+          if(key==='leaf_wetness_readings') {
+            const subKeys = ["leaf_humi", "leaf_temp"];
               const subLabels : any = {
-                leaf_humi: "Leaf Wetness",
-                leaf_temp: "Canopy Temperature",
+                leaf_humi: "Leaf Wetness (%RH)",
+                leaf_temp: "Canopy Temperature (°C)",
                
               };
+              for(const subKey of subKeys) {
+                y = result.map((d: any) =>
+                  parseFloat(d.obj.reading[subKey])
+                );
+                results.push({ key: `${subKey}`, label: subLabels[subKey], x, y });
+              }
+          }
+          else if(key === 'npk_readings') {
+            const subKeys = ["N", "P", "K"];
+            const subLabels: any = {
+              N: "Nitrogen (mg/kg)",
+              P: "Phosphorus (mg/kg)",
+              K: "Potassium (mg/kg)",
+            };
+            for (const subKey of subKeys) {
+              y = result.map((d: any) =>
+                parseFloat(d.obj.reading[subKey])
+              );
+              results.push({ key: `${subKey}_readings`, label: subLabels[subKey], x, y });
+            }
+          }
+          else{
+             y = result.map((d: any) =>
+              parseFloat(d.obj.reading)
+            );
+            results.push({ key, label: headers[key], x, y });
+          }
 
-              const label : any = {
-                leaf_humi: "%RH",
-                leaf_temp: "°C",
+        } catch (err) {
+          console.error(`Failed to fetch data for ${key}`, err);
+        }
+        finally{
+          setTimeout(() => {
+                  scrollToDiv4();
+                }, 100);
+          setTimeout(() => {
+            
+            setLoading(false)
+          }, 3000);
+        }
+      }
+
+      setChartData(results);
+      console.log(results)
+      setFullChartData(results); // Store full dataset
+
+    };
+
+      // useEffect(() => {
+      //   console.log(chartData)
+      //   chartData.forEach(({ key, label, x, y }) => {
+      //     const divId = `chart-${key}-plot`;
+      //     const el = document.getElementById(divId);
+    
+      //     if (el) {
+      //       Plotly.newPlot(
+      //         divId,
+      //         [
+      //           {
+      //             x,
+      //             y,
+      //             type: 'scatter',
+      //             mode: 'lines+markers',
+      //             marker: { color: '#00A877', size: 6 },
+      //           },
+      //         ],
+      //         {
+      //           title: { text: label },
+      //           dragmode: 'pan', // allow panning
+      //           xaxis: {
+      //             title: { text: 'Timestamp' },
+      //             type: 'date',
+      //             fixedrange: false, // allow x-axis pan/zoom
+      //           },
+      //           yaxis: {
+      //             title: { text: 'Value' },
+      //             fixedrange: true, // ✅ prevent y-axis pan/zoom
+      //           },
+      //           margin: { t: 40 },
+      //         },
+      //         { responsive: true,
+      //           displaylogo: false, // ✅ Remove Plotly logo
+      //           modeBarButtonsToRemove: [
+                    
+      //             'zoomIn2d',     // Zoom in
+      //             // 'zoomOut2d',    // Zoom out
+      //             'autoScale2d',  // Autoscale
+      //             'lasso2d',      // Lasso select
+      //             'select2d',     // Box select
+      //             'toImage'       // Download as PNG
+      //           ],
+      //          }
+      //       );
+      //     } else {
+      //       console.warn(`Element ${divId} not found`);
+      //     }
+      //   });
+      // }, [chartData]);
+
+
+      useEffect(() => {
+        const timeout = setTimeout(() => {
+          chartData.forEach(({ key, label, x, y }) => {
+            if (!selectedCategory.includes(key)) return;
+      
+            const divId = `chart-${key}-plot`;
+            const el = document.getElementById(divId);
+      
+            if (el) {
+
+              const yAxisLayout = ['soil_moisture_reading_1', 'soil_moistre_readings_2'].includes(key) ? {
+                range: [-5, 25],   // Custom range for those specific keys
+                tick0: -5,
+                dtick: 5,
+                fixedrange: true,
+              } : {
+                autorange: true,
+                fixedrange: true,
               };
-    
-              return subKeys.map((subKey) => {
-                const readings = filtered.map((item) => {
-                  const reading = item.obj.reading;
-                  return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
-                });
-    
-                const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
-    
-                return {
-                  parameter: `${subKey}`,
-                  label : subLabels[subKey],
-                  unit: label[subKey],
-                  data: zipped,
-                };
-              });
+              
+              Plotly.newPlot(
+                divId,
+                [{
+                  x,
+                  y,
+                  type: 'scatter',
+                  mode: 'lines+markers',
+                  marker: { color: '#00A877', size: 6 },
+                  hovertemplate: `<span>Time:</span> %{x}<br><span>Value:</span> %{y}<extra></extra>
+                `
+                }],
+                {
+                  title: { text: label, font: { size: 16 , weight:700} },
+                  dragmode: 'pan',
+                  xaxis: { title: { text: 'Timestamp' }, type: 'date', fixedrange: false },
+                  yaxis: yAxisLayout,
+                  // margin: { t: 40 },
+                  margin: { t: 38, b: 53, r: 35, l: 30 },
+                },
+                {
+                  responsive: true,
+                  displaylogo: false,
+                  modeBarButtonsToRemove: [
+                    'zoomIn2d', 'autoScale2d', 'lasso2d', 'select2d', 'toImage'
+                  ],
+                }
+              );
             } else {
-              const readings = filtered.map((item) => {
-                const reading = item.obj.reading;
-                return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
-              });
+              console.warn(`Element ${divId} not found`);
+            }
+          });
+        }, 0);
+      
+        return () => clearTimeout(timeout);
+      }, [chartData, selectedCategory]);
+
+      const handleZoomRange = (days: number) => {
+        setActiveButtonRange(days)
+        const now = new Date();
+      
+        // Adjust to IST (UTC+5:30)
+        const istOffsetMs = 5.5 * 60 * 60 * 1000;
+        const end = new Date(now.getTime() + istOffsetMs);
+        const start = new Date(end.getTime() - days * 24 * 60 * 60 * 1000);
+      
+        fullChartData.forEach(({ key }) => {
+          const divId = `chart-${key}-plot`;
+          const div = document.getElementById(divId);
+      
+          if (div) {
+            Plotly.relayout(divId, {
+              'xaxis.range': [start.toISOString(), end.toISOString()],
+            }).catch(err => {
+              console.error(`Plotly relayout failed for ${divId}`, err);
+            });
+          } else {
+            console.warn(`Chart container '${divId}' not found.`);
+          }
+        });
+      };
+      
+
+  const handleDownload1 = () => {
+    const from = dateFrom?.format('DD/MM/YYYY');
+        const to = dateTo?.format('DD/MM/YYYY');
+    if (!chartData || chartData.length === 0) {
+      alert('No data available');
+      return;
+    }
+
+    const timestamps = chartData[0].x;
+    const headers = ['Timestamp', ...chartData.map(d => d.label)];
+
+    const rows = timestamps.map((timestamp, idx) => {
+      const row = [timestamp];
+      for (const sensor of chartData) {
+        row.push(sensor.y[idx] !== undefined ? sensor.y[idx].toString() : '');
+      }
+      return row;
+    });
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${farmId}_${from}_${to}.csv`);
+    link.click();
+  };
+      
+      
+
+  // useEffect(() => {
+  //   const fetchAll = async () => {
+  //     const promises = Object.keys(headers).flatMap((key) => {
+  //       return (async () => {
+  //         try {
+  //           let farm_id = farmId
+  //           let response
+  //           if(farm_id == 539 && (key == "leaf_wetness_readings" ||  key == "soil_humidity_readings")){
+  //             farm_id = 538
+  //              response = await axios.get<{ result: ReadingData[] }>(
+  //               `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
+  //             );
+  //           }
+  //           else{
+  //              response = await axios.get<{ result: ReadingData[] }>(
+  //               `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${key}`
+  //             );
+  //           }
+            
     
-              const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+  //           const filtered = response.data.result.filter((item) => {
+  //             const reading = item.obj.reading;
+  //             if (typeof reading === "object") return true;
+  //             return reading <= range[key][1] && reading >= range[key][0];
+  //           });
+    
+  //           const timestamps = filtered.map((item) => {
+  //             const input = item.obj.timestamp || "";
+  //             const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
+  //             return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf() + 19800000;
+  //           });
+    
+            
+  //           if (key === "npk_readings") {
+  //             const subKeys = ["N", "P", "K"];
+  //             const subLabels : any = {
+  //               N: "Nitrogen",
+  //               P: "Phosphorus",
+  //               K: "Potassium",
+  //             };
+
+  //             const label : any = {
+  //               N: "mg/kg",
+  //               P: "mg/kg",
+  //               K: "mg/kg",
+  //             };
+    
+  //             return subKeys.map((subKey) => {
+  //               const readings = filtered.map((item) => {
+  //                 const reading = item.obj.reading;
+  //                 return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
+  //               });
+    
+  //               const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    
+  //               return {
+  //                 parameter: `${subKey}_readings`,
+  //                 label : subLabels[subKey],
+  //                 unit: label[subKey],
+  //                 data: zipped,
+  //               };
+  //             });
+  //           }
+  //           else if (key === "leaf_wetness_readings") {
+  //             const subKeys = ["leaf_humi", "leaf_temp"];
+  //             const subLabels : any = {
+  //               leaf_humi: "Leaf Wetness",
+  //               leaf_temp: "Canopy Temperature",
+               
+  //             };
+
+  //             const label : any = {
+  //               leaf_humi: "%RH",
+  //               leaf_temp: "°C",
+  //             };
+    
+  //             return subKeys.map((subKey) => {
+  //               const readings = filtered.map((item) => {
+  //                 const reading = item.obj.reading;
+  //                 return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
+  //               });
+    
+  //               const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    
+  //               return {
+  //                 parameter: `${subKey}`,
+  //                 label : subLabels[subKey],
+  //                 unit: label[subKey],
+  //                 data: zipped,
+  //               };
+  //             });
+  //           } else {
+  //             const readings = filtered.map((item) => {
+  //               const reading = item.obj.reading;
+  //               return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
+  //             });
+    
+  //             const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
 
               
-              return {
-                parameter: key,
-                label: headers[key],
-                unit: label[key],
-                data: zipped,
-              };
-            }
-          } catch (err) {
-            console.error(`Failed fetching ${key}:`, err);
-            return null;
-          }
-        })();
-      });
+  //             return {
+  //               parameter: key,
+  //               label: headers[key],
+  //               unit: label[key],
+  //               data: zipped,
+  //             };
+  //           }
+  //         } catch (err) {
+  //           console.error(`Failed fetching ${key}:`, err);
+  //           return null;
+  //         }
+  //       })();
+  //     });
       
-      const results = await Promise.all(promises);
+  //     const results = await Promise.all(promises);
       
     
-      const flattenedResults = results.flat().filter(Boolean) as typeof charts;
-      console.log(flattenedResults)
-      setCharts(flattenedResults);
-    };
+  //     const flattenedResults = results.flat().filter(Boolean) as typeof charts;
+  //     console.log(flattenedResults)
+  //     setCharts(flattenedResults);
+  //   };
     
     
-    fetchAll();
-  }, []);
+  //   fetchAll();
+  // }, []);
 
-  const updateData = (timeline: string) => {
-    setSelectedTimeline(timeline); // update timeline state
-    console.log(timeline)
+  // const updateData = (timeline: string) => {
+  //   setSelectedTimeline(timeline); // update timeline state
+  //   console.log(timeline)
 
-    switch (timeline) {
-      case "one_day":
-         let a = new Date();
-         let b = new Date();
-        b.setDate(a.getDate() - 1);
-        setZoomRange([b.valueOf()+18000000, a.valueOf()+19800000]);
+  //   switch (timeline) {
+  //     case "one_day":
+  //        let a = new Date();
+  //        let b = new Date();
+  //       b.setDate(a.getDate() - 1);
+  //       setZoomRange([b.valueOf()+18000000, a.valueOf()+19800000]);
 
-        break;    
-      case "one_week":
-        let c = new Date();
-        let d = new Date();
-        d.setDate(c.getDate() - 7);
-        setZoomRange([d.valueOf(), c.valueOf()+19800000]);
-        break;
+  //       break;    
+  //     case "one_week":
+  //       let c = new Date();
+  //       let d = new Date();
+  //       d.setDate(c.getDate() - 7);
+  //       setZoomRange([d.valueOf(), c.valueOf()+19800000]);
+  //       break;
 
-        case "one_month":
-        let e = new Date();
-        let f = new Date();
-        f.setDate(e.getDate() - 30);
-        setZoomRange([f.valueOf(), e.valueOf()+19800000]);
-        break;
+  //       case "one_month":
+  //       let e = new Date();
+  //       let f = new Date();
+  //       f.setDate(e.getDate() - 30);
+  //       setZoomRange([f.valueOf(), e.valueOf()+19800000]);
+  //       break;
 
-      default:
-        break;
-    }
-  };
+  //     default:
+  //       break;
+  //   }
+  // };
 
 
 
@@ -943,141 +1271,141 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
     
       };
 
-      const handleCustomData = async() => { 
-        setLoading(true)
-        console.log(dateFrom, dateTo)
-        const start =  dateFrom?.format('YYYY/MM/DD')
-        const end =  dateTo?.format('YYYY/MM/DD')
-        const promises = Object.keys(headers).map(async (key) => {
-          try {
-            let farm_id = farmId
-            let response
-            if(farm_id == 539 && (key == "leaf_wetness_readings" ||  key == "soil_humidity_readings")){
-              farm_id = 538
-               response = await axios.get<{ result: ReadingData[] }>(
-                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farm_id}&parameter=${key}`
-              );
-            }
-            else{
-               response = await axios.get<{ result: ReadingData[] }>(
-                `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farm_id}&parameter=${key}`
-              );
-            }
+    //   const handleCustomData = async() => { 
+    //     setLoading(true)
+    //     console.log(dateFrom, dateTo)
+    //     const start =  dateFrom?.format('YYYY/MM/DD')
+    //     const end =  dateTo?.format('YYYY/MM/DD')
+    //     const promises = Object.keys(headers).map(async (key) => {
+    //       try {
+    //         let farm_id = farmId
+    //         let response
+    //         if(farm_id == 539 && (key == "leaf_wetness_readings" ||  key == "soil_humidity_readings")){
+    //           farm_id = 538
+    //            response = await axios.get<{ result: ReadingData[] }>(
+    //             `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farm_id}&parameter=${key}`
+    //           );
+    //         }
+    //         else{
+    //            response = await axios.get<{ result: ReadingData[] }>(
+    //             `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farm_id}&parameter=${key}`
+    //           );
+    //         }
       
-            const filtered = response.data.result.filter((item) => {
-              const reading = item.obj.reading;
-              if (typeof reading === "object") return true;
-              return reading <= range[key][1] && reading >= range[key][0];
-            });
+    //         const filtered = response.data.result.filter((item) => {
+    //           const reading = item.obj.reading;
+    //           if (typeof reading === "object") return true;
+    //           return reading <= range[key][1] && reading >= range[key][0];
+    //         });
       
       
-            const timestamps = filtered.map((item) => {
-              const input = item.obj.timestamp || "";
-              const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
-              return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf() + 19800000;
-            });
+    //         const timestamps = filtered.map((item) => {
+    //           const input = item.obj.timestamp || "";
+    //           const parsed = dayjs(input, "YYYY/MM/DD, hh:mm:ss A");
+    //           return isNaN(parsed.valueOf()) ? 0 : parsed.valueOf() + 19800000;
+    //         });
 
-            if (key === "npk_readings") {
-              const subKeys = ["N", "P", "K"];
-              const subLabels : any = {
-                N: "Nitrogen",
-                P: "Phosphorus",
-                K: "Potassium",
-              };
+    //         if (key === "npk_readings") {
+    //           const subKeys = ["N", "P", "K"];
+    //           const subLabels : any = {
+    //             N: "Nitrogen",
+    //             P: "Phosphorus",
+    //             K: "Potassium",
+    //           };
 
-              const label : any = {
-                N: "mg/kg",
-                P: "mg/kg",
-                K: "mg/kg",
-              };
+    //           const label : any = {
+    //             N: "mg/kg",
+    //             P: "mg/kg",
+    //             K: "mg/kg",
+    //           };
     
-              return subKeys.map((subKey) => {
-                const readings = filtered.map((item) => {
-                  const reading = item.obj.reading;
-                  return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
-                });
+    //           return subKeys.map((subKey) => {
+    //             const readings = filtered.map((item) => {
+    //               const reading = item.obj.reading;
+    //               return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
+    //             });
     
-                const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    //             const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
     
-                return {
-                  parameter: `${subKey}_readings`,
-                  label : subLabels[subKey],
-                  unit: label[subKey],
-                  data: zipped,
-                };
-              });
-            }
-            else if (key === "leaf_wetness_readings") {
-              const subKeys = ["leaf_humi", "leaf_temp"];
-              const subLabels : any = {
-                leaf_humi: "Leaf Wetness",
-                leaf_temp: "Canopy Temperature",
+    //             return {
+    //               parameter: `${subKey}_readings`,
+    //               label : subLabels[subKey],
+    //               unit: label[subKey],
+    //               data: zipped,
+    //             };
+    //           });
+    //         }
+    //         else if (key === "leaf_wetness_readings") {
+    //           const subKeys = ["leaf_humi", "leaf_temp"];
+    //           const subLabels : any = {
+    //             leaf_humi: "Leaf Wetness",
+    //             leaf_temp: "Canopy Temperature",
                
-              };
+    //           };
 
-              const label : any = {
-                leaf_humi: "%RH",
-                leaf_temp: "°C",
-              };
+    //           const label : any = {
+    //             leaf_humi: "%RH",
+    //             leaf_temp: "°C",
+    //           };
     
-              return subKeys.map((subKey) => {
-                const readings = filtered.map((item) => {
-                  const reading = item.obj.reading;
-                  return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
-                });
+    //           return subKeys.map((subKey) => {
+    //             const readings = filtered.map((item) => {
+    //               const reading = item.obj.reading;
+    //               return typeof reading === "object" ? reading[subKey] ?? 0 : reading;
+    //             });
     
-                const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    //             const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
     
-                return {
-                  parameter: `${subKey}`,
-                  label : subLabels[subKey],
-                  unit: label[subKey],
-                  data: zipped,
-                };
-              });
-            }
-             else {
-              const readings = filtered.map((item) => {
-                const reading = item.obj.reading;
-                return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
-              });
+    //             return {
+    //               parameter: `${subKey}`,
+    //               label : subLabels[subKey],
+    //               unit: label[subKey],
+    //               data: zipped,
+    //             };
+    //           });
+    //         }
+    //          else {
+    //           const readings = filtered.map((item) => {
+    //             const reading = item.obj.reading;
+    //             return typeof reading === "object" ? reading["leaf_humi"] ?? 0 : reading;
+    //           });
       
-            const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
-            const start1 =  dateFrom?.format('YYYY/MM/DD, 00:00:00')
-            const end1 =  dateTo?.format('YYYY/MM/DD, 23:59:59')
-            const start2 = dateFrom?.startOf('day').valueOf();       // 00:00:00
-            const end2 = dateTo?.endOf('day').valueOf(); 
-            console.log(start2)
-            console.log(end2) 
+    //         const zipped: [number, number][] = timestamps.map((ts, i) => [ts, Number(readings[i])]);
+    //         const start1 =  dateFrom?.format('YYYY/MM/DD, 00:00:00')
+    //         const end1 =  dateTo?.format('YYYY/MM/DD, 23:59:59')
+    //         const start2 = dateFrom?.startOf('day').valueOf();       // 00:00:00
+    //         const end2 = dateTo?.endOf('day').valueOf(); 
+    //         console.log(start2)
+    //         console.log(end2) 
             
-            if (start2 !== undefined && end2 !== undefined) {
-              setZoomRange([start2+19800000, end2+19800000]);
-            }
-            return {
-              parameter: key,
-              label: headers[key],
-              unit: label[key],
-              data: zipped,
-            };
-          }
-          } catch (err) {
-            console.error(`Failed fetching ${key}:`, err);
-            setLoading(false)
-            return null;
-          }
-        });
+    //         if (start2 !== undefined && end2 !== undefined) {
+    //           setZoomRange([start2+19800000, end2+19800000]);
+    //         }
+    //         return {
+    //           parameter: key,
+    //           label: headers[key],
+    //           unit: label[key],
+    //           data: zipped,
+    //         };
+    //       }
+    //       } catch (err) {
+    //         console.error(`Failed fetching ${key}:`, err);
+    //         setLoading(false)
+    //         return null;
+    //       }
+    //     });
         
-        const results = await Promise.all(promises);
-        const flattenedResults = results.flat().filter(Boolean) as typeof charts;
-        console.log(flattenedResults)
-        setCharts(flattenedResults);
-        setTimeout(() => {
-          scrollToDiv4();
-        }, 100);
-        setLoading(false)
+    //     const results = await Promise.all(promises);
+    //     const flattenedResults = results.flat().filter(Boolean) as typeof charts;
+    //     console.log(flattenedResults)
+    //     setCharts(flattenedResults);
+    //     setTimeout(() => {
+    //       scrollToDiv4();
+    //     }, 100);
+    //     setLoading(false)
        
    
-     };
+    //  };
 
 
       const handleClick = (buttonLabel: string) => {
@@ -1167,7 +1495,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
           console.log("1", matchedStage)
           console.log(res?.data?.result?.crops[0]?.dayCompleted)
           const dayCompleted = res?.data?.result?.crops[0]?.dayCompleted/7
-          let whole1 = Math.floor(dayCompleted);
+          let whole1 = Math.floor(dayCompleted)+1;
           const result = matchedStage?.tasks.find((item:Task) => item?.months.includes(whole1.toString()));
           setCalendar(result)
           console.log(result)
@@ -1311,6 +1639,35 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
     return <Loader/>; 
   }
   
+  const downloadNDVI = async() => {
+    setIsDownloadingNDVI(true);
+    console.log("Download Clicked");
+        const link = document.createElement("a");
+        link.href = `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/download/${farmId}/NDVI`;
+        link.download = "document.pdf"; // specify the filename
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => {
+          setIsDownloadingNDVI(false);
+        }, 10000);
+    
+  }
+
+  const downloadNDMI = async() => {
+        setIsDownloadingNDMI(true);
+        console.log("Download Clicked");
+        const link = document.createElement("a");
+        link.href = `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/download/${farmId}/NDMI`;
+        link.download = "document.pdf"; // specify the filename
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => {
+          setIsDownloadingNDMI(false);
+        }, 10000);
+  }
+
   const downloadCSV = () => {
     if (!rangeData || rangeData.length === 0) return;
   
@@ -1376,17 +1733,17 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
 
   const handleDownload = () => {
     // Step 1: Collect all unique timestamps
-    const getFilteredSensorData = (data: SensorData[], zoomRange: [number, number] | null): SensorData[] => {
-      if (!zoomRange) return data;
+    // const getFilteredSensorData = (data: SensorData[], zoomRange: [number, number] | null): SensorData[] => {
+    //   if (!zoomRange) return data;
     
-      const [start, end] = zoomRange;
+    //   const [start, end] = zoomRange;
     
-      return charts.map(sensor => ({
-        ...sensor,
-        data: sensor.data.filter(([timestamp]) => timestamp >= start && timestamp <= end),
-      }));
-    };
-    const filteredData = getFilteredSensorData(charts, zoomRange)
+    //   return charts.map(sensor => ({
+    //     ...sensor,
+    //     data: sensor.data.filter(([timestamp]) => timestamp >= start && timestamp <= end),
+    //   }));
+    // };
+    const filteredData = charts
     
     const timestampMap: Record<number, Record<string, number>> = {};
 
@@ -1961,7 +2318,21 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                 <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, backgroundColor: 'white'}}>
                   <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
                       <Typography sx={{padding:1}} variant="h5">Vegetation maps</Typography>
-                           
+                      <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDVI}>
+                      {isDownloadingNDVI ? (
+                          <>
+                            <CircularProgress size={20} sx={{ color: 'white', mr: 1 }} />
+                          
+                          </>
+                        ) : (
+                          <img
+                            src="/assets/material-symbols_download-rounded.svg"
+                            alt="Download CSV"
+                            style={{ height: 20 }}
+                          />
+                        )}
+                        </Button>
+                         
                   </Grid> 
                   <Grid >
                       {imageUrlNdvi ? (
@@ -1978,6 +2349,20 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                 <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1,  backgroundColor: 'white'}} >
                 <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
                     <Typography sx={{padding:1}} variant="h5">Moisture maps</Typography>
+                    <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDMI}>
+                    {isDownloadingNDMI ? (
+                        <>
+                          <CircularProgress size={20} sx={{ color: 'white', mr: 1 }} />
+                          
+                        </>
+                      ) : (
+                        <img
+                          src="/assets/material-symbols_download-rounded.svg"
+                          alt="Download CSV"
+                          style={{ height: 20 }}
+                        />
+                      )}
+                        </Button>
             
                 </Grid> 
                 <Grid sx={{ width: '100%'}}>
@@ -2189,34 +2574,36 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                               className="toolbar"
                               style={{ marginBottom: 20, display: "flex", gap: 10 }}
                             >
-                              {["one_day", "one_week", "one_month"].map((key) => (
-                                <button
-                                  key={key}
-                                  id={key}
-                                  onClick={() => {
-                                    updateData(key);
-                                    console.log(key);
-                                  }}
-                                  
-                                  style={{
-                                    padding: "6px 12px",
-                                    cursor: "pointer",
-                                    backgroundColor: selectedTimeline === key ? "#00A9AC" : "#eee",
-                                    color: selectedTimeline === key ? "white" : "black",
-                                    border: "none",
-                                    borderRadius: 4,
-                                  }}
-                                >
-                                  {key === "one_day"
-                                    ? "1D"
-                                    : key === "one_week"
-                                    ? "1W"
-                                    : key === "one_month"
-                                    ? "1M"
-                                    : key.toUpperCase()}
-                                </button>
-                              ))}
+                        
                             <Box sx={{display:'flex'}}>
+                            <Button
+                            onClick={() => handleZoomRange(1)}
+                            style={{
+                              marginRight: '10px',
+                              backgroundColor: activeButtonRange==1? '#00A9AC' : 'white',
+
+                              color:activeButtonRange==1? '#fff': 'black',
+                              padding: '8px 12px',
+                              borderRadius: "10px",
+                                fontWeight: "bold",
+                                border: "2px solid #00A9AC",
+                            }}
+                          >
+                            1 Day
+                          </Button>
+                          <Button
+                            onClick={() => handleZoomRange(7)}
+                            style={{
+                              backgroundColor: activeButtonRange==7? '#00A9AC' : 'white',
+                              color: activeButtonRange==7?'#fff':'black',
+                              padding: '8px 12px',
+                              borderRadius: "10px",
+                                fontWeight: "bold",
+                                border: "2px solid #00A9AC",
+                            }}
+                          >
+                            1 Week
+                          </Button>
                             <Button
                               variant="contained"
                               onClick={handleCustomClick}
@@ -2271,26 +2658,28 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                                     </LocalizationProvider>
                                   </Grid>
 
-                                  <Button sx={{backgroundColor:'#00A9AC', color:'white', height:'40px'}} onClick={handleCustomData} >
+                                  <Button sx={{backgroundColor:'#00A9AC', color:'white', height:'40px'}} onClick={customDate} >
                                             Search
                                   </Button>
 
-              
-
-                              </Box>}
-                              <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px', marginLeft:'10px' }} onClick={handleDownload}>
+                                  <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px', marginLeft:'10px' }} onClick={handleDownload1}>
                                   <img 
                                     src="/assets/material-symbols_download-rounded.svg" 
                                     alt="Download CSV" 
                                     style={{ height: 20 }} 
                                   />
                                 </Button>
+
+              
+
+                              </Box>}
+                              
               
                             </Box>
                                         </div>
                             
                       
-                            <div style={{ padding: "20px" }}>
+                            {/* <div style={{ padding: "20px" }}>
                             {charts
                 .filter(({ parameter }) => selectedCategory.includes(parameter))
                 .map(({ parameter, label: chartLabel,unit, data }) => {
@@ -2319,15 +2708,15 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                                   },
                                   colors: ['#00A877'],
                                   dataLabels: { enabled: false },
-                                  // markers: {
-                                  //   size: 4,
-                                  //   colors: ['#00A877'],
-                                  //   strokeColors: '#fff',
-                                  //   strokeWidth: 2,
-                                  //   hover: {
-                                  //     size: 6,
-                                  //   },
-                                  // },
+                                  markers: {
+                                    size: 0,
+                                    colors: ['#00A877'],
+                                    strokeColors: '#fff',
+                                    strokeWidth: 2,
+                                    hover: {
+                                      size: 6,
+                                    },
+                                  },
                                   
                                   xaxis: {
                                     type: "datetime",
@@ -2376,7 +2765,19 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
                                   </div>
                                 );
                               })}
+                            </div> */}
+
+                            <div style={{ padding: '20px' }}>
+                          {fullChartData
+                          .filter(({ key }) => selectedCategory.includes(key))
+                          .map(({ key, label }) => (
+                            console.log(key),
+                            <div key={key} style={{ marginBottom: '20px' }}>
+                              {/* <h3>{label}</h3> */}
+                              <div id={`chart-${key}-plot`} style={{ width: '100%', height: '400px' }} />
                             </div>
+                          ))}
+                        </div>
                           
             </Box>
              

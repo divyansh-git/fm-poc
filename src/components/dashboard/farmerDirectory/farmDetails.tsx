@@ -905,6 +905,8 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       
 
   const handleDownload1 = () => {
+    const from = dateFrom?.format('DD/MM/YYYY');
+        const to = dateTo?.format('DD/MM/YYYY');
     if (!chartData || chartData.length === 0) {
       alert('No data available');
       return;
@@ -931,7 +933,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `${farmId}.csv`);
+    link.setAttribute('download', `${farmId}_${from}_${to}.csv`);
     link.click();
   };
       
@@ -1493,7 +1495,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           console.log("1", matchedStage)
           console.log(res?.data?.result?.crops[0]?.dayCompleted)
           const dayCompleted = res?.data?.result?.crops[0]?.dayCompleted/7
-          let whole1 = Math.floor(dayCompleted);
+          let whole1 = Math.floor(dayCompleted)+1;
           const result = matchedStage?.tasks.find((item:Task) => item?.months.includes(whole1.toString()));
           setCalendar(result)
           console.log(result)

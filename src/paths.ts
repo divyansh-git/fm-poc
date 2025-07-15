@@ -1,3 +1,4 @@
+import RtwsGrape from "./components/dashboard/rtwsGrape/rtwsGrape";
 
 export const paths = {
   home: '/',
@@ -17,6 +18,10 @@ export const paths = {
     FarmerDetails: '/dashboard/farmerDetails',
     ActivateWeatherStation: '/dashboard/ActivateWeatherStation',
     IrrigationNotifications: '/dashboard/IrrigationNotification',
+    RtwsGrape: {
+      RtwsGrapeTerminal: '/dashboard/rtwsGrape',
+      RtwsGrapeTracking: '/dashboard/rtwsGrapeTracking',
+    },
     graph:'/dashboard/graph',
     cropCalendar: {
       cropCalendarShort: '/dashboard/cropCalendar/cropCalendarShort',

@@ -344,7 +344,7 @@ export const FarmerDirectory: React.FC = () => {
         <Table stickyHeader>
           <TableHead>
             <TableRow sx={{ zIndex: 2, position: 'sticky', top: 0, backgroundColor: 'white' }}>
-              <TableCell />
+              <TableCell/>
               <TableCell sx={{textAlign:'center'}}>User ID</TableCell>
               <TableCell>Name</TableCell>
               <TableCell sx={{textAlign:'center'}}>Age</TableCell>
@@ -353,17 +353,15 @@ export const FarmerDirectory: React.FC = () => {
               <TableCell sx={{textAlign:'center'}}>Gender</TableCell>
               <TableCell sx={{textAlign:'center'}}>WhatsApp</TableCell>
               <TableCell sx={{textAlign:'center'}}>Total Farms</TableCell>
-              <TableCell sx={{textAlign:'center'}}>Total Area (Acre)</TableCell> {/* New Total Area Column */}
+              <TableCell sx={{textAlign:'center'}}>Total Area (Acre)</TableCell> 
               <TableCell sx={{minWidth:'120px', textAlign:'center'}}>Registration Date</TableCell>
               <TableCell sx={{textAlign:'center'}}>Details</TableCell>
-
             </TableRow>
           </TableHead>
           <TableBody>
             {FarmerDirectory.map((e) => {
               // Calculate the total area for this farmer by summing up the area of their farms
               const totalArea = e.farms.reduce((sum, farm) => sum + (farm.area || 0), 0);
-      
               return (
                 <React.Fragment key={e.user_id}>
                   <TableRow >
@@ -384,21 +382,18 @@ export const FarmerDirectory: React.FC = () => {
                     <TableCell sx={{textAlign:'center'}}>{e.phone_number}</TableCell>
                     <TableCell sx={{textAlign:'center'}}>{e.user_gender}</TableCell>
                     <TableCell sx={{textAlign:'center'}}>{e.user_whatsapp ? 'yes' : 'No'}</TableCell>
-
                     <TableCell sx={{textAlign:'center'}}>{e.farms.length}</TableCell>
-                    <TableCell sx={{textAlign:'center'}}>{totalArea.toFixed(2)}</TableCell> {/* Display Total Area */}
+                    <TableCell sx={{textAlign:'center'}}>{totalArea.toFixed(2)}</TableCell>
                     <TableCell sx={{textAlign:'center'}}>{dayjs(e.user_created_at).format('DD-MM-YYYY')}</TableCell>
                     <TableCell sx={{textAlign:'center'}}> 
                       <Button
                       sx={{backgroundColor:'#00A9AC'}}
-                      
                         onClick={() => {
                           router.push(`/dashboard/farmerDetails/${e?.user_id}`);
                         }}
                         variant="contained"
                          size="small"
                         startIcon={<ViewIcon />}
-                        
                       >
                         View
                       </Button>
@@ -419,7 +414,6 @@ export const FarmerDirectory: React.FC = () => {
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Farm name</TableCell>
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Current crop</TableCell>
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Variety</TableCell>
-                                {/* <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Crop stage</TableCell> */}
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Days completed</TableCell>
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Sowing date</TableCell>
                                 <TableCell sx={{backgroundColor: '#69849f !important', color: 'white !important'}}>Area</TableCell>
@@ -441,27 +435,20 @@ export const FarmerDirectory: React.FC = () => {
                                         {openFarmRows[farm.farm_id] ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                                       </IconButton>
                                     </TableCell>
-                                    
                                     <TableCell>{farm.farm_id}</TableCell>
                                     <TableCell>{farm.farm_name}</TableCell>
                                     <TableCell>{farm.crop_name}</TableCell>
                                     <TableCell>{farm.variety}</TableCell>
-                              
-
-                                    {/* <TableCell>{farm.crop_stage}</TableCell> */}
                                     <TableCell>
                                       {farm.sowing_date != null
                                         ? dayjs().diff(dayjs(farm.sowing_date), "day")
                                         : dayjs().diff(dayjs(farm.initial_crop_stage_date), "day")} days
                                     </TableCell>
-
                                     <TableCell>{farm.sowing_date != null ? dayjs(farm.sowing_date).format('DD-MM-YYYY') : dayjs(farm.initial_crop_stage_date).format('DD-MM-YYYY')}</TableCell>
                                     <TableCell>{farm?.area?.toFixed(2)}</TableCell>
                                     <TableCell> {farm.farm_id != null && allDevice.includes(farm.farm_id) ? "Yes" : "No"}</TableCell>
-                                    <TableCell> {farm.farm_id != null && active.includes(farm.farm_id) ? "Active" : "Inactive"}</TableCell>
-                                                                    
+                                    <TableCell> {farm.farm_id != null && active.includes(farm.farm_id) ? "Active" : "Inactive"}</TableCell>                   
                                   </TableRow>
-      
                                   <TableRow>
                                     <TableCell colSpan={10} sx={{ paddingBottom: 0, paddingTop: 0 ,backgroundColor: '#b5e3ff'}}>
                                       <Collapse in={openFarmRows[farm.farm_id]} timeout="auto" unmountOnExit>
@@ -484,13 +471,11 @@ export const FarmerDirectory: React.FC = () => {
                                             </TableRow>
                                           </TableHead>
                                           <TableBody>
-                                            {/* If no crops, show a message */}
                                             {allCrops[`${farm?.farm_id}`]?.length === 0 ? (
                                               <TableRow>
                                                 <TableCell colSpan={4}>No crops available</TableCell>
                                               </TableRow>
                                             ) : (
-                                              // Map through the array of crops
                                               allCrops[`${farm?.farm_id}`]?.map((crop, index) => (
                                                 <TableRow key={index}>
                                                   <TableCell>{crop?.id}</TableCell>

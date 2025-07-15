@@ -50,5 +50,14 @@ export const navItems2 = [
       { key: 'scout-chilli', title: 'Crop Calendar (LT)', href: paths.dashboard.cropCalendar.cropCalendarLong, icon: 'chart-pie' },
       { key: 'scout-grape', title: 'Crop Calendar (ST)', href: paths.dashboard.cropCalendar.cropCalendarShort, icon: 'chart-pie' }
     ]
-  }
+  },
+  {
+    key: 'RtwsGrape',
+    title: 'RTWS Grape',
+    icon: 'chart-pie',
+    children: [
+      { key: 'scout-chilli', title: 'Terminal', href: paths.dashboard.RtwsGrape.RtwsGrapeTerminal, icon: 'chart-pie' },
+      { key: 'scout-grape', title: 'Tracking', href: paths.dashboard.RtwsGrape.RtwsGrapeTracking, icon: 'chart-pie' }
+    ]
+  },
 ] satisfies NavItemConfig[];

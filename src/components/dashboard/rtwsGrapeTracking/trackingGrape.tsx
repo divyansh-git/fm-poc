@@ -51,7 +51,7 @@ interface Alert{
     crop_id: string
     crop_name: string
     data_check: string
-    date: string
+    date: Date
     dcv: number[]
     disease_matrix_used: string
     disease_name: string
@@ -126,11 +126,70 @@ export const TrackingGrape: React.FC = () => {
     return <Loader />;
   }
 
+  const handleDownload = () => {
+    const farmID = watch('farmID');
+    if (!alertTable || alertTable.length === 0) return;
+
+    const headers = [
+      'ID',
+      'Crop ID',
+      'Crop Name',
+      'Alert Status',
+      'Date',
+      'DSV',
+      'DCV',
+      'Disease Name',
+      'Matrix Used',
+      'Parameters',
+      'data_check'
+    ];
+
+    const rows = alertTable?.map((alert:any) => {
+      const dateFormatted = new Date(alert.date).toLocaleDateString('en-GB');
+
+      const paramStr = Object.entries(alert.parameter_used || {})
+        .map(([key, val]) => `${key}: ${val}`)
+        .join('; ');
+
+        const dcvSum = alert.dcv?.reduce((sum: number, val: number) => sum + val, 0);
+
+      return [
+        alert.id,
+        alert.crop_id,
+        alert.crop_name,
+        alert.alert_status,
+        dateFormatted,
+        alert.dsv,
+        dcvSum,
+        alert.disease_name,
+        alert.disease_matrix_used,
+        paramStr,
+        alert.data_check
+        
+      ];
+    });
+
+    const csvContent = [headers, ...rows]
+      .map(row => row.map((val:any) => `"${String(val).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${farmID}-${new Date().toLocaleDateString('en-GB')}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <Box sx={{ padding: 2 }}>
 
-      <Grid sx={{marginTop:2, marginBottom:2}}
-      size={{ sm: 6, xs: 12 }}>
+      <Box sx={{display:'flex', gap:2}}>
+      <Grid sx={{marginBottom:2, width: '100px'}}>
         <Controller
             name="farmID"
             control={control}
@@ -153,6 +212,15 @@ export const TrackingGrape: React.FC = () => {
             />
 
       </Grid>
+
+      <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px', marginLeft:'10px',marginTop:'8px' }} onClick={handleDownload}>
+                                        <img 
+                                          src="/assets/material-symbols_download-rounded.svg" 
+                                          alt="Download CSV" 
+                                          style={{ height: 20 }} 
+                                        />
+                                      </Button>
+      </Box>
 
       <Card sx={{ overflow: 'scroll', height: '78vh' }}>
         <Divider />
@@ -180,7 +248,9 @@ export const TrackingGrape: React.FC = () => {
 
           {alertTable.map((alert) => (
                   <TableRow sx={{zIndex:1}} key={alert.id}>
-                    <TableCell>{alert.date}</TableCell>
+                    <TableCell>
+                      {new Date(alert.date).toLocaleDateString('en-GB')}
+                    </TableCell>
                     <TableCell>{alert.disease_name}</TableCell>
                     <TableCell>{alert.dsv}</TableCell>
                     <TableCell>
@@ -196,7 +266,14 @@ export const TrackingGrape: React.FC = () => {
                             <ul style={{ paddingLeft: '1.2em', margin: 0 }}>
                             {Object.entries(alert.parameter_used).map(([key, value]) => (
                                 <li key={key}>
-                                <strong>{key}</strong>: {String(value)}
+                                  {key === 'end_time'|| key === 'start_time' ? (
+                                      <>
+                                        <strong>{key}</strong>: {String(value)}
+                                      </>
+                                    ) : <>
+                                    <strong>{key}</strong>: {parseFloat(value).toFixed(2)}
+                                    </>}
+                                
                                 </li>
                             ))}
                             </ul>
@@ -210,6 +287,8 @@ export const TrackingGrape: React.FC = () => {
           </TableBody>
         </Table>
       </Card>
+
+
     </Box>
   );
 };

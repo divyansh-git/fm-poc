@@ -833,7 +833,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             if (el) {
 
               const yAxisLayout = ['soil_moisture_reading_1', 'soil_moistre_readings_2'].includes(key) ? {
-                range: [-5, 25],   // Custom range for those specific keys
+                range: [-5],   // Custom range for those specific keys
                 tick0: -5,
                 dtick: 5,
                 fixedrange: true,

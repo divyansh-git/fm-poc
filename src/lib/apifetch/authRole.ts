@@ -2,6 +2,7 @@
 import axios from 'axios';
 import { useRouter } from 'next/navigation'; // Using the correct import for Next.js 13 App Router
 import { useEffect } from 'react';
+import apiClient from '../auth/apiClient';
 
 // Define the function that performs the authorization check
 export const checkAdminAccess = async (): Promise<string | true> => {
@@ -12,7 +13,7 @@ export const checkAdminAccess = async (): Promise<string | true> => {
   }
 
   try {
-    const response = await axios.get('https://fdcserver.escortskubota.com/fdc/authenticate/roleAuth', {
+    const response = await apiClient.get('https://fdcserver.escortskubota.com/fdc/authenticate/roleAuth', {
       headers: { Authorization: `Bearer ${token}` },
     });
 

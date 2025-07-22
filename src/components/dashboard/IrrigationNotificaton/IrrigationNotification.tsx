@@ -10,6 +10,7 @@ import { object, z as zod } from 'zod';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from "@mui/x-date-pickers";
+import apiClient from "@/lib/auth/apiClient";
 
 interface Irrigation {
     farm_id: string;
@@ -56,10 +57,11 @@ export default function IrrigationNotifications()
 
   useEffect(() => {
     const fetchData = async () => {
-       await axios
+      const authToken = localStorage.getItem('authToken');
+       await apiClient
         .get("https://fdcserver.escortskubota.com/admin/notificationsAdmin/irrigation-notification/", {
           headers: {
-            Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`,
+            Authorization: `Bearer ${authToken}`,
           },
         })
         .then((response) => {

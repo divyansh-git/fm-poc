@@ -17,6 +17,7 @@ import { deleteStageST, saveDuplicateCropName, saveDuplicateDate, saveStageST, u
 import { Loader } from '@/components/loader/laoder';
 import { Grid } from '@mui/system';
 import { v4 as uuidv4 } from 'uuid';
+import apiClient from '@/lib/auth/apiClient';
 
 interface CropList {
   crop_name: string;
@@ -114,7 +115,7 @@ export const CropCalenderShort: React.FC = () => {
         const selectedCrop = watch('currentCrop');
         console.log(selectedCrop)
         if (selectedCrop) {
-        await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${selectedCrop}`)
+        await apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${selectedCrop}`)
             .then(res => {
                 setIsLoading(false)
                 const allIds = res?.data?.result?.map((item:any) => item.id);
@@ -138,7 +139,7 @@ export const CropCalenderShort: React.FC = () => {
         console.log(selectedCrop)
         if (selectedCrop && type && planting_type) {
           console.log("in")
-        await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${selectedCrop}/${type}/${planting_type}`)
+        await apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${selectedCrop}/${type}/${planting_type}`)
             .then(res => {
               console.log(res)
                 setIsLoading(false)
@@ -156,7 +157,7 @@ export const CropCalenderShort: React.FC = () => {
   }
 
   const fetchCropList = async() => {
-    axios.get("https://fdcserver.escortskubota.com/cropcalendar/list")
+    apiClient.get("https://fdcserver.escortskubota.com/cropcalendar/list")
     .then(res => {
       if (res?.data?.success) {
         setIsLoading(false)
@@ -183,7 +184,7 @@ export const CropCalenderShort: React.FC = () => {
   useEffect(() => {
     setIsLoading(true)
     const crop = watch('currentCrop')
-    axios.get(`https://fdcserver.escortskubota.com/cropcalendar/Typelist/${crop}`)
+    apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/Typelist/${crop}`)
     .then(res => {
       console.log(res)
       if (res?.data?.success) {
@@ -203,7 +204,7 @@ export const CropCalenderShort: React.FC = () => {
     useEffect(() => {
       const crop = watch('currentCrop')
       const type = watch('type')
-    axios.get(`https://fdcserver.escortskubota.com/cropCalendar/PlantingTypelist/${crop}/${type}`)
+    apiClient.get(`https://fdcserver.escortskubota.com/cropCalendar/PlantingTypelist/${crop}/${type}`)
     .then(res => {
       if (res?.data?.success) {
         setIsLoading(false)

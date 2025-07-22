@@ -19,6 +19,7 @@ import { fetchScoutingDataById } from '@/lib/apifetch/scoutingchilli';
 import { fetchAllFieldActivity } from '@/lib/apifetch/farmactivitychilli';
 import { Avatar, Badge} from '@mui/material';
 import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
+import apiClient from '@/lib/auth/apiClient';
 
 type DiseaseData = {
   [key: string]: number; 
@@ -185,10 +186,10 @@ const MyBarChartComponent = () => {
             
             
             
-            try{
-                const landData = await axios.get(`https://fdcserver.escortskubota.com/admin/farmer/farmNoWS/${farm_id}`, {
+            try{const authToken = localStorage.getItem('authToken');
+                const landData = await apiClient.get(`https://fdcserver.escortskubota.com/admin/farmer/farmNoWS/${farm_id}`, {
                   headers: {
-                    'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`
+                    'Authorization': `Bearer ${authToken}`
                   }
                 })
                 const response = await fetchCropById(farmid);
@@ -273,7 +274,7 @@ const MyBarChartComponent = () => {
         
         const getNdvi = async() =>{
           try{
-            const ndvi =  await axios.get(
+            const ndvi =  await apiClient.get(
               `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/report/${farm_id}/ndvi`,
               {
                 responseType: "blob",
@@ -298,7 +299,7 @@ const MyBarChartComponent = () => {
 
         const getNdmi = async() =>{
           try{
-            const ndmi =  await axios.get(
+            const ndmi =  await apiClient.get(
               `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/report/${farm_id}/ndmi`,
               {
                 responseType: "blob",
@@ -324,7 +325,7 @@ const MyBarChartComponent = () => {
 
         const getAvgNdvi = async() => {
           try{
-            const avgNdvi = await axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farm_id}&farmName=${farmName}&index=NDVI`)
+            const avgNdvi = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farm_id}&farmName=${farmName}&index=NDVI`)
             console.log(avgNdvi)
             const arrayOfAvg = avgNdvi.data.avg_index_values;
             const newAvgNdvi = arrayOfAvg.flat();
@@ -340,7 +341,7 @@ const MyBarChartComponent = () => {
 
         const getAvgNdmi = async() => {
           try{
-            const avgNdmi = await axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farm_id}&farmName=${farmName}&index=NDMI`)
+            const avgNdmi = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farm_id}&farmName=${farmName}&index=NDMI`)
             console.log(avgNdmi)
             const arrayOfAvg = avgNdmi.data.avg_index_values;
             const newAvgNdmi = arrayOfAvg.flat();

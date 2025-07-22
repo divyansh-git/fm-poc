@@ -1,11 +1,12 @@
 
-import  axios from "axios";
+
 import { Values } from "@/components/dashboard/cropRegister/registerCrop";
 import { SaveCropResponse,FetchCropTypeResponse } from "@/types/crop";
+import apiClient from "../auth/apiClient";
 
 export const fetchcrops = async () => {
     const authToken=localStorage.getItem('authToken')
-    const res = await axios.get(`https://fdcserver.escortskubota.com/fdc/dropdown/crops`,{
+    const res = await apiClient.get(`https://fdcserver.escortskubota.com/fdc/dropdown/crops`,{
       headers:{
         'Authorization':`bearer ${authToken}`
       }
@@ -16,7 +17,7 @@ export const fetchcrops = async () => {
   
   export const fetchvariety = async (crop: string) => {
     const authToken=localStorage.getItem('authToken')
-    const res = await axios.get(`https://fdcserver.escortskubota.com/fdc/dropdown/variety/${crop}`,{
+    const res = await apiClient.get(`https://fdcserver.escortskubota.com/fdc/dropdown/variety/${crop}`,{
       headers:{
         'Authorization':`bearer ${authToken}`
       }
@@ -28,7 +29,7 @@ export const fetchcrops = async () => {
   export const saveCrop = async (data: Values):Promise<SaveCropResponse> => {
     const authToken=localStorage.getItem('authToken')
     console.log(data);
-    const res = await axios.post(`https://fdcserver.escortskubota.com/fdc/crop`, {
+    const res = await apiClient.post(`https://fdcserver.escortskubota.com/fdc/crop`, {
       farmer_id: data?.currentFarmer,
       farm_id: data?.currentFarm,
       crop_name: data?.crop,
@@ -56,7 +57,7 @@ export const fetchcrops = async () => {
   export const fetchCrops = async () => {
     const authToken=localStorage.getItem('authToken')
     try{
-      const res = await axios.get(`https://fdcserver.escortskubota.com/fdc/crop`,{
+      const res = await apiClient.get(`https://fdcserver.escortskubota.com/fdc/crop`,{
         headers:{
           'Authorization':`bearer ${authToken}`
         }
@@ -72,7 +73,7 @@ export const fetchcrops = async () => {
 
   export const fetchCropById = async (farm_id:number)=> {
     const authToken=localStorage.getItem('authToken')
-      const res = await axios.get(`https://fdcserver.escortskubota.com/fdc/crop/${farm_id}`,{
+      const res = await apiClient.get(`https://fdcserver.escortskubota.com/fdc/crop/${farm_id}`,{
         headers:{
           'Authorization':`bearer ${authToken}`
         }
@@ -84,7 +85,7 @@ export const fetchcrops = async () => {
 
   export const fetchCropType=async(crop_id:number):Promise<FetchCropTypeResponse>=>{
     const authToken=localStorage.getItem('authToken');
-      const res = await axios.get(`https://fdcserver.escortskubota.com/fdc/crop/cropType/${crop_id}`,{
+      const res = await apiClient.get(`https://fdcserver.escortskubota.com/fdc/crop/cropType/${crop_id}`,{
         headers:{
           'Authorization':`bearer ${authToken}`
         }

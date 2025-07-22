@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import Plotly from 'plotly.js-dist-min';
 import axios from 'axios';
+import apiClient from '@/lib/auth/apiClient';
 
 type HeadersType = {
   [key: string]: string;
@@ -44,7 +45,7 @@ const PlotlyChart: React.FC = () => {
 
       for (const key in headers) {
         try {
-          const resp = await axios.get(
+          const resp = await apiClient.get(
             `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=539&parameter=${key}`
           );
 

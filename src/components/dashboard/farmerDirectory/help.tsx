@@ -47,6 +47,7 @@ import {LatLngTuple } from 'leaflet';
 import 'leaflet/dist/leaflet.css';  
 import { start } from "repl";
 import download from '../../../../public/assets/material-symbols_download-rounded.svg'
+import apiClient from "@/lib/auth/apiClient";
 
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
 // const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
@@ -434,7 +435,7 @@ export type Values = zod.infer<typeof schema>;
     const startDate = dayjs().subtract(1, 'day').format('YYYY/MM/DD');
   
     try {
-      const oneDayResult = await axios.get<{ result: ReadingData[] }>(
+      const oneDayResult = await apiClient.get<{ result: ReadingData[] }>(
         `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${Parameter}`
       );
   
@@ -542,7 +543,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     const endDate = dayjs().format('YYYY/MM/DD');
     const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
   
-    const oneWeekData = await axios.get<{ result: ReadingData[] }>(
+    const oneWeekData = await apiClient.get<{ result: ReadingData[] }>(
         `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
     );
     console.log("zzz", Parameter, oneWeekData.data.result);
@@ -621,7 +622,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
     setData(initialData);
     const getNdvi = async() =>{
       try{
-        const ndvi =  await axios.get(
+        const ndvi =  await apiClient.get(
           `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/report/${farmId}/ndvi`,
           {
             responseType: "blob",
@@ -646,7 +647,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
 
     const getNdmi = async() =>{
       try{
-        const ndmi =  await axios.get(
+        const ndmi =  await apiClient.get(
           `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/report/${farmId}/ndmi`,
           {
             responseType: "blob",
@@ -672,7 +673,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
 
     const getAvgNdvi = async() => {
       try{
-        const avgNdvi = await axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farmId}&farmName=${farmName}&index=NDVI`)
+        const avgNdvi = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farmId}&farmName=${farmName}&index=NDVI`)
         console.log(avgNdvi)
         const arrayOfAvg = avgNdvi.data.avg_index_values;
         const newAvgNdvi = arrayOfAvg.flat();
@@ -688,7 +689,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
 
     const getAvgNdmi = async() => {
       try{
-        const avgNdmi = await axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farmId}&farmName=${farmName}&index=NDMI`)
+        const avgNdmi = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farmId}&farmName=${farmName}&index=NDMI`)
         console.log(avgNdmi)
         const arrayOfAvg = avgNdmi.data.avg_index_values;
         const newAvgNdmi = arrayOfAvg.flat();
@@ -706,7 +707,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
       try {
         console.log('in'); 
     
-        const data = await axios.post(
+        const data = await apiClient.post(
           'https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange',
           { 
             farm_id: farmId,
@@ -759,7 +760,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
          
           try{
        
-            const data = await axios.post(`https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange`,{
+            const data = await apiClient.post(`https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange`,{
               farm_id: farmId,
               start_date: dateAvgTableFrom?.format('YYYY-MM-DD'),
               end_date: dateAvgTableTo?.format('YYYY-MM-DD')
@@ -878,7 +879,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
           const getHistogramNdvi = async () => {
             // if (!farms.length) return;
             try {
-              const histogramNdvi = await axios.get(
+              const histogramNdvi = await apiClient.get(
                 `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmId}&farmName=${farmName}&index=NDVI&date=${selectedDate}`
               );
               console.log(histogramNdvi);
@@ -896,7 +897,7 @@ const oneWeekData  = async(Parameter:string,farm_id: number,Range:number[]) =>{
           const getHistogramNdmi = async () => {
             // if (!farms.length) return;
             try {
-              const histogramNdmi = await axios.get(
+              const histogramNdmi = await apiClient.get(
                 `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmId}&farmName=${farmName}&index=NDMI&date=${selectedDate}`
               );
               console.log(histogramNdmi);

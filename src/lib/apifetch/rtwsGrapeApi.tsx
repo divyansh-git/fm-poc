@@ -1,9 +1,8 @@
-import axios from "axios";
 
 // export const saveFieldActivityChilli = async(fieldactivitydata:object) => {
 //     const authToken = localStorage.getItem('authToken');
 //     console.log(fieldactivitydata);
-//     const res = await axios.post(`https://fdcserver.escortskubota.com/fdc/farmActivity/chilli`, {
+//     const res = await apiClient.post(`https://fdcserver.escortskubota.com/fdc/farmActivity/chilli`, {
 //         fieldactivitydata
 //     },{
 //       headers:{
@@ -14,12 +13,14 @@ import axios from "axios";
 //     return res;
 //   }
 
+import apiClient from "../auth/apiClient";
+
 
   
 
   export const fetchAlertInterval = async ():Promise<any>=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.get('https://fdcserver.escortskubota.com/rtws/all-alert-intervals',{
+    const res= await apiClient.get('https://fdcserver.escortskubota.com/rtws/all-alert-intervals',{
       headers:{
         'Authorization':`bearer ${authToken}`
       }
@@ -29,7 +30,7 @@ import axios from "axios";
 
   export const fetchDiseaseMatrix = async ():Promise<any>=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.get('https://fdcserver.escortskubota.com/rtws/DiseaseMatrix',{
+    const res= await apiClient.get('https://fdcserver.escortskubota.com/rtws/DiseaseMatrix',{
       headers:{
         'Authorization':`bearer ${authToken}`
       }
@@ -39,7 +40,7 @@ import axios from "axios";
 
   export const fetchTracking = async ():Promise<any>=>{
     const authToken = localStorage.getItem('authToken');
-    const res= await axios.get('https://fdcserver.escortskubota.com/rtws/tracking',{
+    const res= await apiClient.get('https://fdcserver.escortskubota.com/rtws/tracking',{
       headers:{
         'Authorization':`bearer ${authToken}`
       }

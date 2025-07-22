@@ -24,6 +24,7 @@ import { fetchfarm, fetchfarmer } from '@/lib/apifetch/farmFetch';
 import { z as zod } from 'zod'
 import { fetchIoTData } from '@/lib/apifetch/report';
 import axios from 'axios';
+import apiClient from '@/lib/auth/apiClient';
 
 export interface FarmData {
   id: number;
@@ -95,7 +96,7 @@ export const TrackingGrape: React.FC = () => {
     //   setLoading(true);
       try {
         const authToken = localStorage.getItem('authToken');
-        const response= await axios.get(`https://fdcserver.escortskubota.com/rtws/${farmID}`,{
+        const response= await apiClient.get(`https://fdcserver.escortskubota.com/rtws/${farmID}`,{
             headers:{
               'Authorization':`bearer ${authToken}`
             }

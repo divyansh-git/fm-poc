@@ -26,6 +26,7 @@ import {
 } from "chart.js";
 
 import { Line } from "react-chartjs-2";
+import apiClient from '@/lib/auth/apiClient';
 
 
 ChartJS.register(
@@ -196,7 +197,7 @@ const IoTData: React.FC<FarmDetailsProps> = ({ farm_id }) => {
     const startDate = dayjs().subtract(7, 'days').format('YYYY/MM/DD');
     console.log("222")
 
-    const oneWeekData = await axios.get<{ result: ReadingData[] }>(
+    const oneWeekData = await apiClient.get<{ result: ReadingData[] }>(
         `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
     );
     console.log("zzz")
@@ -276,14 +277,14 @@ const getFarmData = async () => {
         setRow(response?.crop[0]?.row_spacing / 10);
         setPlant(response?.crop[0]?.plant_spacing / 10);
         setFarms(response?.crop);
-        const res = await axios.get<{ readings: OneDayReadingData }>(`https://fdcserver.escortskubota.com/admin/farmer/farm/${farm_id}`, {
+        const res = await apiClient.get<{ readings: OneDayReadingData }>(`https://fdcserver.escortskubota.com/admin/farmer/farm/${farm_id}`, {
           headers: {
              Authorization: `Bearer ${token}` 
           }
         })
         console.log(res.data.readings)
         setReading(res.data.readings)
-        const landData = await axios.get(`https://fdcserver.escortskubota.com/admin/farmer/farmNoWS/${farm_id}`, {
+        const landData = await apiClient.get(`https://fdcserver.escortskubota.com/admin/farmer/farmNoWS/${farm_id}`, {
           headers: {
              Authorization: `Bearer ${token}` 
           }
@@ -310,7 +311,7 @@ const oneDayData = async (Parameter: string, Range: number[]) => {
   const startDate = dayjs().subtract(1, 'day').format('YYYY/MM/DD');
 
   try {
-    const oneDayResult = await axios.get<{ result: ReadingData[] }>(
+    const oneDayResult = await apiClient.get<{ result: ReadingData[] }>(
       `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${Parameter}`
     );
 
@@ -374,7 +375,7 @@ useEffect(() => {
     let Readings: number[] = [];
     for (let el of parameter_list) {
         let tempObj: dataType = {} as dataType;
-      const oneWeekData = await axios.get<{ result: ReadingData[] }>(
+      const oneWeekData = await apiClient.get<{ result: ReadingData[] }>(
         `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${el}`
       );
       console.log(`https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm_id}&parameter=${el}`)

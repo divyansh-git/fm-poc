@@ -24,6 +24,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import axios from 'axios';
 import { fetchAlertInterval, fetchDiseaseMatrix, fetchTracking } from '@/lib/apifetch/rtwsGrapeApi';
 import { Loader } from '@/components/loader/laoder';
+import apiClient from '@/lib/auth/apiClient';
 
 type InputData = {
   [key: string]: number | string | (number | string)[];
@@ -94,7 +95,7 @@ export default function RtwsGrape() {
 
   const fetchUserId = async () => {
     try {
-      const authResp = await axios.post(`https://fdcserver.escortskubota.com/fdc/authenticate`, {
+      const authResp = await apiClient.post(`https://fdcserver.escortskubota.com/fdc/authenticate`, {
           token: localStorage.getItem('authToken'),
         });
 
@@ -266,7 +267,7 @@ export default function RtwsGrape() {
       const changedData = changed[0];
       const changedValue = row[changedData as keyof AlertInterval];
 
-      const authResp = await axios.post(`https://fdcserver.escortskubota.com/fdc/authenticate`, {
+      const authResp = await apiClient.post(`https://fdcserver.escortskubota.com/fdc/authenticate`, {
         token: localStorage.getItem('authToken'),
       });
 
@@ -279,7 +280,7 @@ export default function RtwsGrape() {
 
       console.log(body)
 
-      const response = await axios.put(`https://fdcserver.escortskubota.com/rtws/update-alert-interval`, body, {
+      const response = await apiClient.put(`https://fdcserver.escortskubota.com/rtws/update-alert-interval`, body, {
         headers: {
           Authorization: `bearer ${localStorage.getItem('authToken')}`,
         },
@@ -314,7 +315,7 @@ export default function RtwsGrape() {
       }
       console.log(body)
 
-      const response = await axios.put(`https://fdcserver.escortskubota.com/rtws/update-disease-matrix`, body, {
+      const response = await apiClient.put(`https://fdcserver.escortskubota.com/rtws/update-disease-matrix`, body, {
         headers: {
           Authorization: `bearer ${localStorage.getItem('authToken')}`,
         },

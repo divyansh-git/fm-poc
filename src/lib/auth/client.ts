@@ -1,7 +1,7 @@
 'use client';
 
 import type { User } from '@/types/user';
-import axios from 'axios';
+import apiClient from './apiClient';
 
 function generateToken(): string {
   const arr = new Uint8Array(12);
@@ -46,7 +46,7 @@ class AuthClient {
 
     try {
       // Make API request
-      const res = await axios.post('https://fdcserver.escortskubota.com/fdc/authenticate/register', {
+      const res = await apiClient.post('https://fdcserver.escortskubota.com/fdc/authenticate/register', {
         email,
         ein,
         role,
@@ -73,9 +73,10 @@ class AuthClient {
   async signInWithPassword(params: SignInWithPasswordParams): Promise<{  error?: string }> {
     const { email, password } = params;
     try {
-      const res = await axios.post('https://fdcserver.escortskubota.com/fdc/authenticate/login', {
+      const res = await apiClient.post('https://fdcserver.escortskubota.com/fdc/authenticate/login', {
         email, password
-      })
+      },{withCredentials:true});
+      console.log(res);
       if (res?.data?.success) {
         const { token, role } = res?.data;
         localStorage.removeItem("authToken");
@@ -109,7 +110,7 @@ class AuthClient {
         return { data: null };
       }
       // Make API request
-      const res = await axios.post(`https://fdcserver.escortskubota.com/fdc/authenticate`,{
+      const res = await apiClient.post(`https://fdcserver.escortskubota.com/fdc/authenticate`,{
         token
       })
       console.log(res)

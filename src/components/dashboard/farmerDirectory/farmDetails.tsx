@@ -22,7 +22,7 @@ import { DateCalendar, DatePicker, LocalizationProvider } from '@mui/x-date-pick
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { Avatar, Badge} from '@mui/material';
 import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
-import { ExpandMore, ExpandLess } from '@mui/icons-material';
+import { ExpandMore, ExpandLess, Api } from '@mui/icons-material';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { CssBaseline } from '@mui/material';
 import {  ImageOverlay, LayersControl, TileLayer } from 'react-leaflet';
@@ -37,6 +37,7 @@ import ApexCharts from "apexcharts";
 import {  TextField } from "@mui/material";
 import Plotly from 'plotly.js-dist-min';
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import apiClient from "@/lib/auth/apiClient";
 
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
 // const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
@@ -443,7 +444,7 @@ function formatDate(yourDate: string): string {
 
 
 const fetchCoordinateDetails = async () => {
-  const res = await axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/metadata?farmID=${farmId}&farmName=${farmName}`)
+  const res = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/metadata?farmID=${farmId}&farmName=${farmName}`)
   setBounds(res?.data?.imageoverlaycoords)
   const data = res?.data?.fieldboundary
   const regex = /\d+\.\d+/g; // matches all numbers in the string
@@ -462,7 +463,7 @@ const fetchCoordinateDetails = async () => {
   console.log(res.data)
 }
 const fetchImageOverlay = async () => {
-    axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDMI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
+    apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDMI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
     .then(response => {
       // Assuming 'response' is the response object from axios
       const contentType = response.headers['content-type'];
@@ -489,7 +490,7 @@ const fetchImageOverlay = async () => {
       console.error('Error fetching the image:', error);
     });
 
-      axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDVI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
+      apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDVI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
       .then(response => {
         // Assuming 'response' is the response object from axios
         const contentType = response.headers['content-type'];
@@ -630,7 +631,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
   
         for (const key in headers) {
           try {
-            const resp = await axios.get(
+            const resp = await apiClient.get(
               `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${key}`
             );
   
@@ -702,7 +703,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
       for (const key in headers) {
         try {
-          const resp = await axios.get(
+          const resp = await apiClient.get(
             `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farmId}&parameter=${key}`
           );
 
@@ -1116,7 +1117,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     setData(initialData);
     const getNdvi = async() =>{
       try{
-        const ndvi =  await axios.get(
+        const ndvi =  await apiClient.get(
           `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/report/${farmId}/ndvi`,
           {
             responseType: "blob",
@@ -1141,7 +1142,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
     const getNdmi = async() =>{
       try{
-        const ndmi =  await axios.get(
+        const ndmi =  await apiClient.get(
           `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/report/${farmId}/ndmi`,
           {
             responseType: "blob",
@@ -1167,7 +1168,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
     const getAvgNdvi = async() => {
       try{
-        const avgNdvi = await axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farmId}&farmName=${farmName}&index=NDVI`)
+        const avgNdvi = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farmId}&farmName=${farmName}&index=NDVI`)
         console.log(avgNdvi)
         const arrayOfAvg = avgNdvi.data.avg_index_values;
         const newAvgNdvi = arrayOfAvg.flat();
@@ -1183,7 +1184,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
     const getAvgNdmi = async() => {
       try{
-        const avgNdmi = await axios.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farmId}&farmName=${farmName}&index=NDMI`)
+        const avgNdmi = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farmId}&farmName=${farmName}&index=NDMI`)
         console.log(avgNdmi)
         const arrayOfAvg = avgNdmi.data.avg_index_values;
         const newAvgNdmi = arrayOfAvg.flat();
@@ -1202,7 +1203,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         console.log('in'); 
 
     
-        const data = await axios.post(
+        const data = await apiClient.post(
           'https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange',
           { 
             farm_id: farmId,
@@ -1255,7 +1256,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
          
           try{
        
-            const data = await axios.post(`https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange`,{
+            const data = await apiClient.post(`https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange`,{
               farm_id: farmId,
               start_date: dateAvgTableFrom?.format('YYYY/MM/DD'),
               end_date: dateAvgTableTo?.format('YYYY/MM/DD')
@@ -1461,10 +1462,10 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           setAllCrops(allCrops?.data?.result)
           if(res?.data?.result?.crops[0]?.crop_type=="ST"){
             if(res?.data?.result?.crops[0]?.type && res?.data?.result?.crops[0]?.planting_type){
-               data = await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${res?.data?.result?.crops[0]?.crop_name}/${res?.data?.result?.crops[0]?.type}/${res?.data?.result?.crops[0]?.planting_type}`)
+               data = await apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${res?.data?.result?.crops[0]?.crop_name}/${res?.data?.result?.crops[0]?.type}/${res?.data?.result?.crops[0]?.planting_type}`)
             }
             else{
-               data = await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${res?.data?.result?.crops[0]?.crop_name}`)
+               data = await apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${res?.data?.result?.crops[0]?.crop_name}`)
             }
           }
           else if(res?.data?.result?.crops[0]?.crop_type=="LT"){
@@ -1472,19 +1473,19 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             if(res?.data?.result?.crops[0]?.crop_name == 'Grape'){
               if(res?.data?.result?.crops[0]?.fruit_pruning_date){
                 console.log("in")
-                 data =await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/3/Grape%20(Forward)`)
+                 data =await apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/3/Grape%20(Forward)`)
               }
               else{
                 console.log("in2")
                 const crop_name = 'Grape (Back)'
-                 data = await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/3/Grape%20(Back)`)
+                 data = await apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/3/Grape%20(Back)`)
               }
               
             }
             else{
               console.log("in3")
 
-               data = await axios.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/${res?.data?.result?.crops[0]?.age_of_crop}/${res?.data?.result?.crops[0]?.crop_name}`)
+               data = await apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/${res?.data?.result?.crops[0]?.age_of_crop}/${res?.data?.result?.crops[0]?.crop_name}`)
             }
             
 
@@ -1499,10 +1500,11 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           const result = matchedStage?.tasks.find((item:Task) => item?.months.includes(whole1.toString()));
           setCalendar(result)
           console.log(result)
-         const notify = await axios
+          const authToken = localStorage.getItem('authToken');
+         const notify = await apiClient
                   .get(`https://fdcserver.escortskubota.com/admin/notificationsAdmin/irrigation-notification/${farmId}`, {
                     headers: {
-                      Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRpdnlhbnNoLnJhc3RvZ2lAZXNjb3J0c2t1Ym90YS5jb20iLCJkZXBhcnRtZW50IjoiQUdSTyIsImlhdCI6MTcyNDE0MDM2Mn0.P_-Bf1xse3zm6UL6HjQgj1bWVzAVETB4MqSJB7EJcis`,
+                     'Authorization':`bearer ${authToken}`
                     },
                   })
                   console.log(notify?.data?.notifications)
@@ -1568,7 +1570,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           const getHistogramNdvi = async () => {
             // if (!farms.length) return;
             try {
-              const histogramNdvi = await axios.get(
+              const histogramNdvi = await apiClient.get(
                 `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmId}&farmName=${farmName}&index=NDVI&date=${selectedDate}`
               );
               console.log(histogramNdvi);
@@ -1586,7 +1588,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           const getHistogramNdmi = async () => {
             // if (!farms.length) return;
             try {
-              const histogramNdmi = await axios.get(
+              const histogramNdmi = await apiClient.get(
                 `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmId}&farmName=${farmName}&index=NDMI&date=${selectedDate}`
               );
               console.log(histogramNdmi);

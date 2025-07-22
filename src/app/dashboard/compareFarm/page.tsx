@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { config } from '@/config';
 import { CompareIoTFarm } from '@/components/dashboard/compareFarm/compareIoTFarm';
 import axios from 'axios';
+import apiClient from '@/lib/auth/apiClient';
 
 export default function Page(): React.JSX.Element {
   const router = useRouter();
@@ -25,7 +26,7 @@ export default function Page(): React.JSX.Element {
       }
 
       try {
-        const response = await axios.get('fdc/authenticate/roleAuth', {
+        const response = await apiClient.get('fdc/authenticate/roleAuth', {
           headers: { Authorization: `Bearer ${token}` },
         });
         // console.log(response);

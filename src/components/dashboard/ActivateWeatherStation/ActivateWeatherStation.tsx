@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import axios, { AxiosRequestConfig } from "axios";
 import { Box, Button, TextField, Snackbar, Alert, Typography } from "@mui/material";
+import apiClient from "@/lib/auth/apiClient";
 
 const WeatherStationActivator: React.FC = () => {
   const [farmId, setFarmId] = useState("");
@@ -27,7 +28,7 @@ const WeatherStationActivator: React.FC = () => {
     };
 
     try {
-      const res = await axios.post<{ message: string }>(
+      const res = await apiClient.post<{ message: string }>(
         `https://fdcserver.escortskubota.com/cropAndWeatherMonitoring/register/${farmId}`,
         null,
         axiosConfig

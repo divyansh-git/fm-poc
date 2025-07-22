@@ -15,6 +15,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import { Grid } from '@mui/system';
 import { deleteStageLT, saveStageLT, updateLTById } from '@/lib/apifetch/cropCalender';
 import { Loader } from '@/components/loader/laoder';
+import apiClient from '@/lib/auth/apiClient';
 
 interface CropList {
   crop_name: string;
@@ -63,7 +64,7 @@ export const CropCalenderLong: React.FC = () => {
         const selectedAge = watch('age')
         if (selectedCrop && selectedAge) {
             console.log("i m running")
-          axios.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/${selectedAge}/${selectedCrop}`)
+            apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/lt/${selectedAge}/${selectedCrop}`)
             .then(res => {
                 if(res?.data?.success==true){
                     setIsLoading(false)
@@ -85,7 +86,7 @@ export const CropCalenderLong: React.FC = () => {
   }
 
   useEffect(() => {
-    axios.get("https://fdcserver.escortskubota.com/cropcalendar/list")
+    apiClient.get("https://fdcserver.escortskubota.com/cropcalendar/list")
       .then(res => {
         if (res?.data?.success) {
             console.log(res.data)

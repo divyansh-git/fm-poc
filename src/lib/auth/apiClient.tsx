@@ -1,7 +1,7 @@
 import axios from 'axios';
 // Create an Axios instance
 const apiClient = axios.create({
-  baseURL: 'http://localhost:3302',
+  baseURL: 'https://fdcserver.escortskubota.com',
   // timeout: 10000,
 });
 
@@ -33,7 +33,7 @@ apiClient.interceptors.response.use(
       // Call the refresh token route to get a new access token
       try {
         // const refreshToken = localStorage.getItem('refreshToken'); // Assume refresh token is also stored
-        const response = await axios.post(`http://localhost:3302/fdc/authenticate/refresh-token`, {},{withCredentials:true});
+        const response = await axios.post(`https://fdcserver.escortskubota.com/fdc/authenticate/refresh-token`, {},{withCredentials:true});
         console.log(response);
         // If refresh is successful, update the access token
         const accessToken = response.data.token;

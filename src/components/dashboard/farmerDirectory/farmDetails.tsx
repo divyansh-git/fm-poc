@@ -359,9 +359,9 @@ export type Values = zod.infer<typeof schema>;
   const [loading, setLoading] = useState<boolean>(true); 
   const [showNdvi, SetShowNdvi] = useState<boolean>(false);
   const [showNdmi, SetShowNdmi] = useState<boolean>(false);
-  const [dateNdmi, setDateNdmi] = useState<number[]>();
+  const [dateNdmi, setDateNdmi] = useState<String[]>();
   const [avgNdmi, setAvgNdmi] = useState<number[]>([]);
-  const [dateNdvi, setDateNdvi] = useState<number[]>();
+  const [dateNdvi, setDateNdvi] = useState<string[]>();
   const [avgNdvi, setAvgNdvi] = useState<number[]>([]);
   const [imageUrlNdvi, setimageUrlNdvi] = useState<string | undefined>(undefined);
   const [imageUrlNdmi, setimageUrlNdmi] = useState<string | undefined>(undefined);
@@ -938,7 +938,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     link.click();
   };
       
-      
+    
 
   // useEffect(() => {
   //   const fetchAll = async () => {
@@ -1098,10 +1098,6 @@ const [chartData, setChartData] = useState<ChartData[]>([])
   // };
 
 
-
-
-
-
   useEffect(() => {
     
     const initialData: dataType[] = Object.keys(headers).map((key) => ({
@@ -1168,30 +1164,60 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
     const getAvgNdvi = async() => {
       try{
-        const avgNdvi = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farmId}&farmName=${farmName}&index=NDVI`)
-        console.log(avgNdvi)
-        const arrayOfAvg = avgNdvi.data.avg_index_values;
-        const newAvgNdvi = arrayOfAvg.flat();
-        setAvgNdvi(newAvgNdvi)
-        setDateNdvi(avgNdvi.data.dates)
-        console.log(avgNdvi.data.dates)
-        console.log(newAvgNdvi)
+        const avgNdvi:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
+          {
+            farm_id: farmId,
+            key: 'NDVI',
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        console.log(avgNdvi?.data);
+        if (avgNdvi?.data?.mean) {
+          const keys:string[] = Object.keys(avgNdvi.data.mean);
+          const values:number[] = Object.values(avgNdvi.data.mean);
+          console.log(keys, values);
+          setDateNdvi(keys);
+          setAvgNdvi(values);
+        } else {
+          console.log("No mean data available");
+        }
       }
       catch(err){
         console.log(err)
       }
     }
 
+
+
     const getAvgNdmi = async() => {
       try{
-        const avgNdmi = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farmId}&farmName=${farmName}&index=NDMI`)
-        console.log(avgNdmi)
-        const arrayOfAvg = avgNdmi.data.avg_index_values;
-        const newAvgNdmi = arrayOfAvg.flat();
-        setAvgNdmi(newAvgNdmi)
-        setDateNdmi(avgNdmi.data.dates)
-        console.log(avgNdmi.data.dates)
-        console.log(newAvgNdmi)
+        const avgNdmi:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
+          {
+            farm_id: farmId,
+            key: 'NDMI',
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        console.log(avgNdmi.data);
+        if (avgNdmi?.data?.mean) {
+          const keys:String[] = Object.keys(avgNdmi.data.mean);
+          const values:number[] = Object.values(avgNdmi.data.mean);
+          console.log(keys, values);
+          setDateNdmi(keys);
+          setAvgNdmi(values);
+        } else {
+          console.log("No mean data available");
+        }
       }
       catch(err){
         console.log(err)
@@ -1570,15 +1596,51 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           const getHistogramNdvi = async () => {
             // if (!farms.length) return;
             try {
-              const histogramNdvi = await apiClient.get(
-                `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmId}&farmName=${farmName}&index=NDVI&date=${selectedDate}`
+              const histogramNdvi:any = await axios.post(
+                'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/histogram-data',
+                {
+                  farm_id: farmId,
+                  key: 'NDVI',
+                },
+                {
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                }
               );
-              console.log(histogramNdvi);
-              if(histogramNdvi.data.histogram){
-                console.log(histogramNdvi.data.histogram)
-                  setFrequencyNdvi(histogramNdvi.data.histogram)
-                  setBinsNdvi(histogramNdvi.data.bins)
+              console.log(histogramNdvi?.data);
+              if (selectedDate && selectedDate in histogramNdvi?.data) {
+                let bins: any[] = [];
+                let frequencies: any[] = [];
+              
+                for (let i = 0; i < histogramNdvi?.data[selectedDate].bins.length; i++) {
+                  if (
+                    histogramNdvi?.data[selectedDate].bins[i] !== null &&
+                    histogramNdvi?.data[selectedDate].frequencies[i] !== null
+                  ) {
+                    const bin = histogramNdvi?.data[selectedDate].bins[i];
+                    let frequency = histogramNdvi?.data[selectedDate].frequencies[i];
+
+                    const binIndex = bins.indexOf(bin);
+              
+                    if (binIndex !== -1) {
+                      if (frequency === undefined || Number.isNaN(frequency)) {
+                        frequency = 0;
+                      }                      
+                      frequencies[binIndex] += frequency;
+                    } else {
+                      bins.push(bin);
+                      frequencies.push(frequency);
+                    }
+                  }
+                }
+                console.log(histogramNdvi?.data[selectedDate])
+                console.log("Bins:", bins);
+                console.log("Frequencies:", frequencies);
+                setFrequencyNdvi(frequencies)
+                setBinsNdvi(bins)
               }
+              
             } catch (error) {
               console.error("Error fetching histogram NDVI:", error);
             }
@@ -1588,14 +1650,50 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           const getHistogramNdmi = async () => {
             // if (!farms.length) return;
             try {
-              const histogramNdmi = await apiClient.get(
-                `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmId}&farmName=${farmName}&index=NDMI&date=${selectedDate}`
+              const histogramNdmi:any = await axios.post(
+                'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/histogram-data',
+                {
+                  farm_id: farmId,
+                  key: 'NDMI',
+                },
+                {
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                }
               );
-              console.log(histogramNdmi);
-              if(histogramNdmi.data.histogram){
-                setFrequencyNdmi(histogramNdmi.data.histogram)
-                setBinsNdmi(histogramNdmi.data.bins)
-            }
+              console.log(histogramNdmi?.data);
+              if (selectedDate && selectedDate in histogramNdmi?.data) {
+                let bins: any[] = [];
+                let frequencies: any[] = [];
+              
+                for (let i = 0; i < histogramNdmi?.data[selectedDate].bins.length; i++) {
+                  if (
+                    histogramNdmi?.data[selectedDate].bins[i] !== null &&
+                    histogramNdmi?.data[selectedDate].frequencies[i] !== null
+                  ) {
+                    const bin = histogramNdmi?.data[selectedDate].bins[i];
+                    let frequency = histogramNdmi?.data[selectedDate].frequencies[i];
+
+                    const binIndex = bins.indexOf(bin);
+              
+                    if (binIndex !== -1) {
+                      if (frequency === undefined || Number.isNaN(frequency)) {
+                        frequency = 0;
+                      }                      
+                      frequencies[binIndex] += frequency;
+                    } else {
+                      bins.push(bin);
+                      frequencies.push(frequency);
+                    }
+                  }
+                }
+                console.log(histogramNdmi?.data[selectedDate])
+                console.log("Bins:", bins);
+                console.log("Frequencies:", frequencies);
+                setFrequencyNdmi(frequencies)
+                setBinsNdmi(bins)
+              }
             } catch (error) {
               console.error("Error fetching histogram NDMI:", error);
             }
@@ -1671,6 +1769,8 @@ const [chartData, setChartData] = useState<ChartData[]>([])
   }
 
   const downloadCSV = () => {
+    const dateFrom = dateAvgTableFrom?.format('YYYY/MM/DD');
+    const dateTo = dateAvgTableTo?.format('YYYY/MM/DD');
     if (!rangeData || rangeData.length === 0) return;
   
     let csvContent = 'Parameter';
@@ -1711,7 +1811,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', 'range_data.csv');
+    link.setAttribute('download', `${farmId}_${dateFrom}_${dateTo}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

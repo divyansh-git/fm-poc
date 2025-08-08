@@ -22,7 +22,7 @@ import { DateCalendar, DatePicker, LocalizationProvider } from '@mui/x-date-pick
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { Avatar, Badge} from '@mui/material';
 import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
-import { ExpandMore, ExpandLess, Api } from '@mui/icons-material';
+import { ExpandMore, ExpandLess, Api, ImportExport } from '@mui/icons-material';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { CssBaseline } from '@mui/material';
 import {  ImageOverlay, LayersControl, TileLayer } from 'react-leaflet';
@@ -37,7 +37,10 @@ import ApexCharts from "apexcharts";
 import {  TextField } from "@mui/material";
 import Plotly from 'plotly.js-dist-min';
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-import apiClient from "@/lib/auth/apiClient";
+import apiClient from "@/lib/auth/apiClient"; 
+import "./farm.css"
+import NdviLegend from "./NDVIlegend";
+
 
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
 // const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
@@ -339,7 +342,23 @@ interface farms {
 interface ApiResponse {
   [key: string]: Array<Object>; // Allows any key with array values
 }
+interface viewUrls {
+  date: string;
+  url: string;
+}
 
+const margin = { right: 24 };
+const uData = [4000, 3000, 2000, 2780, 1890, 2390, 3490];
+const pData = [2400, 1398, 9800, 3908, 4800, 3800, 4300];
+const xLabels = [
+  'Page A',
+  'Page B',
+  'Page C',
+  'Page D',
+  'Page E',
+  'Page F',
+  'Page G',
+];
 
 
 const schema = zod.object({
@@ -392,7 +411,7 @@ export type Values = zod.infer<typeof schema>;
   const [activeButton, setActiveButton] = useState<string | null>('Weather');
   const [activeButtonRange, setActiveButtonRange] = useState<number | null>();
   const [rangeData, setRangeData] = useState<RangeAvg[]>([])
-  const [index,setIndex]=useState("")
+  const [index,setIndex]=useState("NDVI")
   const [NDMI, setNDMI] = useState('')
   const [NDVI, setNDVI] = useState('')
   const [bounds, setBounds] = useState<LatLngTuple[]>([])
@@ -418,6 +437,9 @@ const [calendar, setCalendar] = useState<Task>()
 const [noti, setNoti] = useState<Notification[]>()
 const [isDownloadingNDMI, setIsDownloadingNDMI] = useState(false);
 const [isDownloadingNDVI, setIsDownloadingNDVI] = useState(false);
+const [NDVIimage, setNDVIimage] = useState<viewUrls[]>([]);
+const [NDMIimage, setNDMIimage] = useState<viewUrls[]>([]);
+
 
 
 
@@ -443,83 +465,162 @@ function formatDate(yourDate: string): string {
 }
 
 
-const fetchCoordinateDetails = async () => {
-  const res = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/metadata?farmID=${farmId}&farmName=${farmName}`)
-  setBounds(res?.data?.imageoverlaycoords)
-  const data = res?.data?.fieldboundary
-  const regex = /\d+\.\d+/g; // matches all numbers in the string
-  const numbers = data.match(regex).map(Number); // extracts and converts numbers to numbers
+// const fetchCoordinateDetails = async () => {
+//   const res = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/metadata?farmID=${farmId}&farmName=${farmName}`)
+//   setBounds(res?.data?.imageoverlaycoords)
+//   const data = res?.data?.fieldboundary
+//   const regex = /\d+\.\d+/g; // matches all numbers in the string
+//   const numbers = data.match(regex).map(Number); // extracts and converts numbers to numbers
+//   console.log(numbers)
 
-  const arrays:LatLngTuple[] = [];
-  for (let i = 0; i < numbers.length; i += 2) {
-      arrays.push([numbers[i + 1], numbers[i]]); // reverse the numbers within each subarray
+//   const arrays:LatLngTuple[] = [];
+//   for (let i = 0; i < numbers.length; i += 2) {
+//       arrays.push([numbers[i + 1], numbers[i]]); // reverse the numbers within each subarray
+//   }
+
+//   console.log(arrays);
+//   setBounds(arrays);
+//   // setMapCenter(res?.data?.imageoverlaycoords[0])
+//   // setMapCenter([res?.data?.imageoverlaycoords[0][1],res?.data?.imageoverlaycoords[0][0]])
+//   console.log([res?.data?.imageoverlaycoords[0][1], res?.data?.imageoverlaycoords[0][0]])
+//   console.log(res.data)
+// }
+// const fetchImageOverlay = async () => {
+//     apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDMI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
+//     .then(response => {
+//       // Assuming 'response' is the response object from axios
+//       const contentType = response.headers['content-type'];
+//       console.log(response);
+//       if (contentType === 'image/png') {
+//         // Process PNG image
+//         const imageBlob = new Blob([response.data], { type: 'image/png' });
+//         setNDMI(URL.createObjectURL(imageBlob))
+//           console.log(URL.createObjectURL(imageBlob))
+//         // Do something with the PNG URL, like set it to an image src
+//       } else if (contentType === 'image/svg+xml') {
+//         // Process SVG image
+//         const svgBlob = new Blob([response.data], { type: 'image/svg+xml' });
+//         setNDMI(URL.createObjectURL(svgBlob))
+//         console.log(URL.createObjectURL(svgBlob))
+//         // Do something with the SVG URL
+//       } else {
+//         // Handle other content types or throw an error
+//         console.error('Unsupported content type:', contentType);
+//       }
+//     })
+//     .catch(error => {
+//       // Handle any errors here
+//       console.error('Error fetching the image:', error);
+//     });
+
+//       apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDVI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
+//       .then(response => {
+//         // Assuming 'response' is the response object from axios
+//         const contentType = response.headers['content-type'];
+        
+//         if (contentType === 'image/png') {
+//           // Process PNG image
+//           const imageBlob = new Blob([response.data], { type: 'image/png' });
+//           setNDVI(URL.createObjectURL(imageBlob))
+//             console.log(URL.createObjectURL(imageBlob))
+//           // Do something with the PNG URL, like set it to an image src
+//         } else if (contentType === 'image/svg+xml') {
+//           // Process SVG image
+//           const svgBlob = new Blob([response.data], { type: 'image/svg+xml' });
+//           setNDVI(URL.createObjectURL(svgBlob))
+//           console.log(URL.createObjectURL(svgBlob))
+//           // Do something with the SVG URL
+//         } else {
+//           // Handle other content types or throw an error
+//           console.error('Unsupported content type:', contentType);
+//         }
+//       })
+//       .catch(error => {
+//         // Handle any errors here
+//         console.error('Error fetching the image:', error);
+//       });
+// }
+
+const fetchImageOverlay = async () => {
+  try{
+    const respNDVI:any = await axios.post(
+      'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
+      {
+        farm_id: farmId,
+        key: 'NDVI',
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+    if(respNDVI?.data){
+      console.log(respNDVI?.data?.view_urls.at(-1)?.url);
+      setNDVI(respNDVI?.data?.view_urls.at(-1)?.url)
+    }
+  
+  }
+  catch(err){
+    console.error("Error fetching NDVI image:", err);
   }
 
-  console.log(arrays);
-  setBounds(arrays);
-  // setMapCenter(res?.data?.imageoverlaycoords[0])
-  // setMapCenter([res?.data?.imageoverlaycoords[0][1],res?.data?.imageoverlaycoords[0][0]])
-  console.log([res?.data?.imageoverlaycoords[0][1], res?.data?.imageoverlaycoords[0][0]])
-  console.log(res.data)
-}
-const fetchImageOverlay = async () => {
-    apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDMI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
-    .then(response => {
-      // Assuming 'response' is the response object from axios
-      const contentType = response.headers['content-type'];
-      console.log(contentType);
-      if (contentType === 'image/png') {
-        // Process PNG image
-        const imageBlob = new Blob([response.data], { type: 'image/png' });
-        setNDMI(URL.createObjectURL(imageBlob))
-          console.log(URL.createObjectURL(imageBlob))
-        // Do something with the PNG URL, like set it to an image src
-      } else if (contentType === 'image/svg+xml') {
-        // Process SVG image
-        const svgBlob = new Blob([response.data], { type: 'image/svg+xml' });
-        setNDMI(URL.createObjectURL(svgBlob))
-        console.log(URL.createObjectURL(svgBlob))
-        // Do something with the SVG URL
-      } else {
-        // Handle other content types or throw an error
-        console.error('Unsupported content type:', contentType);
+  try{
+    const respNDMI:any = await axios.post(
+      'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
+      {
+        farm_id: farmId,
+        key: 'NDMI',
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+        },
       }
-    })
-    .catch(error => {
-      // Handle any errors here
-      console.error('Error fetching the image:', error);
-    });
+    );
+    if(respNDMI?.data){
+      console.log(respNDMI);
+      setNDMI(respNDMI?.data?.view_urls.at(-1)?.url)
+    }
+    
+  }
+  catch(err){
+    console.error("Error fetching NDMI image:", err);
+  }
+  
+   
 
-      apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDVI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
-      .then(response => {
-        // Assuming 'response' is the response object from axios
-        const contentType = response.headers['content-type'];
+      // apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDVI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
+      // .then(response => {
+      //   // Assuming 'response' is the response object from axios
+      //   const contentType = response.headers['content-type'];
         
-        if (contentType === 'image/png') {
-          // Process PNG image
-          const imageBlob = new Blob([response.data], { type: 'image/png' });
-          setNDVI(URL.createObjectURL(imageBlob))
-            console.log(URL.createObjectURL(imageBlob))
-          // Do something with the PNG URL, like set it to an image src
-        } else if (contentType === 'image/svg+xml') {
-          // Process SVG image
-          const svgBlob = new Blob([response.data], { type: 'image/svg+xml' });
-          setNDVI(URL.createObjectURL(svgBlob))
-          console.log(URL.createObjectURL(svgBlob))
-          // Do something with the SVG URL
-        } else {
-          // Handle other content types or throw an error
-          console.error('Unsupported content type:', contentType);
-        }
-      })
-      .catch(error => {
-        // Handle any errors here
-        console.error('Error fetching the image:', error);
-      });
+      //   if (contentType === 'image/png') {
+      //     // Process PNG image
+      //     const imageBlob = new Blob([response.data], { type: 'image/png' });
+      //     setNDVI(URL.createObjectURL(imageBlob))
+      //       console.log(URL.createObjectURL(imageBlob))
+      //     // Do something with the PNG URL, like set it to an image src
+      //   } else if (contentType === 'image/svg+xml') {
+      //     // Process SVG image
+      //     const svgBlob = new Blob([response.data], { type: 'image/svg+xml' });
+      //     setNDVI(URL.createObjectURL(svgBlob))
+      //     console.log(URL.createObjectURL(svgBlob))
+      //     // Do something with the SVG URL
+      //   } else {
+      //     // Handle other content types or throw an error
+      //     console.error('Unsupported content type:', contentType);
+      //   }
+      // })
+      // .catch(error => {
+      //   // Handle any errors here
+      //   console.error('Error fetching the image:', error);
+      // });
 }
+
 useEffect(() => {
   if (farmId) {
-    fetchCoordinateDetails()
+    // fetchCoordinateDetails()
       fetchImageOverlay()
       setIndex(""); // whenever the new location of farm is selected, the historam should dissappear and it should wait for the again selection of NDMI and NDVI values
   }
@@ -771,57 +872,6 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
     };
 
-      // useEffect(() => {
-      //   console.log(chartData)
-      //   chartData.forEach(({ key, label, x, y }) => {
-      //     const divId = `chart-${key}-plot`;
-      //     const el = document.getElementById(divId);
-    
-      //     if (el) {
-      //       Plotly.newPlot(
-      //         divId,
-      //         [
-      //           {
-      //             x,
-      //             y,
-      //             type: 'scatter',
-      //             mode: 'lines+markers',
-      //             marker: { color: '#00A877', size: 6 },
-      //           },
-      //         ],
-      //         {
-      //           title: { text: label },
-      //           dragmode: 'pan', // allow panning
-      //           xaxis: {
-      //             title: { text: 'Timestamp' },
-      //             type: 'date',
-      //             fixedrange: false, // allow x-axis pan/zoom
-      //           },
-      //           yaxis: {
-      //             title: { text: 'Value' },
-      //             fixedrange: true, // ✅ prevent y-axis pan/zoom
-      //           },
-      //           margin: { t: 40 },
-      //         },
-      //         { responsive: true,
-      //           displaylogo: false, // ✅ Remove Plotly logo
-      //           modeBarButtonsToRemove: [
-                    
-      //             'zoomIn2d',     // Zoom in
-      //             // 'zoomOut2d',    // Zoom out
-      //             'autoScale2d',  // Autoscale
-      //             'lasso2d',      // Lasso select
-      //             'select2d',     // Box select
-      //             'toImage'       // Download as PNG
-      //           ],
-      //          }
-      //       );
-      //     } else {
-      //       console.warn(`Element ${divId} not found`);
-      //     }
-      //   });
-      // }, [chartData]);
-
 
       useEffect(() => {
         const timeout = setTimeout(() => {
@@ -833,12 +883,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       
             if (el) {
 
-              const yAxisLayout = ['soil_moisture_reading_1', 'soil_moistre_readings_2'].includes(key) ? {
-                range: [-5],   // Custom range for those specific keys
-                tick0: -5,
-                dtick: 5,
-                fixedrange: true,
-              } : {
+              const yAxisLayout = {
                 autorange: true,
                 fixedrange: true,
               };
@@ -1113,22 +1158,21 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     setData(initialData);
     const getNdvi = async() =>{
       try{
-        const ndvi =  await apiClient.get(
-          `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/report/${farmId}/ndvi`,
+        const respNDMI:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
           {
-            responseType: "blob",
+            farm_id: farmId,
+            key: 'NDMI',
+          },
+          {
             headers: {
-              "Content-Type": "application/json",
+              'Content-Type': 'application/json',
             },
           }
         );
-        console.log(ndvi)
-        const contentType = ndvi.headers["content-type"];
-        if (contentType === "image/png" || contentType === "image/svg+xml") {
-          const imageBlob = new Blob([ndvi.data], { type: contentType });
-          setimageUrlNdvi(URL.createObjectURL(imageBlob));
-        } else {
-          console.error("Unsupported content type:", contentType);
+        if(respNDMI?.data){
+          console.log(respNDMI);
+          setNDMIimage(respNDMI?.data?.view_urls.reverse())
         }
       }
       catch(err){
@@ -1138,22 +1182,21 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
     const getNdmi = async() =>{
       try{
-        const ndmi =  await apiClient.get(
-          `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/report/${farmId}/ndmi`,
+        const respNDVI:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
           {
-            responseType: "blob",
+            farm_id: farmId,
+            key: 'NDVI',
+          },
+          {
             headers: {
-              "Content-Type": "application/json",
+              'Content-Type': 'application/json',
             },
           }
         );
-        console.log(ndmi)
-        const contentType = ndmi.headers["content-type"];
-        if (contentType === "image/png" || contentType === "image/svg+xml") {
-          const imageBlob = new Blob([ndmi.data], { type: contentType });
-          setimageUrlNdmi(URL.createObjectURL(imageBlob));
-        } else {
-          console.error("Unsupported content type:", contentType);
+        if(respNDVI?.data){
+          console.log(respNDVI);
+          setNDVIimage(respNDVI?.data?.view_urls.reverse())
         }
       }
       catch(err){
@@ -1251,6 +1294,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     rangeAvgData()
 
   }, []);
+  
 
   const fetchLocation = async () => {
     console.log("hi",lat,long)
@@ -1276,6 +1320,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       return "Error fetching location";
     }
   }
+
 
   const handleAvgData = async() => { 
          console.log(dateAvgTableFrom, dateAvgTableTo)
@@ -1478,6 +1523,11 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           const longitude = parseFloat(res?.data?.result?.farm?.land_coordinates[0][0]);  
           setLat(latitude)
           setLong(longitude)
+          const coordinates = res?.data?.result?.farm?.land_coordinates || [];
+          let swappedCoordinates = coordinates.map((coord:any) => [coord[1], coord[0]]);
+          swappedCoordinates.push(swappedCoordinates[0]);
+          console.log(swappedCoordinates)
+          setBounds(swappedCoordinates);
           console.log(latitude, longitude)
           const location = await getLocationFromCoordinates(latitude, longitude);
           const locationArray = location.split(", ")
@@ -1907,6 +1957,8 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     URL.revokeObjectURL(url);
   };
 
+
+
    return (
     <>
             <ThemeProvider theme={theme}>
@@ -1915,10 +1967,10 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           <Box sx={{ width: '100%', maxWidth: '100%', maxHeight: '100%', overflowY: 'auto', backgroundColor: '#E8F3F3'}}>
 
 
-          <Card sx={{ padding: 2 }}>
-  <Box display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }}>
+          {/* <Card sx={{ padding: 2 }}>
+  <Box display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }}> */}
     {/* Left Box: Farm Information */}
-    <Box sx={{ width: { xs: '100%', sm: '49%' },  marginBottom: { xs: 2, sm: 0 } ,marginRight:'70px'}}>
+    {/* <Box sx={{ width: { xs: '100%', sm: '49%' },  marginBottom: { xs: 2, sm: 0 } ,marginRight:'70px'}}>
       <Box>
         <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
           Farm Information
@@ -1970,14 +2022,17 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           </tbody>
         </table>
       </Box>
-    </Box>
+      <div style={{ display: "flex", flexWrap: "wrap", width: "500px" }}>
+      <p></p>
+    </div>
+    </Box> */}
 
     {/* Right Box: Map */}
-    <Box sx={{ width: { xs: '100%', sm: '49%' }, display: 'flex', justifyContent: 'center'}}>
+    {/* <Box sx={{ width: { xs: '100%', sm: '49%' }, display: 'flex', flexDirection:'column',justifyContent: 'center'}}>
       <MapContainer
         center={centerPosition}
         zoom={20}
-        style={{ height: '220px', width: '100%', marginTop: '20px' }}
+        style={{ height: '420px', width: '100%', marginTop: '20px' }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -2031,9 +2086,47 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                         </LayersControl.Overlay>
                     </LayersControl>:""}
       </MapContainer>
+      {index === "NDVI" && (
+        <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center', 
+          alignItems: 'center',
+          marginTop: 10,
+        }}
+      >
+        <img
+          src="/assets/Frame 19321.png"
+          alt="Download CSV"
+          style={{
+            width: "100%", 
+            maxWidth: "500px", 
+          }}
+        />
+      </div>)}
+      {index === "NDMI" && (<div
+        style={{
+          display: 'flex',
+          justifyContent: 'center', 
+          alignItems: 'center',
+          marginTop: 10,
+        }}
+      >
+        <img
+          src="/assets/Frame 19322.png"
+          alt="Download CSV"
+          style={{
+            width: "100%", 
+            maxWidth: "500px", 
+          }}
+        />
+      </div>)}
+       
+      
     </Box>
+   
   </Box>
-</Card>
+</Card> */}
 
 
                   <Box  sx={{
@@ -2045,12 +2138,66 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                         justifyContent: 'space-between', // adds space between children horizontally
                       }}>
                   <Box  sx={{
-                        backgroundColor: 'White',
+                        backgroundColor: '#E8F3F3',
                         width: { xs: '100%', sm: '49%' }, // full width on xs, 48% on sm and above
-                        padding: 2,
                         marginBottom: { xs: 2, sm: 0 },
                         borderRadius: 1,
                       }}>
+      <Box sx={{ backgroundColor: 'white',marginBottom:'20px', borderRadius: '10px', padding: '18px' }}>
+      <Box>
+        <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
+          Farm Information
+        </Typography>
+        <span
+          style={{
+            
+            backgroundColor: '#FFDDDD',
+            padding: '10px',
+            borderRadius: '5px',
+            color: '#EC2023',
+            fontFamily: 'Montserrat, Times, sans-serif',
+            fontSize: '16px',
+          }}
+        >
+          <b>Farm ID : {farmId}</b>
+        </span>
+                    <hr style={{marginTop:'20px'}} />
+       
+      </Box>
+
+      <Box sx={{display: 'flex', justifyContent: 'center', width: '100%' }}>
+        <table style={{  width: '100%', borderRadius: '10px' }}>
+          <tbody>
+            <tr>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px', width: '180px' }}
+              >Farm name :</td>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+                <b>{farm?.farm_name}</b>
+              </td>
+            </tr>
+            <tr>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Farm area (Acre):</td>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+                <b>{farm?.area.toFixed(2)}</b>
+              </td>
+            </tr>
+            <tr>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Location :</td>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+                <b>{location.slice(0, 2).join(', ')}</b>
+              </td>
+            </tr>
+            <tr>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Coordinates :</td>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+                <b>{farm?.land_coordinates[0][1].toFixed(6)}, {farm?.land_coordinates[0][0].toFixed(6)}</b>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </Box>
+    </Box>
+                    <Box sx={{ backgroundColor: 'white', borderRadius: '10px', padding: '20px', marginBottom: '18px' }}>
                     <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
                       Current Crop Information
                     </Typography>
@@ -2059,7 +2206,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                               <table style={{ width: '100%', borderRadius:'10px' }}>
                                 <tbody>
                                   <tr>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop name :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' , width: '180px'}}>Crop name :</td>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.crop_name}</b></td>
                                   </tr>
                                   <tr>
@@ -2093,15 +2240,9 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                                   </tr>}
                                 </tbody>
                               </table>
-                        </Box>                    
-                  </Box>
-
-                    <Box  sx={{
-                            backgroundColor: 'White',
-                            width: { xs: '100%', sm: '49%' },
-                            padding: 2,
-                            borderRadius: 1,
-                          }}>
+                        </Box>  
+                      </Box>   
+                      <Box  sx={{ backgroundColor: 'white', borderRadius: '10px', padding: '20px' }}>
                       <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
                       Farm Alerts
                     </Typography>
@@ -2126,9 +2267,106 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                     ))}
                   </>
                 )}
-
-
+                        </Box>               
                   </Box>
+
+                    {/* Right Box: Map */}
+    <Box sx={{ width: { xs: '100%', sm: '49%' }, display: 'flex', flexDirection:'column', backgroundColor:'white', borderRadius: '10px', padding: '20px' }}>
+      <MapContainer
+        center={centerPosition}
+        zoom={20}
+        style={{ height: '510px', width: '100%' }}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        />
+        {position?.length > 1 && <Polyline positions={position} color="blue" weight={3} />}
+        {position?.length > 1?<LayersControl >
+                        <LayersControl.Overlay name="NDMI">
+                            <ImageOverlay
+                            eventHandlers={{
+                                add: (e) => {
+                                    if(index==="" || index==="NDMI")
+                                    setIndex("NDMI")
+                                    else
+                                    setIndex("both")
+                                }
+                                ,
+                                remove: (e) => {
+                                  if(index==="both")
+                                  setIndex("NDVI")
+                                  else
+                                  setIndex("")
+                                }
+                              }}
+                                url={NDMI}
+                                bounds={bounds}
+                                zIndex={10}
+                            />
+                        </LayersControl.Overlay>
+                        <LayersControl.Overlay name="NDVI">
+                            <ImageOverlay
+                            eventHandlers={{
+                                add: (e) => {
+                                    if(index==="" || index==="NDVI")
+                                    setIndex("NDVI")
+                                    else
+                                    setIndex("both")
+                                }
+                                ,
+                                remove: (e) => {
+                                    if(index==="both")
+                                    setIndex("NDMI")
+                                    else
+                                    setIndex("")
+                                }
+                              }}
+                                url={NDVI}
+                                bounds={bounds}
+                                zIndex={10}
+                            />
+                        </LayersControl.Overlay>
+                    </LayersControl>:""}
+      </MapContainer>
+      {index === "NDVI" && (
+        <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center', 
+          alignItems: 'center',
+          marginTop: 10,
+        }}
+      >
+        <img
+          src="/assets/Frame 19321.png"
+          alt="Download CSV"
+          style={{
+            width: "100%", 
+            maxWidth: "500px", 
+          }}
+        />
+      </div>)}
+      {index === "NDMI" && (<div
+        style={{
+          display: 'flex',
+          justifyContent: 'center', 
+          alignItems: 'center',
+          marginTop: 10,
+        }}
+      >
+        <img
+          src="/assets/Frame 19322.png"
+          alt="Download CSV"
+          style={{
+            width: "100%", 
+            maxWidth: "500px", 
+          }}
+        />
+      </div>)}
+       
+      
+    </Box>
                 </Box>
 
 
@@ -2324,50 +2562,47 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
             {selectedAverage === 'ndvi' ? (
               <Grid  sx={{marginTop:1}}>
-              <div style={{ width: '100%', height: 'auto' }}>
-                <LineChart
-                  series={[
-                    {
-                      
-                      data: avgNdvi || [], 
-                      color: '#00A9AC',
-                    },
-                  ]}
-                  xAxis={[
-                    {
-                      
-                      scaleType: 'band',
-                      data: dateNdvi || [], 
-                      label: 'Date',
-                      labelStyle:{
-                        transform:'translateY(60px)'
-                      },
-                      tickLabelStyle:{
-                        transform: 'rotate(-90deg) translate(-55px )', 
-                      }
-                    },
-                  ]}
-                  yAxis={[
-                    {
-                      
-                      scaleType: 'linear',
-                      label: 'Average',
-                    },
-                  ]}
-                  margin={{bottom:100 }}
-                  sx={
-                  {
-                          [`.${axisClasses.left} .${axisClasses.label}`]: {
+               <div style={{ width: '100%', height: 'auto' }}>
+                    <LineChart
+                      series={[
+                        {
+                          data: avgNdvi || [], 
+                          color: '#00A9AC',
+                        },
+                      ]}
+                      xAxis={[
+                        {
+                          
+                          scaleType: 'band',
+                          data: dateNdvi || [], 
+                          label: 'Date',
+                          // labelStyle:{
+                          //   transform:'translateY(60px)'
+                          // },
+                          // tickLabelStyle:{
+                          //   transform: 'rotate(-90deg) translate(-55px)', 
+                          // }
+                        },
+                      ]}
+                      yAxis={[
+                        {
+                          scaleType: 'linear',
+                          label: 'Average',
+                        },
+                      ]}
+                    margin={{bottom:100 }}
+                    // sx={
+                    // {
+                    //         [`.${axisClasses.left} .${axisClasses.label}`]: {
 
-                            transform: 'translateX(-9px)',
-                          },
-                        }
-                    
-                  }
-                  height={390}
-                />
-
-            </div>
+                    //           transform: 'translateX(-9px)',
+                    //         },
+                    //       }
+                      
+                    // }
+                      height={390}
+                    />
+                  </div>
             </Grid>
             ) : (
               <Grid sx={{marginTop:1}} >
@@ -2385,12 +2620,12 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                           scaleType: 'band',
                           data: dateNdmi || [], 
                           label: 'Date',
-                          labelStyle:{
-                            transform:'translateY(60px)'
-                          },
-                          tickLabelStyle:{
-                            transform: 'rotate(-90deg) translate(-55px)', 
-                          }
+                          // labelStyle:{
+                          //   transform:'translateY(60px)'
+                          // },
+                          // tickLabelStyle:{
+                          //   transform: 'rotate(-90deg) translate(-55px)', 
+                          // }
                         },
                       ]}
                       yAxis={[
@@ -2400,15 +2635,15 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                         },
                       ]}
                     margin={{bottom:100 }}
-                    sx={
-                    {
-                            [`.${axisClasses.left} .${axisClasses.label}`]: {
+                    // sx={
+                    // {
+                    //         [`.${axisClasses.left} .${axisClasses.label}`]: {
 
-                              transform: 'translateX(-9px)',
-                            },
-                          }
+                    //           transform: 'translateX(-9px)',
+                    //         },
+                    //       }
                       
-                    }
+                    // }
                       height={390}
                     />
                   </div>
@@ -2420,7 +2655,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                 <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, backgroundColor: 'white'}}>
                   <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
                       <Typography sx={{padding:1}} variant="h5">Vegetation maps</Typography>
-                      <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDVI}>
+                      {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDVI}>
                       {isDownloadingNDVI ? (
                           <>
                             <CircularProgress size={20} sx={{ color: 'white', mr: 1 }} />
@@ -2433,25 +2668,25 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                             style={{ height: 20 }}
                           />
                         )}
-                        </Button>
+                        </Button> */}
                          
                   </Grid> 
                   <Grid >
-                      {imageUrlNdvi ? (
-                        <Card sx={{overflow:'scroll', height:'40vh'}}>
-                          <img src={imageUrlNdvi} alt="Fetched Image" style={{ maxWidth: '100%' }} />\
-                        </Card>
-                       
-                      ) : (
-                        <p>No Image</p>
-                      )}
+                       <div className="image-grid">
+                        {NDVIimage.map((view:any, index) => (
+                          <div key={index} className="image-item">
+                            <img src={view.url} alt={`Image for ${view.date}`} />
+                            <p>{view.date}</p>
+                          </div>
+                        ))}
+                      </div>
                     </Grid>
                 </Grid>
 
                 <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1,  backgroundColor: 'white'}} >
                 <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
                     <Typography sx={{padding:1}} variant="h5">Moisture maps</Typography>
-                    <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDMI}>
+                    {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDMI}>
                     {isDownloadingNDMI ? (
                         <>
                           <CircularProgress size={20} sx={{ color: 'white', mr: 1 }} />
@@ -2464,18 +2699,18 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                           style={{ height: 20 }}
                         />
                       )}
-                        </Button>
+                        </Button> */}
             
                 </Grid> 
                 <Grid sx={{ width: '100%'}}>
-                    { imageUrlNdmi ? (
-                      <Card sx={{overflow:'scroll', height:'40vh'}}>
-                        <img  src={imageUrlNdmi} alt="Fetched Image" style={{ maxWidth: '100%' }} />
-                        </Card>
-              
-                    ) : (
-                      <p>No Image</p>
-                    )}
+                          <div className="image-grid">
+                                  {NDMIimage.map((view:any, index) => (
+                                    <div key={index} className="image-item">
+                                      <img src={view.url} alt={`Image for ${view.date}`} />
+                                      <p>{view.date}</p>
+                          </div>
+                        ))}
+                      </div>
                     </Grid>
                 </Grid>
             </Grid>
@@ -2780,95 +3015,6 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                             </Box>
                                         </div>
                             
-                      
-                            {/* <div style={{ padding: "20px" }}>
-                            {charts
-                .filter(({ parameter }) => selectedCategory.includes(parameter))
-                .map(({ parameter, label: chartLabel,unit, data }) => {
-                                const options: ApexOptions = {
-                                  chart: {
-                                    id: `area-datetime-${parameter}`,
-                                    type: "area",
-                                    height: 350,
-                                    zoom: { autoScaleYaxis: true },
-                                    animations: {
-                                      enabled: false
-                                    },
-                                    toolbar: {
-                                      show: true,
-                                      tools: {
-                                        pan: true,
-                                        zoom: false,
-                                        zoomin: true,
-                                        zoomout: true,
-                                        reset: false,
-                                        download: false,
-                                        selection: false,
-                                      },
-                                      autoSelected: "pan",
-                                    },
-                                  },
-                                  colors: ['#00A877'],
-                                  dataLabels: { enabled: false },
-                                  markers: {
-                                    size: 0,
-                                    colors: ['#00A877'],
-                                    strokeColors: '#fff',
-                                    strokeWidth: 2,
-                                    hover: {
-                                      size: 6,
-                                    },
-                                  },
-                                  
-                                  xaxis: {
-                                    type: "datetime",
-                                    min: zoomRange?.[0],
-                                    max: zoomRange?.[1],
-                                    labels: { show: true },
-                                    tooltip: { enabled: true },
-                                  },
-                                  
-                                  yaxis: {
-                                    // opposite: true,
-                                    labels: {
-                                      formatter: (val) => `${val}`,
-                                      style: {
-                                        fontWeight: 500,
-                                      },
-                                    },
-                                  },
-                                  tooltip: {
-                                    x: { format: "hh:mm:ss TT, dd MMM yyyy" },
-                                    y: {
-                                      formatter: (val) => `${val}`,
-                                    },
-                                  },
-                                  fill: {
-                                    type: "gradient",
-                                    gradient: {
-                                      shadeIntensity: 1,
-                                      opacityFrom: 0.7,
-                                      opacityTo: 0.9,
-                                      stops: [0, 100],
-                                    },
-                                  },
-                                };
-                      
-                                return (
-                                  <div key={parameter} style={{ marginBottom: "50px", backgroundColor:'white', padding:2, borderRadius:'20px' }}>
-                                    <div style={{display:'flex', justifyContent:'center'}}><h3 style={{marginRight:'10px'}}>{`${chartLabel}`}</h3><h4>({unit})</h4></div>
-                                    <ReactApexChart
-                                    
-                                      options={options}
-                                      series={[{ name: chartLabel, data }]}
-                                      type="area"
-                                      height={350}
-                                    />
-                                  </div>
-                                );
-                              })}
-                            </div> */}
-
                             <div style={{ padding: '20px' }}>
                           {fullChartData
                           .filter(({ key }) => selectedCategory.includes(key))

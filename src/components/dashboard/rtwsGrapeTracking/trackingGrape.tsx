@@ -59,6 +59,8 @@ interface Alert{
     dsv: string
     id: number
     parameter_used: parameter_used
+    days_count: string
+    alert_sent: string
 }
 
 interface parameter_used{
@@ -142,7 +144,9 @@ export const TrackingGrape: React.FC = () => {
       'Disease Name',
       'Matrix Used',
       'Parameters',
-      'data_check'
+      'data_check',
+      'days_count',
+      'alert_sent'
     ];
 
     const rows = alertTable?.map((alert:any) => {
@@ -165,8 +169,9 @@ export const TrackingGrape: React.FC = () => {
         alert.disease_name,
         alert.disease_matrix_used,
         paramStr,
-        alert.data_check
-        
+        alert.data_check,
+        alert.days_count,
+        alert.alert_sent
       ];
     });
 
@@ -239,6 +244,8 @@ export const TrackingGrape: React.FC = () => {
               <TableCell sx={{color: '#000000 !important'}}>Disease Matrix Used</TableCell>
               <TableCell sx={{color: '#000000 !important'}}>Parameter Used</TableCell>
               <TableCell sx={{color: '#000000 !important'}}>Data Count</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Days Count</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Alert</TableCell>
 
 
               
@@ -283,7 +290,8 @@ export const TrackingGrape: React.FC = () => {
                         )}
                         </TableCell>
                         <TableCell>{alert.data_check}</TableCell>
-
+                    <TableCell>{alert.days_count}</TableCell>
+                    <TableCell>{alert.alert_sent}</TableCell>
                   </TableRow>))}
           </TableBody>
         </Table>

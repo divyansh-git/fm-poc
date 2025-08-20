@@ -46,7 +46,6 @@ apiClient.interceptors.response.use(
       } catch (refreshError) {
         // Handle refresh token failure (redirect to login, etc.)
         console.error('Refresh token failed:', refreshError);
-        return Promise.reject(refreshError);
       }
     }
 

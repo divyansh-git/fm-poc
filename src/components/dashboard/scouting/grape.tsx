@@ -38,6 +38,7 @@ import { fetchAllGrapeScoutingDataById } from '@/lib/apifetch/scoutingchilli';
 const schema = zod.object({
   crop_id: zod.coerce.string().min(1, { message: 'Crop selection is required' }),
   date: zod.string().min(1, { message: 'Activity date is required' }),
+  crop_type: zod.string().min(0, {message: 'Choose Crop type' }),
   crop_stage: zod.string().min(0, {message: 'At least one crop stage is required' }),
   row_number: zod.coerce.number().min(1, { message: 'Number of row_number is required' }),
   plant_number: zod.coerce.number().min(1, { message: 'Number of plant_number is required' }),
@@ -102,6 +103,7 @@ export default function Grape() {
     defaultValues: {
       crop_id: '',
       date: '',
+      crop_type:'',
       crop_stage:'',
       row_number: undefined,
       plant_number: undefined,
@@ -229,7 +231,8 @@ export default function Grape() {
   };
 
 
-  const cropStageOption = ['Transplanting' , 'Vegetative',  'Flowering and fruiting',  'Harvest & Post-harvest']
+  const cropTypeOption = ['Forward Pruning' , 'Backward Pruning']
+  const cropStageOption = {'Forward Pruning':['Fruit (Forward) Pruning' , 'Bud Swelling & Sprouting',  'Shoot Development',  'Flowering Stage','Berry Setting','Berry Development & Maturation','Veraison','Ripening to Harvest'],'Backward Pruning':['Foundation (Back) Pruning','Shoot Growth','Fruit Bud Differentiation','Cane Maturity & Bud Development','Leaf senescence']}
   // const diseaseOptions = ['Aphids', 'Thrips', 'Whitefly','Mites', 'Fruit borer', 'Pod borer','Leaf miner', 'Cutworms', 'Shoot and fruit borer','Jassids', 'Jassids', 'Anthracnose/Die-back','Fusarium wilt', 'Powdery mildew', 'Cercospora leaf spot','Alternaria blight', 'Collar rot', 'Sclerotinia rot','Bacterial leaf spot', 'Bacterial wilt', 'Bacterial soft rot','Grape leaf curl virus ', 'Tobacco mosaic virus', 'Cucumber mosaic virus','Tomato spotted wilt virus', 'Pepper vein banding virus', 'Grape veinal mottle virus'];
   const diseaseOptions=['Mealybugs','Thrips','Grapevine flea beetle','Stem borer','Jassids','Aphids','Mites','Fruit flies','Stem girdler','Leafhoppers','Leaf eating catterpillars','Grape Leaf Roller & Folder',
     'Powdery mildew','Downy mildew','Anthracnose','Black rot','Alternaria rot','Fusarium wilt','Botrytis bunch rot/ grey mold',
@@ -545,6 +548,21 @@ export default function Grape() {
 
               {showDropdown ?
                <Grid size={{ sm: 6, xs: 12 }}>
+                <Controller
+                 name="crop_type"
+                 control={control}
+                 render={({ field }) => (
+                   <FormControl fullWidth>
+                     <InputLabel>Crop Type</InputLabel>
+                     <Select {...field} label={`Crop type`}>
+                       {cropTypeOption.length > 0 ? cropTypeOption.map((el) => (
+                         <MenuItem key={el} value={el}>{el}</MenuItem>
+                       )) : <MenuItem disabled>No crop type options</MenuItem>}
+                     </Select>
+                     {errors.crop_type && <FormHelperText>{errors.crop_type.message}</FormHelperText>}
+                   </FormControl>
+                 )}
+               />
                <Controller
                  name="crop_stage"
                  control={control}
@@ -552,7 +570,7 @@ export default function Grape() {
                    <FormControl fullWidth>
                      <InputLabel>Crop Stage</InputLabel>
                      <Select {...field} label={`Crop stage`}>
-                       {cropStageOption.length > 0 ? cropStageOption.map((el) => (
+                       {cropStageOption[`${watch('crop_type')==='Forward Pruning'?'Forward Pruning':'Backward Pruning'}`].length > 0 ? cropStageOption[`${watch('crop_type')==='Forward Pruning'?'Forward Pruning':'Backward Pruning'}`].map((el) => (
                          <MenuItem key={el} value={el}>{el}</MenuItem>
                        )) : <MenuItem disabled>No crop stage options</MenuItem>}
                      </Select>

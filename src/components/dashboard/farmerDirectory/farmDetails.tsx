@@ -395,7 +395,7 @@ export type Values = zod.infer<typeof schema>;
 
   const [binsNdvi, setBinsNdvi] = useState<number[]>([]);
   const [frequencyNdvi, setFrequencyNdvi] = useState<number[]>([]);
-  const [binsNdmi, setBinsNdmi] = useState<number[]>();
+  const [binsNdmi, setBinsNdmi] = useState<number[]>([]);
   const [frequencyNdmi, setFrequencyNdmi] = useState<number[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [divColor, setDivColor] = useState<boolean>(false);

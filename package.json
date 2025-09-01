@@ -51,6 +51,7 @@
     "npm": "^11.4.1",
     "npm-check-updates": "^17.1.1",
     "papaparse": "^5.5.2",
+    "plotly": "^1.0.6",
     "plotly.js": "^3.0.3",
     "plotly.js-dist-min": "^3.0.1",
     "react": "18.3.1",

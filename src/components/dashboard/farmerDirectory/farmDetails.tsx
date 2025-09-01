@@ -544,10 +544,9 @@ function formatDate(yourDate: string): string {
 const fetchImageOverlay = async () => {
   try{
     const respNDVI:any = await axios.post(
-      'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
+      'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/fetch-pngs',
       {
         farm_id: farmId,
-        key: 'NDVI',
       },
       {
         headers: {
@@ -556,8 +555,8 @@ const fetchImageOverlay = async () => {
       }
     );
     if(respNDVI?.data){
-      console.log(respNDVI?.data?.view_urls.at(-1)?.url);
-      setNDVI(respNDVI?.data?.view_urls.at(-1)?.url)
+      console.log(respNDVI?.data?.view_urls.at(-1));
+      setNDVI(respNDVI?.data?.view_urls.at(-1)?.indices?.NDVI?respNDVI?.data?.view_urls.at(-1)?.indices?.NDVI:respNDVI?.data?.view_urls.at(-1)?.indices?.CLOUD)
     }
   
   }
@@ -567,10 +566,9 @@ const fetchImageOverlay = async () => {
 
   try{
     const respNDMI:any = await axios.post(
-      'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
+      'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/fetch-pngs',
       {
         farm_id: farmId,
-        key: 'NDMI',
       },
       {
         headers: {
@@ -580,7 +578,7 @@ const fetchImageOverlay = async () => {
     );
     if(respNDMI?.data){
       console.log(respNDMI);
-      setNDMI(respNDMI?.data?.view_urls.at(-1)?.url)
+      setNDMI(respNDMI?.data?.view_urls.at(-1)?.indices?.NDMI?respNDMI?.data?.view_urls.at(-1)?.indices?.NDMI:respNDMI?.data?.view_urls.at(-1)?.indices?.CLOUD)
     }
     
   }

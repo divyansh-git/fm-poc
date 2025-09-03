@@ -69,6 +69,7 @@ interface parameter_used{
 
 const schema = zod.object({
   farmID: zod.coerce.number().min(1, { message: 'farm ID Selection is required' }).nullable(),
+  disease: zod.coerce.string().min(1, { message: 'Crop Selection is required' }).nullable(),
  });
 
  export type Values = zod.infer<typeof schema>;
@@ -86,6 +87,7 @@ export const TrackingGrape: React.FC = () => {
   const { control, watch, formState: { errors } } = useForm<Values>({
     defaultValues: {
     farmID: null,
+    disease: 'All'
     }, resolver: zodResolver(schema)
     });
 
@@ -123,7 +125,41 @@ export const TrackingGrape: React.FC = () => {
     getTrackingID();
 
   }, [watch('farmID')]);
-  console.log(userfarms)
+
+  useEffect(() => {
+    setLoading(true)
+    setUserFarms([])
+    const getTrackingID = async () => {
+      const farmID = watch('farmID');
+      console.log(farmID)
+    //   setLoading(true);
+      try {
+        const authToken = localStorage.getItem('authToken');
+        const response= await apiClient.get(`https://fdcserver.escortskubota.com/rtws/${farmID}`,{
+            headers:{
+              'Authorization':`bearer ${authToken}`
+            }
+          })
+
+        if (farmID != null && response?.data?.success==true) {
+          console.log(response?.data?.data)
+          setAlertTable(response?.data?.data)
+        } 
+        else {
+          setError('Failed to fetch farm data');
+          setFarms([]); 
+        }
+      } catch (error) {
+        console.error('Error fetching farm data:', error);
+        setError('Failed to fetch farm data');
+        setFarms([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    getTrackingID();
+
+  }, [watch('farmID'), watch('disease')]);
 
   if (loading) {
     return <Loader />;
@@ -192,112 +228,142 @@ export const TrackingGrape: React.FC = () => {
   };
 
   return (
-    <Box sx={{ padding: 2 }}>
+<>
+<Box sx={{ padding: 2 }}>
 
-      <Box sx={{display:'flex', gap:2}}>
-      <Grid sx={{marginBottom:2, width: '100px'}}>
-        <Controller
-            name="farmID"
-            control={control}
-            render={({ field }) => (
-                <FormControl fullWidth error={!!errors.farmID}>
-                <InputLabel>Farmer</InputLabel>
-                <Select
-                    {...field}
-                    label="Farm Id"
-                    value={field.value ?? ''} 
-                >
-                    <MenuItem value={538}>538</MenuItem>
-                    <MenuItem value={539}>539</MenuItem>
-                    <MenuItem value={540}>540</MenuItem>
-                    <MenuItem value={541}>541</MenuItem>
-                </Select>
-                {errors.farmID && <FormHelperText>{errors.farmID.message}</FormHelperText>}
-                </FormControl>
-            )}
-            />
+<Box sx={{display:'flex', gap:2}}>
+<Grid sx={{marginBottom:2, width: '100px'}}>
+  <Controller
+      name="farmID"
+      control={control}
+      render={({ field }) => (
+          <FormControl fullWidth error={!!errors.farmID}>
+          <InputLabel>Farmer</InputLabel>
+          <Select
+              {...field}
+              label="Farm Id"
+              value={field.value ?? ''} 
+          >
+              <MenuItem value={538}>538</MenuItem>
+              <MenuItem value={539}>539</MenuItem>
+              <MenuItem value={540}>540</MenuItem>
+              <MenuItem value={541}>541</MenuItem>
+          </Select>
+          {errors.farmID && <FormHelperText>{errors.farmID.message}</FormHelperText>}
+          </FormControl>
+      )}
+      />
 
-      </Grid>
+</Grid>
 
-      <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px', marginLeft:'10px',marginTop:'8px' }} onClick={handleDownload}>
-                                        <img 
-                                          src="/assets/material-symbols_download-rounded.svg" 
-                                          alt="Download CSV" 
-                                          style={{ height: 20 }} 
-                                        />
-                                      </Button>
-      </Box>
+<Grid sx={{marginBottom:2, width: '100px'}}>
+  <Controller
+      name="disease"
+      control={control}
+      render={({ field }) => (
+          <FormControl fullWidth error={!!errors.farmID}>
+          <InputLabel>Farmer</InputLabel>
+          <Select
+              {...field}
+              label="disease"
+              value={field.value ?? ''} 
+          >
+              <MenuItem value={"All"}>All Disease</MenuItem>
+              <MenuItem value={"Powdery Mildew"}>Powdery Mildew</MenuItem>
+              <MenuItem value={"Two Spotted Mite"}>Two Spotted Mite</MenuItem>
+              <MenuItem value={"Downy Mildew"}>Downy Mildew</MenuItem>
+              <MenuItem value={"Mealy Bug"}>Mealy Bug</MenuItem>
+              <MenuItem value={"Anthracnose"}>Anthracnose</MenuItem>
+              <MenuItem value={"Thrips"}>Thrips</MenuItem>
 
-      <Card sx={{ overflow: 'scroll', height: '78vh' }}>
-        <Divider />
-        <Table stickyHeader>
-          <TableHead sx={{ position: 'sticky', top: 0 , zIndex:999}}>
-            <TableRow>
-            
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{color: '#000000 !important'}}>Date</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>Disease name</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>DSV</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>DCV</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>Status</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>Disease Matrix Used</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>Parameter Used</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>Data Count</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>Days Count</TableCell>
-              <TableCell sx={{color: '#000000 !important'}}>Alert</TableCell>
+          </Select>
+          {errors.farmID && <FormHelperText>{errors.farmID.message}</FormHelperText>}
+          </FormControl>
+      )}
+      />
 
+</Grid>
 
-              
-              
-            </TableRow>
-          </TableHead>
-          <TableBody>
+<Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px', marginLeft:'10px',marginTop:'8px' }} onClick={handleDownload}>
+                                  <img 
+                                    src="/assets/material-symbols_download-rounded.svg" 
+                                    alt="Download CSV" 
+                                    style={{ height: 20 }} 
+                                  />
+                                </Button>
+</Box>
 
-          {alertTable.map((alert) => (
-                  <TableRow sx={{zIndex:1}} key={alert.id}>
-                    <TableCell>
-                      {new Date(alert.date).toLocaleDateString('en-GB')}
-                    </TableCell>
-                    <TableCell>{alert.disease_name}</TableCell>
-                    <TableCell>{alert.dsv}</TableCell>
-                    <TableCell>
-                        {Array.isArray(alert.dcv)
-                            ? alert.dcv.reduce((sum, val) => sum + Number(val), 0)
-                            : alert.dcv}
-                        </TableCell>
-
-                    <TableCell>{alert.alert_status}</TableCell>
-                    <TableCell>{alert.disease_matrix_used}</TableCell>
-                    <TableCell>
-                        {alert.parameter_used ? (
-                            <ul style={{ paddingLeft: '1.2em', margin: 0 }}>
-                            {Object.entries(alert.parameter_used).map(([key, value]) => (
-                                <li key={key}>
-                                  {key === 'end_time'|| key === 'start_time' ? (
-                                      <>
-                                        <strong>{key}</strong>: {String(value)}
-                                      </>
-                                    ) : <>
-                                    <strong>{key}</strong>: {parseFloat(value).toFixed(2)}
-                                    </>}
-                                
-                                </li>
-                            ))}
-                            </ul>
-                        ) : (
-                            <Typography variant="body2" color="text.secondary">No parameters</Typography>
-                        )}
-                        </TableCell>
-                        <TableCell>{alert.data_check}</TableCell>
-                    <TableCell>{alert.days_count}</TableCell>
-                    <TableCell>{alert.alert_sent}</TableCell>
-                  </TableRow>))}
-          </TableBody>
-        </Table>
-      </Card>
+<Card sx={{ overflow: 'scroll', height: '78vh' }}>
+  <Divider />
+  <Table stickyHeader>
+    <TableHead sx={{ position: 'sticky', top: 0 , zIndex:999}}>
+      <TableRow>
+      
+      </TableRow>
+      <TableRow>
+        <TableCell sx={{color: '#000000 !important'}}>Date</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>Disease name</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>DSV</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>DCV</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>Status</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>Disease Matrix Used</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>Parameter Used</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>Data Count</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>Days Count</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>Alert</TableCell>
 
 
-    </Box>
+        
+        
+      </TableRow>
+    </TableHead>
+    <TableBody>
+
+    {alertTable.map((alert) => (
+            <TableRow sx={{zIndex:1}} key={alert.id}>
+              <TableCell>
+                {new Date(alert.date).toLocaleDateString('en-GB')}
+              </TableCell>
+              <TableCell>{alert.disease_name}</TableCell>
+              <TableCell>{alert.dsv}</TableCell>
+              <TableCell>
+                  {Array.isArray(alert.dcv)
+                      ? alert.dcv.reduce((sum, val) => sum + Number(val), 0)
+                      : alert.dcv}
+                  </TableCell>
+
+              <TableCell>{alert.alert_status}</TableCell>
+              <TableCell>{alert.disease_matrix_used}</TableCell>
+              <TableCell>
+                  {alert.parameter_used ? (
+                      <ul style={{ paddingLeft: '1.2em', margin: 0 }}>
+                      {Object.entries(alert.parameter_used).map(([key, value]) => (
+                          <li key={key}>
+                            {key === 'end_time'|| key === 'start_time' ? (
+                                <>
+                                  <strong>{key}</strong>: {String(value)}
+                                </>
+                              ) : <>
+                              <strong>{key}</strong>: {parseFloat(value).toFixed(2)}
+                              </>}
+                          
+                          </li>
+                      ))}
+                      </ul>
+                  ) : (
+                      <Typography variant="body2" color="text.secondary">No parameters</Typography>
+                  )}
+                  </TableCell>
+                  <TableCell>{alert.data_check}</TableCell>
+              <TableCell>{alert.days_count}</TableCell>
+              <TableCell>{alert.alert_sent}</TableCell>
+            </TableRow>))}
+    </TableBody>
+  </Table>
+</Card>
+
+
+</Box>
+</>
   );
 };

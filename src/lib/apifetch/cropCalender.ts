@@ -89,6 +89,20 @@ import apiClient from "../auth/apiClient";
     console.log(res);
     return res;
   }
+
+  export const saveDuplicateDataLT = async(allIds:number[]) => {
+    const authToken = localStorage.getItem('authToken');
+    console.log(allIds);
+    const res = await apiClient.post(`https://fdcserver.escortskubota.com/cropcalendar/lt/duplicate`, {
+        allIds
+    },{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    console.log(res);
+    return res;
+  }
   
     export const saveDuplicateCropName = async(allIds:number[],newCropName:string|undefined, newTypeName:string|undefined, newPlantingTypeName:string|undefined) => {
     const authToken = localStorage.getItem('authToken');
@@ -98,6 +112,22 @@ import apiClient from "../auth/apiClient";
         newCropName,
         newTypeName,
         newPlantingTypeName
+    },{
+      headers:{
+        'Authorization':`bearer ${authToken}`
+      }
+    })
+    console.log(res);
+    return res;
+  }
+
+  export const saveDuplicateCropNameLT = async(allIds:number[],newCropName:string|undefined, newCropAge:number|undefined|null) => {
+    const authToken = localStorage.getItem('authToken');
+    console.log(allIds);
+    const res = await apiClient.post(`https://fdcserver.escortskubota.com/cropcalendar/updateDuplicateCropNameLT`, {
+        allIds,
+        newCropName,
+        newCropAge
     },{
       headers:{
         'Authorization':`bearer ${authToken}`

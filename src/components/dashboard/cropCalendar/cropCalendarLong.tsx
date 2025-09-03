@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import {
   Box, Card, Divider, Table, TableBody, TableCell, TableHead, TableRow,
   IconButton, Typography, Collapse, FormControl, InputLabel, MenuItem, Select, Button,
-  TextField
+  TextField,
+  Alert
 } from '@mui/material';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { z as zod } from 'zod';
@@ -13,7 +14,7 @@ import axios from 'axios';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import { Grid } from '@mui/system';
-import { deleteStageLT, saveStageLT, updateLTById } from '@/lib/apifetch/cropCalender';
+import { deleteStageLT, saveDuplicateCropNameLT, saveDuplicateDataLT, saveStageLT, updateLTById } from '@/lib/apifetch/cropCalender';
 import { Loader } from '@/components/loader/laoder';
 import apiClient from '@/lib/auth/apiClient';
 
@@ -39,6 +40,8 @@ interface CropCalender {
 const schema = zod.object({
   currentCrop: zod.coerce.string().min(1, { message: 'Crop Selection is required' }).nullable(),
   age: zod.coerce.number().min(1, { message: 'age Selection is required' }).nullable(),
+    newCropName: zod.coerce.string().optional().nullable(),
+    newCropAge: zod.coerce.number().optional().nullable(),
 });
 
 type Values = zod.infer<typeof schema>;
@@ -51,11 +54,25 @@ export const CropCalenderLong: React.FC = () => {
   const [editedRow, setEditedRow] = useState<Partial<CropCalender>>({});
   const [editedTasksMap, setEditedTasksMap] = useState<{ [key: string]: TaskData }>({});
   const [isLoading, setIsLoading] = React.useState(true);
-
-  const { control, watch } = useForm<Values>({
-    defaultValues: { currentCrop: null ,age: null},
+  const [allIds, setAllIds] = useState<number[]>([])
+  const [SaveDuplicateAlert, setSaveDuplicateAlert] = React.useState(false);
+  const [SaveAlert, setSaveAlert] = React.useState(false);
+  const { control, watch, setValue,
+    reset,
+    handleSubmit,
+    formState: { isSubmitSuccessful } } = useForm<Values>({
+    defaultValues: { currentCrop: '' ,age: null, newCropName: '', newCropAge: null},
     resolver: zodResolver(schema)
   });
+
+        useEffect(() => {
+          if (isSubmitSuccessful) {
+            reset({
+              newCropName: '',
+              newCropAge: null
+            });
+          }
+        }, [isSubmitSuccessful, reset]);
 
   const getcalender = async() => {
     try{
@@ -68,7 +85,8 @@ export const CropCalenderLong: React.FC = () => {
             .then(res => {
                 if(res?.data?.success==true){
                     setIsLoading(false)
-                    console.log(res.data.result)
+                    const allIds = res?.data?.result?.map((item:any) => item.id);
+                    setAllIds(allIds)
                     setCropCalender(res.data.result)
     
                 }
@@ -85,7 +103,7 @@ export const CropCalenderLong: React.FC = () => {
     }
   }
 
-  useEffect(() => {
+  const fetchCropList = async () => {
     apiClient.get("https://fdcserver.escortskubota.com/cropcalendar/list")
       .then(res => {
         if (res?.data?.success) {
@@ -94,6 +112,10 @@ export const CropCalenderLong: React.FC = () => {
           setIsLoading(false)
         }
       }).catch(console.error);
+  };
+
+  useEffect(() => {
+    fetchCropList();
   }, []);
 
   useEffect(() => {
@@ -184,7 +206,23 @@ export const CropCalenderLong: React.FC = () => {
     }));
   };
 
-
+  const handleDuplicate = async() => {
+    setIsLoading(true)
+    try{
+      console.log(allIds)
+      const res = await saveDuplicateDataLT(allIds)
+      fetchCropList()
+      setIsLoading(false)
+      if(res?.data?.success == true){
+        setSaveDuplicateAlert(true)
+        setTimeout(() => setSaveDuplicateAlert(false), 5000);
+      }
+    }
+    catch(err){
+      console.log(err)
+      setIsLoading(false)
+    }
+  };
 
   const handleAddTask = () => {
     const newTaskName = `Task ${Object.keys(editedTasksMap).length + 1}`;
@@ -236,6 +274,40 @@ export const CropCalenderLong: React.FC = () => {
     return <Loader />;
   }
   
+  const onSubmit = async(data: Values) => {
+    console.log(data)
+    setIsLoading(true)
+    console.log(allIds)
+   
+  
+   try{
+    if(data?.newCropName!=''){
+      const newCropName = data?.newCropName?.trim();
+      const newCropAge= data?.newCropAge
+      console.log(newCropAge,newCropName)
+  
+      const res = await saveDuplicateCropNameLT(allIds, newCropName,newCropAge)
+      console.log(res)
+      fetchCropList()
+      setCropCalender([])
+      setIsLoading(false)
+      if(res?.data?.success == true){
+          setSaveAlert(true)
+          setTimeout(() => setSaveAlert(false), 5000);
+        }
+      console.log("save")
+    }
+    else{
+      console.log("not save")
+    }
+   }
+   catch(err){
+      console.log(err)
+      setIsLoading(false)
+  
+   }
+    
+  };
 
   return (
     <Box sx={{ padding: 2 }}>
@@ -246,6 +318,7 @@ export const CropCalenderLong: React.FC = () => {
                 <InputLabel id="crop-select-label">Crop</InputLabel>
                 <Controller
                 name="currentCrop"
+                // defaultValue=""
                 control={control}
                 render={({ field }) => (
                     <Select
@@ -276,9 +349,69 @@ export const CropCalenderLong: React.FC = () => {
                 </Grid>
             </FormControl>
 
+              {/* Button aligned to right */}
+                      <Button
+                        variant="outlined"
+                        color="primary"
+                        size="medium"
+                        onClick={handleDuplicate}
+                        sx={{ ml: 'auto' }} // Pushes button to the right
+                      >
+                        Duplicate
+                      </Button>
+
             </Box>
 
-
+            <form onSubmit={handleSubmit(onSubmit)}>
+                  <Box display="flex" gap={2} flexWrap="wrap" mt={2} mb={2}>
+                    
+                      <div>
+                        <Controller
+                        name="newCropName"
+                        control={control}
+                        render={({ field }) => (
+                          <TextField
+                            {...field}
+                            label="New crop name"
+                            fullWidth
+                            value={field.value ?? ''}
+                            type='string'
+                          />
+                        )}
+                      />
+                      </div>
+                    
+            
+                    
+                      <div>
+                        <Controller
+                        name="newCropAge"
+                        control={control}
+                        render={({ field }) => (
+                          <TextField
+                            {...field}
+                            label="New Crop Age"
+                            fullWidth
+                            value={field.value ?? ''}
+                            type="number" 
+                          />
+                        )}
+                      />
+                      </div>
+             
+                      <div style={{marginTop:7}}>
+                        <Button type="submit" variant="contained" color="primary">
+                        Save
+                      </Button>
+                      </div>
+            
+                      
+            
+                  </Box>
+                </form>
+            <div>   
+              {SaveAlert&&<Alert color='success'>Saved succesfully</Alert>}
+                  {SaveDuplicateAlert&&<Alert color='success'>Duplicate succesfully</Alert>}</div>
 
       <Card sx={{ overflow: 'scroll', height: '75vh' }}>
         <Divider />

@@ -2497,35 +2497,36 @@ const [chartData, setChartData] = useState<ChartData[]>([])
               <Grid  sx={{marginTop:1}}>
                 
               <div style={{  height: 'auto', }}>
+              {Array.isArray(binsNdvi) && Array.isArray(frequencyNdvi) ? (
                 <BarChart
                   xAxis={[{ scaleType: 'band', data: binsNdvi, label: "NDVI" }]}
-                  yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
+                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
                   series={[
-                    
-                    { data: frequencyNdvi,
-                      color: '#40BCBEB2',
-                      
-        
-                    }
+                    { data: frequencyNdvi, color: '#40BCBEB2' }
                   ]}
                   height={400}
-                  
-                  />
+                />
+              ) : (
+                <></>
+              )}
               </div>
             </Grid>
             ) : (
               <Grid sx={{marginTop:1}} >
                 <div style={{  height: 'auto',}}>
-                    <BarChart
-                      xAxis={[{ scaleType: 'band', data: binsNdmi, label: "NDMI" }]}
-                      yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
-                      series={[
-                        { data: frequencyNdmi,
-                          color: '#40BCBEB2',
-                        }
-                      ]}
-                      height={400}
-                      />
+                    
+                {Array.isArray(binsNdmi) && Array.isArray(frequencyNdmi) ? (
+                  <BarChart
+                    xAxis={[{ scaleType: 'band', data: binsNdmi, label: "NDMI" }]}
+                    yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
+                    series={[
+                      { data: frequencyNdmi, color: '#40BCBEB2' }
+                    ]}
+                    height={400}
+                  />
+                ) : (
+                 <></>
+                )}
                   </div>
                 </Grid>
             )}

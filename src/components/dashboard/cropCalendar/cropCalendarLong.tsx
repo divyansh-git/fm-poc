@@ -17,12 +17,14 @@ import { Grid } from '@mui/system';
 import { deleteStageLT, saveDuplicateCropNameLT, saveDuplicateDataLT, saveStageLT, updateLTById } from '@/lib/apifetch/cropCalender';
 import { Loader } from '@/components/loader/laoder';
 import apiClient from '@/lib/auth/apiClient';
+import { v4 as uuidv4 } from 'uuid';
 
 interface CropList {
   crop_name: string;
 }
 
 interface TaskData {
+  id:string;
   name: string;
   months: string[];
   description: string;
@@ -103,16 +105,23 @@ export const CropCalenderLong: React.FC = () => {
     }
   }
 
-  const fetchCropList = async () => {
+  const fetchCropList = async() => {
     apiClient.get("https://fdcserver.escortskubota.com/cropcalendar/list")
-      .then(res => {
-        if (res?.data?.success) {
-            console.log(res.data)
-          setCropList(res.data.longTermCrops);
-          setIsLoading(false)
-        }
-      }).catch(console.error);
-  };
+    .then(res => {
+      if (res?.data?.success) {
+        setIsLoading(false)
+        const sortedCrops = res?.data?.longTermCrops?.sort((a:any, b:any) =>
+          a?.crop_name?.trim().localeCompare(b?.crop_name?.trim(), undefined, { sensitivity: 'base' })
+        );
+
+        console.log(sortedCrops);
+        console.log(res.data.longTermCrops)
+        setCropList(res.data.longTermCrops);
+      }
+    }).catch(console.error);
+  }
+
+
 
   useEffect(() => {
     fetchCropList();
@@ -146,15 +155,20 @@ export const CropCalenderLong: React.FC = () => {
   
   
   
-
   const handleEditClick = (row: CropCalender) => {
     setEditRowId(row.id);
     setEditedRow({ ...row });
-
+  
+    // Initialize the tasks properly
     const taskMap: { [key: string]: TaskData } = {};
     row.tasks.forEach(task => {
-      taskMap[task.name] = { ...task };
+      const taskWithId = {
+        ...task,
+        id: task?.id ?? uuidv4(), // Use existing id or generate a new one
+      };
+      taskMap[taskWithId.id] = taskWithId; // Use task.id as the key instead of task.name
     });
+  
     setEditedTasksMap(taskMap);
   };
 
@@ -199,10 +213,10 @@ export const CropCalenderLong: React.FC = () => {
    }
   };
 
-  const handleTaskChange = (taskName: string, field: keyof TaskData, value: any) => {
+  const handleTaskChange = (taskID: string, field: keyof TaskData, value: any) => {
     setEditedTasksMap(prev => ({
       ...prev,
-      [taskName]: { ...prev[taskName], [field]: value },
+      [taskID]: { ...prev[taskID], [field]: value },
     }));
   };
 
@@ -227,6 +241,7 @@ export const CropCalenderLong: React.FC = () => {
   const handleAddTask = () => {
     const newTaskName = `Task ${Object.keys(editedTasksMap).length + 1}`;
     const newTask: TaskData = {
+      id: uuidv4(), // Unique ID for each task
       name: newTaskName,
       description: '',
       months: [],
@@ -236,14 +251,14 @@ export const CropCalenderLong: React.FC = () => {
 
     setEditedTasksMap(prev => ({
       ...prev,
-      [newTaskName]: newTask
+      [newTask.id]: newTask
     }));
   };
 
-  const handleDeleteTask = (taskName: string) => {
+  const handleDeleteTask = (taskID: string) => {
     setEditedTasksMap(prev => {
       const updated = { ...prev };
-      delete updated[taskName];
+      delete updated[taskID];
       return updated;
     });
   };
@@ -511,7 +526,7 @@ export const CropCalenderLong: React.FC = () => {
                           </TableHead>
                           <TableBody>
                           {(editRowId === e.id ? Object.values(editedTasksMap) : e.tasks).map(task => (
-                              <TableRow key={task.name}>
+                              <TableRow key={task.id}>
   
                                 <TableCell>
                                   {editRowId === e.id ? (
@@ -523,16 +538,16 @@ export const CropCalenderLong: React.FC = () => {
                                           style: { fontSize: '0.9rem' }
                                         }
                                       }}
-                                    fullWidth value={editedTasksMap[task.name]?.name || ''} onChange={e =>
-                                      handleTaskChange(task.name, 'name', e.target.value)} />
+                                    fullWidth value={editedTasksMap[task.id]?.name || ''} onChange={e =>
+                                      handleTaskChange(task.id, 'name', e.target.value)} />
                                   ) : task.name}
                                 </TableCell>
                                 <TableCell sx={{width:"450px"}}>
                                 {editRowId === e.id ? (
                                 <TextField
-                                    value={editedTasksMap[task.name]?.description || ''}
+                                    value={editedTasksMap[task.id]?.description || ''}
                                     onChange={(e) =>
-                                    handleTaskChange(task.name, 'description', e.target.value)
+                                    handleTaskChange(task.id, 'description', e.target.value)
                                     }
                                     multiline
                                     minRows={2}
@@ -561,8 +576,8 @@ export const CropCalenderLong: React.FC = () => {
                                           style: { fontSize: '0.9rem' }
                                         }
                                       }}
-                                    fullWidth value={editedTasksMap[task.name]?.months?.join(",") || ''} onChange={e =>
-                                      handleTaskChange(task.name, 'months', e.target.value.split(',').map(w => w.trim()))} />
+                                    fullWidth value={editedTasksMap[task.id]?.months?.join(",") || ''} onChange={e =>
+                                      handleTaskChange(task.id, 'months', e.target.value.split(',').map(w => w.trim()))} />
                                   ) : task?.months?.join(", ")}
                                 </TableCell>
                                 <TableCell>
@@ -575,8 +590,8 @@ export const CropCalenderLong: React.FC = () => {
                                       style: { fontSize: '0.9rem' }
                                     }
                                   }}
-                                   fullWidth value={editedTasksMap[task.name]?.equipments?.join(",") || ''} onChange={e =>
-                                    handleTaskChange(task.name, 'equipments', e.target.value.split(',').map(w => w.trim()))} />
+                                   fullWidth value={editedTasksMap[task.id]?.equipments?.join(",") || ''} onChange={e =>
+                                    handleTaskChange(task.id, 'equipments', e.target.value.split(',').map(w => w.trim()))} />
                                   ) : (
                                     <ul>{task?.equipments?.map((input, i) => <li key={i}>{input}</li>)}</ul>
                                   )}
@@ -591,8 +606,8 @@ export const CropCalenderLong: React.FC = () => {
                                           style: { fontSize: '0.9rem' }
                                         }
                                       }}
-                                     fullWidth value={editedTasksMap[task.name]?.inputs?.join(",") || ''} onChange={e =>
-                                        handleTaskChange(task.name, 'inputs', e.target.value.split(',').map(w => w.trim()))} />
+                                     fullWidth value={editedTasksMap[task.id]?.inputs?.join(",") || ''} onChange={e =>
+                                        handleTaskChange(task.id, 'inputs', e.target.value.split(',').map(w => w.trim()))} />
                                   ) : (
                                     <ul>{task?.inputs?.map((input, i) => <li key={i}>{input}</li>)}</ul>
                                   )}
@@ -602,7 +617,7 @@ export const CropCalenderLong: React.FC = () => {
                                         <Button
                                         color="error"
                                         size="small"
-                                        onClick={() => handleDeleteTask(task.name)}
+                                        onClick={() => handleDeleteTask(task.id)}
                                         >
                                         Delete
                                         </Button>

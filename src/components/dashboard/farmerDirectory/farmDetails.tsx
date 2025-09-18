@@ -12,10 +12,10 @@ import dayjs, { Dayjs } from 'dayjs';
 import { axisClasses, ChartsReferenceLine, LineChart, PiecewiseColorLegend } from '@mui/x-charts';
 import { z as zod } from 'zod'
 import { Box, Grid } from '@mui/system';
-import { CircularProgress, Collapse, FormControl, InputLabel, MenuItem, Paper, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { CircularProgress, Collapse, FormControl, InputLabel, MenuItem, OutlinedInput, Paper, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import axios from 'axios';
 import IconButton from '@mui/material/IconButton';
-import { fetchAllCrops, fetchcrop, fetchFarmByID } from '@/lib/apifetch/FarmerDirectoryRoutes';
+import { fetchAllCrops, fetchAllDevice, fetchcrop, fetchFarmByID, fetchFarmerByID } from '@/lib/apifetch/FarmerDirectoryRoutes';
 import { Loader } from '@/components/loader/laoder';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { DateCalendar, DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
@@ -28,18 +28,10 @@ import { CssBaseline } from '@mui/material';
 import {  ImageOverlay, LayersControl, TileLayer } from 'react-leaflet';
 import {LatLngTuple } from 'leaflet';
 import 'leaflet/dist/leaflet.css';  
-import { start } from "repl";
-import download from '../../../../public/assets/material-symbols_download-rounded.svg'
-import ReactApexChart from "react-apexcharts";
-import customParseFormat from "dayjs/plugin/customParseFormat";
-import { ApexOptions } from "apexcharts";
-import ApexCharts from "apexcharts";
-import {  TextField } from "@mui/material";
 import Plotly from 'plotly.js-dist-min';
-import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import apiClient from "@/lib/auth/apiClient"; 
 import "./farm.css"
-import NdviLegend from "./NDVIlegend";
+
 
 
 const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
@@ -62,10 +54,9 @@ type SensorData = {
   data: [number, number][];
 };
 
-interface addTractorProps {
+interface farmProps {
     // setModal: React.Dispatch<React.SetStateAction<boolean>>;
     farmId: number;
-    farmName:string;
     id:number
   }
   interface dataType{
@@ -78,12 +69,7 @@ interface addTractorProps {
     color:string
 }
 
-type ReadingData = {
-    obj: {
-      reading: number | {[key:string]:number};
-      timestamp?: string;
-    };
-  };
+
 
 type RangeType = {
   [key: string]: number[]; // or any other type if needed
@@ -157,6 +143,7 @@ const label:LabelType={
 interface Task {
   name: string;
   months: string[]; // or number[], depending on actual usage
+  weeks: string[];
   description: string;
   inputs: string[];
   equipments: string[];
@@ -171,6 +158,7 @@ interface FarmTaskPlan {
   stage_hindi: string | null;
   stage_marathi: string | null;
   months: number[];
+  weeks : number[];
   age: number;
 }
 
@@ -230,15 +218,13 @@ const range:RangeType={
   npk_readings:[0,400],
 }
 
-interface farmer {
-  farms:farms[]
-}
 
-interface farms {
-    farm_name: string;
-    area: number;
-    land_coordinates: number[][];
-  }
+
+// interface farms {
+//     farm_name: string;
+//     area: number;
+//     land_coordinates: number[][];
+//   }
 
   interface Crop {
     id: number;
@@ -315,6 +301,46 @@ interface farms {
     min_wind_speed: number | string
   }
 
+  interface FarmerDirectory{
+    lang_preference: string;
+    phone_number: string;
+    user_age: number;
+    user_created_at: string;
+    user_district: string;
+    user_gender: string;
+    user_id: number;
+    user_location: string;
+    user_name: string;
+    user_whatsapp: string;
+    farms: farms[];
+  }
+  
+  interface farms {
+    age_of_crop: number;
+    area: number;
+    crop_created_at: string;
+    crop_id: number;
+    crop_name: string;
+    crop_stage: string;
+    crop_type: string;
+    farm_created_at: string;
+    farm_id: number;
+    farm_name: string;
+    growth_stage: string;
+    harvesting_date: string;
+    initial_crop_stage: string;
+    initial_crop_stage_date: string;
+    land_coordinates: number[][];
+    pruning_date: string;
+    pruning_type: string;
+    soil_texture: string;
+    soil_type: string;
+    sowing_date: string;
+    variety: string;
+    yield: string;
+    id: number
+  }
+
   type Props = {
     rangeData: RangeAvg[];
   };
@@ -344,46 +370,28 @@ interface ApiResponse {
 }
 interface viewUrls {
   date: string;
-  url: string;
+  indices: Object;
 }
-
-const margin = { right: 24 };
-const uData = [4000, 3000, 2000, 2780, 1890, 2390, 3490];
-const pData = [2400, 1398, 9800, 3908, 4800, 3800, 4300];
-const xLabels = [
-  'Page A',
-  'Page B',
-  'Page C',
-  'Page D',
-  'Page E',
-  'Page F',
-  'Page G',
-];
 
 
 const schema = zod.object({
   histogram: zod.string().min(1, { message: 'histogram required' }),
   average: zod.string().min(1, { message: 'average required' }),
+  farms: zod.number().min(1, { message: 'farm required' }),
 
 });
 export type Values = zod.infer<typeof schema>;
 
-  const FarmDetails: React.FC<addTractorProps> = ({farmId, farmName, id}) => {
-  const [isPending, setIsPending] = useState<boolean>();
-  const [farm,setFarm] = React.useState<farms>()
+  const FarmDetails: React.FC<farmProps> = ({farmId, id}) => {
+  const [farm,setFarm] = React.useState<farms>({} as farms);
   const [crop,setCrop] = React.useState<Crop[]>([]);
 
   const [data,setData] = React.useState<dataType[]>()
-  const [reading, setReading]= useState<ApiResponse>({})
   const [loading, setLoading] = useState<boolean>(true); 
-  const [showNdvi, SetShowNdvi] = useState<boolean>(false);
-  const [showNdmi, SetShowNdmi] = useState<boolean>(false);
   const [dateNdmi, setDateNdmi] = useState<String[]>();
   const [avgNdmi, setAvgNdmi] = useState<number[]>([]);
   const [dateNdvi, setDateNdvi] = useState<string[]>();
   const [avgNdvi, setAvgNdvi] = useState<number[]>([]);
-  const [imageUrlNdvi, setimageUrlNdvi] = useState<string | undefined>(undefined);
-  const [imageUrlNdmi, setimageUrlNdmi] = useState<string | undefined>(undefined);
   const [cropStage, setCropStage] = useState<string | undefined>(undefined);
   const [allCrops, setAllCrops] = useState<{ [key: string]: CropData[] }>({});
 
@@ -400,7 +408,7 @@ export type Values = zod.infer<typeof schema>;
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [divColor, setDivColor] = useState<boolean>(false);
   const [xDomain, setXDomain] = useState<string[]>([]);
-  const [farmer, setFarmer] = useState({}); //farmer detail
+  const [farmer, setFarmer] = useState<FarmerDirectory>({} as FarmerDirectory);
   const [lat, setLat] = useState<number>(0);
   const [long, setLong] = useState<number>(0);
   const [location, setLocation] = useState<string[]>([]);  
@@ -439,7 +447,16 @@ const [isDownloadingNDMI, setIsDownloadingNDMI] = useState(false);
 const [isDownloadingNDVI, setIsDownloadingNDVI] = useState(false);
 const [NDVIimage, setNDVIimage] = useState<viewUrls[]>([]);
 const [NDMIimage, setNDMIimage] = useState<viewUrls[]>([]);
-
+const [totalArea, setTotalArea] = useState<number|undefined>(0)
+const [allDevice, setAllDevice] = useState<number[]>([])
+const [active, setActive] = useState<number[]>([])
+const { control, watch } = useForm({
+  defaultValues: {
+    histogram: 'ndvi',
+    average: 'ndvi',
+    farms: farmId,
+  },
+});
 
 
 
@@ -463,6 +480,72 @@ function formatDate(yourDate: string): string {
 
   return [year, month, day].join('-');
 }
+
+     useEffect(() => {
+          const getFarmerDetails = async () => {
+            try{
+              const farmerData = await fetchFarmerByID(id);
+                const fetchedFarmer = farmerData?.data?.res[0];
+            
+                console.log(fetchedFarmer);
+                setFarmer(fetchedFarmer);
+                const totalArea = fetchedFarmer?.farms?.reduce((sum:number, farm:any) => sum + (farm.area || 0), 0) || 0;
+                console.log(totalArea);
+                setTotalArea(totalArea);
+                const IotData = await fetchAllDevice()
+                            console.log(IotData.data.readings[0])
+                            const fidArray = IotData.data.readings[0].map((item:any) => item.farm_id);
+                            console.log(fidArray);
+                            setAllDevice(fidArray)
+                            const currentTime : Date = new Date();
+                            const year = currentTime.getFullYear();
+                            const month = String(currentTime.getMonth() + 1).padStart(2, '0');
+                            const day = String(currentTime.getDate()).padStart(2, '0');
+                            const todayDate = (`${year}/${month}/${day}`);  
+                            const todayCurrentHr = currentTime.getHours()
+                            const todayCurrentMin = currentTime.getMinutes()
+                            const todayCurrentSec = currentTime.getSeconds()
+                            console.log(typeof(todayCurrentHr))
+                            const timeInMilliseconds = ((todayCurrentHr * 60 * 60) + (todayCurrentMin * 60) + todayCurrentSec) * 1000;
+                            const statusMap = Object.fromEntries(
+                              IotData.data.readings[0].map((item : any) => [item.farm_id, isWithinOneHour(item.atmospheric_temperature_readings?.slice(-1)[0]?.timestamp,todayDate, timeInMilliseconds)?"Active":"Not Present"])
+                            );
+                
+                            const activeFarmIds = Object.entries(statusMap)
+                              .filter(([farmId, status]) => status === "Active")
+                              .map(([farmId, status]) => parseInt(farmId));
+                
+                            console.log(activeFarmIds);
+                            setActive(activeFarmIds)
+            }
+            catch(err){
+              console.log('Failed to load farmer data');
+            }
+          };
+          getFarmerDetails();
+        }, [id]);
+
+        function isWithinOneHour(inputTimeStr : any, todayDate: string, todayCurrentTime:number){
+
+      
+          if(inputTimeStr==undefined || inputTimeStr==null)
+          return false;
+          
+          const [datePart, timePart, modifier] = inputTimeStr.split(/[\s,]+/);
+          let [hours, minutes, seconds] = timePart.split(':');  
+          if (modifier.toUpperCase() === 'PM' && hours !== '12') {
+              hours = String(parseInt(hours) + 12);
+          }
+    
+          if (modifier.toUpperCase() === 'AM' && hours === '12') {
+              hours = '00';
+          }
+          if(datePart!=todayDate) return false
+          const timeInMilliseconds = ((parseInt(hours) * 60 * 60) + (parseInt(minutes) * 60) + parseInt(seconds)) * 1000;
+          const timeDifference = todayCurrentTime - timeInMilliseconds;
+          const hoursDifference = timeDifference / (1000 * 60 * 60);
+          return Math.abs(hoursDifference) <= 1;
+        }
 
 
 // const fetchCoordinateDetails = async () => {
@@ -542,12 +625,12 @@ function formatDate(yourDate: string): string {
 // }
 
 const fetchImageOverlay = async () => {
+  const farm = watch('farms')
   try{
     const respNDVI:any = await axios.post(
-      'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
+      'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/fetch-pngs',
       {
-        farm_id: farmId,
-        key: 'NDVI',
+        farm_id: farm,
       },
       {
         headers: {
@@ -557,81 +640,38 @@ const fetchImageOverlay = async () => {
     );
     if(respNDVI?.data){
       console.log(respNDVI?.data?.view_urls.at(-1)?.url);
-      setNDVI(respNDVI?.data?.view_urls.at(-1)?.url)
+      if(respNDVI?.data?.view_urls.at(-1)?.indices?.NDVI){
+        setNDVI(respNDVI?.data?.view_urls.at(-1)?.indices?.NDVI)
+      }
+      else{
+        setNDVI(respNDVI?.data?.view_urls.at(-1)?.indices?.CLOUD)
+      }
+      if(respNDVI?.data?.view_urls.at(-1)?.indices?.NDVI){
+        setNDMI(respNDVI?.data?.view_urls.at(-1)?.indices?.NDMI)
+      }
+      else{
+        setNDMI(respNDVI?.data?.view_urls.at(-1)?.indices?.CLOUD)
+      }
     }
   
   }
   catch(err){
     console.error("Error fetching NDVI image:", err);
   }
-
-  try{
-    const respNDMI:any = await axios.post(
-      'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
-      {
-        farm_id: farmId,
-        key: 'NDMI',
-      },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
-    );
-    if(respNDMI?.data){
-      console.log(respNDMI);
-      setNDMI(respNDMI?.data?.view_urls.at(-1)?.url)
-    }
-    
-  }
-  catch(err){
-    console.error("Error fetching NDMI image:", err);
-  }
-  
-   
-
-      // apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/getdata?farmID=${farmId}&farmName=${farmName}&index=${'NDVI'}&date=${'2025-06-07'}&zoom=${20}`, { responseType: 'blob' })  // 'blob' because both PNG and SVG can be treated as binary data
-      // .then(response => {
-      //   // Assuming 'response' is the response object from axios
-      //   const contentType = response.headers['content-type'];
-        
-      //   if (contentType === 'image/png') {
-      //     // Process PNG image
-      //     const imageBlob = new Blob([response.data], { type: 'image/png' });
-      //     setNDVI(URL.createObjectURL(imageBlob))
-      //       console.log(URL.createObjectURL(imageBlob))
-      //     // Do something with the PNG URL, like set it to an image src
-      //   } else if (contentType === 'image/svg+xml') {
-      //     // Process SVG image
-      //     const svgBlob = new Blob([response.data], { type: 'image/svg+xml' });
-      //     setNDVI(URL.createObjectURL(svgBlob))
-      //     console.log(URL.createObjectURL(svgBlob))
-      //     // Do something with the SVG URL
-      //   } else {
-      //     // Handle other content types or throw an error
-      //     console.error('Unsupported content type:', contentType);
-      //   }
-      // })
-      // .catch(error => {
-      //   // Handle any errors here
-      //   console.error('Error fetching the image:', error);
-      // });
 }
 
 useEffect(() => {
-  if (farmId) {
+  const farm = watch('farms')
+  if (farm) {
     // fetchCoordinateDetails()
+      setNDMI('')
+      setNDVI('')
       fetchImageOverlay()
       setIndex(""); // whenever the new location of farm is selected, the historam should dissappear and it should wait for the again selection of NDMI and NDVI values
   }
-}, [farmId])
+}, [watch('farms')]);
 
-  const { control, watch } = useForm({
-    defaultValues: {
-      histogram: 'ndvi',
-      average: 'ndvi',
-    },
-  });
+
 
   const selectedHistogram = watch('histogram');
   const selectedAverage = watch('average');
@@ -725,6 +765,7 @@ const startDate = dayjs().subtract(3, 'month').format('YYYY/MM/DD');
 const [chartData, setChartData] = useState<ChartData[]>([])
 
     useEffect(() => {
+      const farm = watch('farms')
       setLoading(true)
       const fetchAll = async () => {
         const results: ChartData[] = [];
@@ -733,7 +774,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         for (const key in headers) {
           try {
             const resp = await apiClient.get(
-              `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farmId}&parameter=${key}`
+              `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${startDate}&end_date=${endDate}&farm_id=${farm}&parameter=${key}`
             );
   
             const result = resp.data.result;
@@ -793,9 +834,10 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       };
   
       fetchAll();
-    }, []);
+    }, [watch('farms')]);
 
     const customDate = async () => {
+      const farm = watch('farms')
       setLoading(true);
       const start =  dateFrom?.format('YYYY/MM/DD')
       const end =  dateTo?.format('YYYY/MM/DD')
@@ -805,7 +847,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       for (const key in headers) {
         try {
           const resp = await apiClient.get(
-            `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farmId}&parameter=${key}`
+            `https://fdcserver.escortskubota.com/admin/farmer/readings/?start_date=${start}&end_date=${end}&farm_id=${farm}&parameter=${key}`
           );
 
           const result = resp.data.result;
@@ -951,6 +993,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       
 
   const handleDownload1 = () => {
+    const farm = watch('farms')
     const from = dateFrom?.format('DD/MM/YYYY');
         const to = dateTo?.format('DD/MM/YYYY');
     if (!chartData || chartData.length === 0) {
@@ -979,7 +1022,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `${farmId}_${from}_${to}.csv`);
+    link.setAttribute('download', `${farm}_${from}_${to}.csv`);
     link.click();
   };
       
@@ -1154,15 +1197,22 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       label: label[key],
       color: color[key],
     }));
+  const farm = watch('farms')
+  setNDMIimage([]);
+  setNDVIimage([]);
+  setAvgNdmi([]);
+  setAvgNdvi([]);
+  setDateNdmi([]);
+  setDateNdvi([]);
+  setRangeData([]);
 
     setData(initialData);
     const getNdvi = async() =>{
       try{
         const respNDMI:any = await axios.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/fetch-pngs',
           {
-            farm_id: farmId,
-            key: 'NDMI',
+            farm_id: farm,
           },
           {
             headers: {
@@ -1179,30 +1229,6 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         console.error("Error fetching data:", err);
       }
     }
-
-    const getNdmi = async() =>{
-      try{
-        const respNDVI:any = await axios.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
-          {
-            farm_id: farmId,
-            key: 'NDVI',
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        if(respNDVI?.data){
-          console.log(respNDVI);
-          setNDVIimage(respNDVI?.data?.view_urls.reverse())
-        }
-      }
-      catch(err){
-        console.error("Error fetching data:", err);
-      }
-    }
     
 
     const getAvgNdvi = async() => {
@@ -1210,7 +1236,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         const avgNdvi:any = await axios.post(
           'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
           {
-            farm_id: farmId,
+            farm_id: farm,
             key: 'NDVI',
           },
           {
@@ -1242,7 +1268,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         const avgNdmi:any = await axios.post(
           'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
           {
-            farm_id: farmId,
+            farm_id: farm,
             key: 'NDMI',
           },
           {
@@ -1275,7 +1301,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         const data = await apiClient.post(
           'https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange',
           { 
-            farm_id: farmId,
+            farm_id: farm,
           }
         );
     
@@ -1287,13 +1313,12 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     };
     
 
-    getNdmi()
     getNdvi()
     getAvgNdvi()
     getAvgNdmi()
     rangeAvgData()
 
-  }, []);
+  }, [watch('farms')]);
   
 
   const fetchLocation = async () => {
@@ -1328,7 +1353,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           try{
        
             const data = await apiClient.post(`https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange`,{
-              farm_id: farmId,
+              farm_id: farm,
               start_date: dateAvgTableFrom?.format('YYYY/MM/DD'),
               end_date: dateAvgTableTo?.format('YYYY/MM/DD')
             } )
@@ -1500,15 +1525,12 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       
   
   useEffect(() => {
-
-    console.log(farmId)
+    const farm = watch('farms')
     let data : any
     const farmData = async() => {
    {
         try{
-          // const details = await fetchFarmByID(farmId)
-          // console.log(details)
-          const res = await fetchcrop(farmId)
+          const res = await fetchcrop(farm)
           console.log(res?.data?.result?.farm)
           setFarm(res?.data?.result?.farm)
           console.log(res?.data?.result?.crops[0])
@@ -1538,9 +1560,11 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           setAllCrops(allCrops?.data?.result)
           if(res?.data?.result?.crops[0]?.crop_type=="ST"){
             if(res?.data?.result?.crops[0]?.type && res?.data?.result?.crops[0]?.planting_type){
+              console.log("in type and planting")
                data = await apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${res?.data?.result?.crops[0]?.crop_name}/${res?.data?.result?.crops[0]?.type}/${res?.data?.result?.crops[0]?.planting_type}`)
             }
             else{
+              console.log("in no type and planting")
                data = await apiClient.get(`https://fdcserver.escortskubota.com/cropcalendar/st/${res?.data?.result?.crops[0]?.crop_name}`)
             }
           }
@@ -1573,12 +1597,20 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           console.log(res?.data?.result?.crops[0]?.dayCompleted)
           const dayCompleted = res?.data?.result?.crops[0]?.dayCompleted/7
           let whole1 = Math.floor(dayCompleted)+1;
-          const result = matchedStage?.tasks.find((item:Task) => item?.months.includes(whole1.toString()));
-          setCalendar(result)
+          console.log(whole1)
+          let result : any
+          if(res?.data?.result?.crops[0]?.crop_type == 'LT'){
+            console.log("in lt")
+            result = matchedStage?.tasks.find((item:Task) => item?.months.includes(whole1.toString()));
+          }
+          else{
+            result = matchedStage?.tasks.find((item:Task) => item?.weeks.includes(whole1.toString()));
+          }
           console.log(result)
+          setCalendar(result)
           const authToken = localStorage.getItem('authToken');
          const notify = await apiClient
-                  .get(`https://fdcserver.escortskubota.com/admin/notificationsAdmin/irrigation-notification/${farmId}`, {
+                  .get(`https://fdcserver.escortskubota.com/admin/notificationsAdmin/irrigation-notification/${farm}`, {
                     headers: {
                      'Authorization':`bearer ${authToken}`
                     },
@@ -1612,7 +1644,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       }
      }
      farmData()
-  }, [farmId]);
+  }, [watch('farms')]);
 
   useEffect(() => {
     if (farm?.land_coordinates?.length && farm.land_coordinates.length > 0) {
@@ -1640,16 +1672,15 @@ const [chartData, setChartData] = useState<ChartData[]>([])
   
 
         useEffect(() => {
-
+        const farm = watch('farms')
             const selectedDate = date?.format('YYYY-MM-DD')
-            console.log(farmName);
           const getHistogramNdvi = async () => {
             // if (!farms.length) return;
             try {
               const histogramNdvi:any = await axios.post(
                 'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/histogram-data',
                 {
-                  farm_id: farmId,
+                  farm_id: farm,
                   key: 'NDVI',
                 },
                 {
@@ -1703,7 +1734,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
               const histogramNdmi:any = await axios.post(
                 'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/histogram-data',
                 {
-                  farm_id: farmId,
+                  farm_id: farm,
                   key: 'NDMI',
                 },
                 {
@@ -1789,36 +1820,37 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     return <Loader/>; 
   }
   
-  const downloadNDVI = async() => {
-    setIsDownloadingNDVI(true);
-    console.log("Download Clicked");
-        const link = document.createElement("a");
-        link.href = `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/download/${farmId}/NDVI`;
-        link.download = "document.pdf"; // specify the filename
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => {
-          setIsDownloadingNDVI(false);
-        }, 10000);
+  // const downloadNDVI = async() => {
+  //   setIsDownloadingNDVI(true);
+  //   console.log("Download Clicked");
+  //       const link = document.createElement("a");
+  //       link.href = `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/download/${farmId}/NDVI`;
+  //       link.download = "document.pdf"; // specify the filename
+  //       document.body.appendChild(link);
+  //       link.click();
+  //       document.body.removeChild(link);
+  //       setTimeout(() => {
+  //         setIsDownloadingNDVI(false);
+  //       }, 10000);
     
-  }
+  // }
 
-  const downloadNDMI = async() => {
-        setIsDownloadingNDMI(true);
-        console.log("Download Clicked");
-        const link = document.createElement("a");
-        link.href = `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/download/${farmId}/NDMI`;
-        link.download = "document.pdf"; // specify the filename
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => {
-          setIsDownloadingNDMI(false);
-        }, 10000);
-  }
+  // const downloadNDMI = async() => {
+  //       setIsDownloadingNDMI(true);
+  //       console.log("Download Clicked");
+  //       const link = document.createElement("a");
+  //       link.href = `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/download/${farmId}/NDMI`;
+  //       link.download = "document.pdf"; // specify the filename
+  //       document.body.appendChild(link);
+  //       link.click();
+  //       document.body.removeChild(link);
+  //       setTimeout(() => {
+  //         setIsDownloadingNDMI(false);
+  //       }, 10000);
+  // }
 
   const downloadCSV = () => {
+    const farm = watch('farms')
     const dateFrom = dateAvgTableFrom?.format('YYYY/MM/DD');
     const dateTo = dateAvgTableTo?.format('YYYY/MM/DD');
     if (!rangeData || rangeData.length === 0) return;
@@ -1861,7 +1893,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `${farmId}_${dateFrom}_${dateTo}.csv`);
+    link.setAttribute('download', `${farm}_${dateFrom}_${dateTo}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1895,6 +1927,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     //     data: sensor.data.filter(([timestamp]) => timestamp >= start && timestamp <= end),
     //   }));
     // };
+    const farm = watch('farms')
     const filteredData = charts
     
     const timestampMap: Record<number, Record<string, number>> = {};
@@ -1952,7 +1985,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     const endMonth = pad(endDateObj.getUTCMonth() + 1); // Months are 0-indexed
     const endYear = endDateObj.getUTCFullYear();
     const endDate = `${endDay}-${endMonth}-${endYear}`;
-    a.download = `${startDate}_${endDate}_${farmId}.csv`;
+    a.download = `${startDate}_${endDate}_${farm}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -1963,6 +1996,115 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     <>
             <ThemeProvider theme={theme}>
               <CssBaseline /> {/* This ensures the default styles are reset */}
+                                <Card sx={{ padding: 1 }}>
+              
+                                        <Box sx={{display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+                                            <Box>
+                                            <Typography sx={{marginBottom:1, fontFamily: 'Montserrat, Times, sans-serif', fontSize:'18px', fontWeight:'bold'}}>Farmer Information </Typography>
+                                            <span style={{backgroundColor: '#FFDDDD', padding:'10px', borderRadius:'5px', color:'#EC2023', fontFamily: 'Montserrat, Times, sans-serif', fontSize:'16px', marginBottom:1 }}><b>Farmer ID : {id}</b></span>
+                                            </Box>
+                                        <Box>
+                                            <Grid sx={{marginTop:2, marginBottom:2}}
+                                            size={{ sm: 6, xs: 12 }}>
+                                           <Controller
+                                              name="farms"
+                                              control={control}
+                                              render={({ field }) => (
+                                                <FormControl sx={{ minWidth: 350 }} variant="outlined">
+                                                  <InputLabel htmlFor="select-your-farm">Select your farm</InputLabel>
+                                                  <Select
+                                                    {...field}
+                                                    id="select-your-farm"
+                                                    label="Select your farm"
+                                                  >
+                                                    {farmer?.farms?.length > 0 ? (
+                                                      farmer?.farms?.map((el) => (
+                                                        <MenuItem key={el.farm_id} value={el.farm_id}>
+                                                          {`${el.farm_id} - ${el.farm_name}`}
+                                                        </MenuItem>
+                                                      ))
+                                                    ) : (
+                                                      <MenuItem disabled>No farms Available</MenuItem>
+                                                    )}
+                                                  </Select>
+                                                </FormControl>
+                                              )}
+                                            />
+
+                                            </Grid>
+                                            </Box>
+                                            </Box>  
+                                        <Box
+                                          display="flex"
+                                          justifyContent="space-between"
+                                          flexDirection={{ xs: 'column', sm: 'row' }}
+                                          sx={{borderTop: '0.8px solid #C9C2C2'}}
+                                        >
+                                          <Box sx={{display: 'flex', justifyContent: 'center', width: '100%', margin:1 }}>
+                                            <table style={{padding:'16px', backgroundColor: '#E8F3F3', width: '90%', borderRadius:'10px' }}>
+                                              <tbody>
+                                                <tr>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Farmer name :</td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.user_name}</b></td>
+                                                </tr>
+                                                
+                                                <tr>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Phone No. :</td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.phone_number}</b></td>
+                                                </tr>
+                                                <tr>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Location :</td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.user_location}</b></td>
+                                                </tr>
+                                                
+                                              </tbody>
+                                            </table>
+                                          </Box>
+              
+                                          <Box sx={{display: 'flex', justifyContent: 'center', width: '100%' , margin:1}}>
+                                            <table style={{padding:'16px', backgroundColor: '#E8F3F3', width: '90%',borderRadius:'10px'}}>
+                                              <tbody>
+                                             
+                                                <tr>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Registration Date :</td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(farmer?.user_created_at).format('DD-MM-YYYY')}</b></td>
+                                                </tr>
+                                                <tr>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>No. of farms :</td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.farms.length}</b></td>
+                                                </tr>
+                                                <tr>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Total Area (Acre) :</td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{totalArea?.toFixed(2)}</b></td>
+                                                </tr>
+                                              
+                                              </tbody>
+                                            </table>
+                                          </Box>
+
+                                          <Box sx={{display: 'flex', justifyContent: 'center', width: '100%' , margin:1}}>
+                                            <table style={{padding:'16px', backgroundColor: '#E8F3F3', width: '90%',borderRadius:'10px'}}>
+                                              <tbody>
+                  
+                                                <tr>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Farmer Age :</td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.user_age}</b></td>
+                                                </tr>
+                                            
+                                                <tr>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Gender :</td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.user_gender}</b></td>
+                                                </tr>
+                                                <tr>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Language :</td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.lang_preference?.trim() || 'English'}</b></td>
+                                                </tr>
+                                              </tbody>
+                                            </table>
+                                          </Box>
+                                        </Box>
+              
+                                </Card>
                 <Box>
           <Box sx={{ width: '100%', maxWidth: '100%', maxHeight: '100%', overflowY: 'auto', backgroundColor: '#E8F3F3'}}>
 
@@ -2145,7 +2287,8 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                       }}>
       <Box sx={{ backgroundColor: 'white',marginBottom:'20px', borderRadius: '10px', padding: '18px' }}>
       <Box>
-        <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
+        <Box sx={{display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+        <Typography sx={{  fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' }}>
           Farm Information
         </Typography>
         <span
@@ -2159,9 +2302,10 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             fontSize: '16px',
           }}
         >
-          <b>Farm ID : {farmId}</b>
+          <b>Farm ID : {watch('farms')}</b>
         </span>
-                    <hr style={{marginTop:'20px'}} />
+        </Box>
+              <hr  />
        
       </Box>
 
@@ -2193,6 +2337,14 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                 <b>{farm?.land_coordinates[0][1].toFixed(6)}, {farm?.land_coordinates[0][0].toFixed(6)}</b>
               </td>
             </tr>
+            <tr>
+                          <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Weather station :</td>
+                          <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{allDevice.includes(farm?.id) ? "Yes" : "No"}</b></td>
+                        </tr>
+                        <tr>
+                          <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Weather status :</td>
+                          <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px', color:active.includes(farm?.id)? 'red': 'black' }}><b>{active.includes(farm?.id) ? "Active" : "Inactive"}</b></td>
+                        </tr>
           </tbody>
         </table>
       </Box>
@@ -2207,35 +2359,50 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                                 <tbody>
                                   <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' , width: '180px'}}>Crop name :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.crop_name}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop?.at(0)?.crop_name}</b></td>
                                   </tr>
                                   <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop Stage :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.currentStage}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop?.at(0)?.currentStage}</b></td>
                                   </tr>
                                   <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop Type :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.crop_type}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop?.at(0)?.crop_type}</b></td>
                                   </tr>
-                                  {crop[0]?.age_of_crop && <tr>
+                                  {crop?.at(0)?.age_of_crop && <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Age Of Crop :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.age_of_crop}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop?.at(0)?.age_of_crop}</b></td>
                                   </tr>}
                                   <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Days Completed :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop[0]?.dayCompleted}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop?.at(0)?.dayCompleted}</b></td>
                                   </tr>
-                                  {crop[0]?.sowing_date && <tr>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Sowing Date :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop[0]?.sowing_date).isValid() ? dayjs(crop[0]?.sowing_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
+                                  {crop?.at(0)?.sowing_date && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Planting Date :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.sowing_date).isValid() ? dayjs(crop?.at(0)?.sowing_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
                                   </tr>}
-                                  {crop[0]?.initial_crop_stage_date && <tr>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Pruning Date :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop[0]?.initial_crop_stage_date).isValid() ? dayjs(crop[0]?.initial_crop_stage_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
+                                  {crop?.at(0)?.initial_crop_stage_date && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Planting Date :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.initial_crop_stage_date).isValid() ? dayjs(crop?.at(0)?.initial_crop_stage_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
                                   </tr>}
-                                 {crop[0]?.harvesting_date && <tr>
+                                  {crop?.at(0)?.fruit_pruning_date && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Fruit Pruning Date :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.initial_crop_stage_date).isValid() ? dayjs(crop?.at(0)?.fruit_pruning_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
+                                  </tr>}
+                                  {crop?.at(0)?.planting_type && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Planting Type :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{`${crop?.at(0)?.type}, ${crop?.at(0)?.planting_type}`}</b></td>
+                                  </tr>}
+
+                                  {crop?.at(0)?.crop_type == 'LT' && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Planting Type :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop?.at(0)?.fruit_pruning_date ? "Fruit Pruning" : "Foundation Pruning"}</b></td>
+                                  </tr>}
+
+                                  
+                                 {crop?.at(0)?.harvesting_date && <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Harvested Date :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop[0]?.harvesting_date).isValid() ? dayjs(crop[0]?.harvesting_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.harvesting_date).isValid() ? dayjs(crop?.at(0)?.harvesting_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
                                     
                                   </tr>}
                                 </tbody>
@@ -2384,7 +2551,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                       <TableCell sx={{fontWeight:'700'}}>Crop Name</TableCell>
                       <TableCell sx={{fontWeight:'700'}}>Crop Type</TableCell>
                       <TableCell sx={{fontWeight:'700'}}>Current Stage</TableCell>
-                      <TableCell sx={{fontWeight:'700'}}>Sowing / Pruning Date</TableCell>
+                      <TableCell sx={{fontWeight:'700'}}>Planting Date</TableCell>
                       <TableCell sx={{fontWeight:'700'}}>Harvesting Date</TableCell>
                       <TableCell sx={{fontWeight:'700'}}>Age of Crop</TableCell>
                       <TableCell sx={{fontWeight:'700'}}>Days Completed</TableCell>
@@ -2673,11 +2840,12 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                          
                   </Grid> 
                   <Grid >
-                       <div className="image-grid">
-                        {NDVIimage.map((view:any, index) => (
-                          <div key={index} className="image-item">
-                            <img src={view.url} alt={`Image for ${view.date}`} />
-                            <p>{view.date}</p>
+                  <div className="image-grid">
+                                  {NDMIimage.map((view:any, index) => (
+                                    <div key={index} className="image-item">
+                                      {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.NDVI} alt={`Image for ${view.date}`} />}
+                                      
+                                      <p>{view.date}</p>
                           </div>
                         ))}
                       </div>
@@ -2707,7 +2875,8 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                           <div className="image-grid">
                                   {NDMIimage.map((view:any, index) => (
                                     <div key={index} className="image-item">
-                                      <img src={view.url} alt={`Image for ${view.date}`} />
+                                      {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.NDMI} alt={`Image for ${view.date}`} />}
+                                      
                                       <p>{view.date}</p>
                           </div>
                         ))}

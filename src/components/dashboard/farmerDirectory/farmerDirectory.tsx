@@ -157,6 +157,7 @@ export const FarmerDirectory: React.FC = () => {
       const hoursDifference = timeDifference / (1000 * 60 * 60);
       return Math.abs(hoursDifference) <= 1;
     }
+    
 
 
   useEffect(() => {
@@ -164,6 +165,7 @@ export const FarmerDirectory: React.FC = () => {
       setLoading(true);
       try {
         const farmerData = await fetchAllFarmer();
+        console.log(farmerData.data.res)
         setFarmerDirectory(farmerData.data.res);
         setOriginalFarmerDirectory(farmerData.data.res);
         const cropStageMap: { [key: number]: string } = {};
@@ -389,7 +391,7 @@ export const FarmerDirectory: React.FC = () => {
                       <Button
                       sx={{backgroundColor:'#00A9AC'}}
                         onClick={() => {
-                          router.push(`/dashboard/farmerDetails/${e?.user_id}`);
+                          router.push(`/dashboard/farmDetails/${e?.farms[0]?.farm_id}/${e?.user_id}`);
                         }}
                         variant="contained"
                          size="small"

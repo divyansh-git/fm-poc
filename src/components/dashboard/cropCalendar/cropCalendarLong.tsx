@@ -333,7 +333,6 @@ export const CropCalenderLong: React.FC = () => {
                 <InputLabel id="crop-select-label">Crop</InputLabel>
                 <Controller
                 name="currentCrop"
-                // defaultValue=""
                 control={control}
                 render={({ field }) => (
                     <Select

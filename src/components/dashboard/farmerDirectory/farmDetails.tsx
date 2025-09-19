@@ -1727,7 +1727,6 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         useEffect(() => {
         const farm = watch('farms')
             const selectedDate = date?.format('YYYY-MM-DD')
-            console.log(farmName);
           const getHistogramNdvi = async () => {
             // if (!farms.length) return;
             try {

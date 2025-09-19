@@ -63,7 +63,6 @@ type SensorData = {
 };
 
 interface farmProps {
-    // setModal: React.Dispatch<React.SetStateAction<boolean>>;
     farmId: number;
     farmName:string;
     id:number
@@ -1259,7 +1258,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         console.error("Error fetching data:", err);
       }
     }
-
+    
     const getNdmi = async() =>{
       try{
         const respNDVI:any = await axios.post(

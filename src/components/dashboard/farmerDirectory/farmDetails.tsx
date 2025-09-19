@@ -55,7 +55,6 @@ type SensorData = {
 };
 
 interface farmProps {
-    // setModal: React.Dispatch<React.SetStateAction<boolean>>;
     farmId: number;
     id:number
   }

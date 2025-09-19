@@ -28,7 +28,15 @@ import { CssBaseline } from '@mui/material';
 import {  ImageOverlay, LayersControl, TileLayer } from 'react-leaflet';
 import {LatLngTuple } from 'leaflet';
 import 'leaflet/dist/leaflet.css';  
+import { start } from "repl";
+import download from '../../../../public/assets/material-symbols_download-rounded.svg'
+import ReactApexChart from "react-apexcharts";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+import { ApexOptions } from "apexcharts";
+import ApexCharts from "apexcharts";
+import {  TextField } from "@mui/material";
 import Plotly from 'plotly.js-dist-min';
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import apiClient from "@/lib/auth/apiClient"; 
 import "./farm.css"
 
@@ -219,6 +227,9 @@ const range:RangeType={
   npk_readings:[0,400],
 }
 
+interface farmer {
+  farms:farms[]
+}
 
 
 // interface farms {
@@ -375,6 +386,19 @@ interface viewUrls {
   indices: Object;
 }
 
+const margin = { right: 24 };
+const uData = [4000, 3000, 2000, 2780, 1890, 2390, 3490];
+const pData = [2400, 1398, 9800, 3908, 4800, 3800, 4300];
+const xLabels = [
+  'Page A',
+  'Page B',
+  'Page C',
+  'Page D',
+  'Page E',
+  'Page F',
+  'Page G',
+];
+
 
 const schema = zod.object({
   histogram: zod.string().min(1, { message: 'histogram required' }),
@@ -389,12 +413,15 @@ export type Values = zod.infer<typeof schema>;
   const [crop,setCrop] = React.useState<Crop[]>([]);
 
   const [data,setData] = React.useState<dataType[]>()
+  const [reading, setReading]= useState<ApiResponse>({})
   const [loading, setLoading] = useState<boolean>(true); 
   const [Iot, setIot] = useState<boolean>(true); 
   const [dateNdmi, setDateNdmi] = useState<String[]>();
   const [avgNdmi, setAvgNdmi] = useState<number[]>([]);
   const [dateNdvi, setDateNdvi] = useState<string[]>();
   const [avgNdvi, setAvgNdvi] = useState<number[]>([]);
+  const [imageUrlNdvi, setimageUrlNdvi] = useState<string | undefined>(undefined);
+  const [imageUrlNdmi, setimageUrlNdmi] = useState<string | undefined>(undefined);
   const [cropStage, setCropStage] = useState<string | undefined>(undefined);
   const [allCrops, setAllCrops] = useState<{ [key: string]: CropData[] }>({});
 
@@ -406,7 +433,7 @@ export type Values = zod.infer<typeof schema>;
 
   const [binsNdvi, setBinsNdvi] = useState<number[]>([]);
   const [frequencyNdvi, setFrequencyNdvi] = useState<number[]>([]);
-  const [binsNdmi, setBinsNdmi] = useState<number[]>();
+  const [binsNdmi, setBinsNdmi] = useState<number[]>([]);
   const [frequencyNdmi, setFrequencyNdmi] = useState<number[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [divColor, setDivColor] = useState<boolean>(false);
@@ -1239,6 +1266,30 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       }
     }
     
+    const getNdmi = async() =>{
+      try{
+        const respNDVI:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/plots_v2',
+          {
+            farm_id: farmId,
+            key: 'NDVI',
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        if(respNDVI?.data){
+          console.log(respNDVI);
+          setNDVIimage(respNDVI?.data?.view_urls.reverse())
+        }
+      }
+      catch(err){
+        console.error("Error fetching data:", err);
+      }
+    }
+    
 
     const getAvgNdvi = async() => {
       try{
@@ -1322,6 +1373,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     };
     
 
+    getNdmi()
     getNdvi()
     getAvgNdvi()
     getAvgNdmi()

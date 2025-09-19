@@ -10,7 +10,7 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import dayjs, { Dayjs } from 'dayjs';
 import { axisClasses, ChartsReferenceLine, LineChart, PiecewiseColorLegend } from '@mui/x-charts';
-import { z as zod } from 'zod'
+import { string, z as zod } from 'zod'
 import { Box, Grid } from '@mui/system';
 import { CircularProgress, Collapse, FormControl, InputLabel, MenuItem, OutlinedInput, Paper, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import axios from 'axios';
@@ -55,9 +55,11 @@ type SensorData = {
 };
 
 interface farmProps {
-    farmId: number;
+    farmId: string;
     id:number
   }
+
+
   interface dataType{
     parameter:string,
     reading:number[],
@@ -298,6 +300,7 @@ const range:RangeType={
     min_soil_temperature: number | string
     min_solar_voltage: number | string
     min_wind_speed: number | string
+    count : number;
   }
 
   interface FarmerDirectory{
@@ -376,7 +379,7 @@ interface viewUrls {
 const schema = zod.object({
   histogram: zod.string().min(1, { message: 'histogram required' }),
   average: zod.string().min(1, { message: 'average required' }),
-  farms: zod.number().min(1, { message: 'farm required' }),
+  farms: zod.string().min(1, { message: 'farm required' }),
 
 });
 export type Values = zod.infer<typeof schema>;
@@ -387,6 +390,7 @@ export type Values = zod.infer<typeof schema>;
 
   const [data,setData] = React.useState<dataType[]>()
   const [loading, setLoading] = useState<boolean>(true); 
+  const [Iot, setIot] = useState<boolean>(true); 
   const [dateNdmi, setDateNdmi] = useState<String[]>();
   const [avgNdmi, setAvgNdmi] = useState<number[]>([]);
   const [dateNdvi, setDateNdvi] = useState<string[]>();
@@ -482,6 +486,7 @@ function formatDate(yourDate: string): string {
 
      useEffect(() => {
           const getFarmerDetails = async () => {
+            const farm = watch('farms')
             try{
               const farmerData = await fetchFarmerByID(id);
                 const fetchedFarmer = farmerData?.data?.res[0];
@@ -496,6 +501,11 @@ function formatDate(yourDate: string): string {
                             const fidArray = IotData.data.readings[0].map((item:any) => item.farm_id);
                             console.log(fidArray);
                             setAllDevice(fidArray)
+                            console.log(farm)
+                            console.log(typeof farm)
+                            const intFarm = farm;
+                            console.log(typeof intFarm)
+                            setIot(fidArray.includes(parseInt(farm)))
                             const currentTime : Date = new Date();
                             const year = currentTime.getFullYear();
                             const month = String(currentTime.getMonth() + 1).padStart(2, '0');
@@ -1531,6 +1541,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         try{
           const res = await fetchcrop(farm)
           console.log(res?.data?.result?.farm)
+          console.log(typeof res?.data?.result?.farm?.id)
           setFarm(res?.data?.result?.farm)
           console.log(res?.data?.result?.crops[0])
           console.log(res?.data?.result?.crops.reverse())
@@ -1671,8 +1682,13 @@ const [chartData, setChartData] = useState<ChartData[]>([])
   
 
         useEffect(() => {
+
         const farm = watch('farms')
-            const selectedDate = date?.format('YYYY-MM-DD')
+        setFrequencyNdvi([])
+        setBinsNdvi([])
+        setFrequencyNdmi([])
+        setBinsNdmi([])
+          const selectedDate = date?.format('YYYY-MM-DD')
           const getHistogramNdvi = async () => {
             // if (!farms.length) return;
             try {
@@ -1782,7 +1798,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
   
           getHistogramNdvi();
           getHistogramNdmi();
-        }, [date]); 
+        }, [watch('farms'),date]); 
 
 
 
@@ -2362,7 +2378,12 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                                   </tr>
                                   <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop Stage :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop?.at(0)?.currentStage}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+                                        <b>
+                                          {`week ${Math.floor((crop?.at(0)?.dayCompleted ?? 0) / 7)} - ${crop?.at(0)?.currentStage ?? 'Unknown'}`}
+                                        </b>
+                                      </td>
+
                                   </tr>
                                   <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop Type :</td>
@@ -2889,7 +2910,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
         )}
 
-        {activeDiv === 2 && (
+        {activeDiv === 2 && Iot && (
           <Box>
             <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' , textAlign:'left'}}>
                      IoT Data
@@ -2936,9 +2957,9 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             </Box>
 
             <Box>
-            {rangeData && rangeData.length > 0 ? (<TableContainer component={Paper} sx={{ marginTop: 2 , borderRadius : '10px'}}>
-      <Table>
-        <TableHead>
+      {rangeData && rangeData.length > 0 ? (<TableContainer component={Paper} sx={{ marginTop: 2 , borderRadius : '10px'}}>
+          <Table>
+          <TableHead>
           <TableRow sx={{ backgroundColor: '#00A9AC' }}>
             <TableCell sx={{ border: '1px solid #ccc',borderRight:'1px solid black', textAlign: 'center' }} />
             {rangeData.map((data) => (
@@ -2955,7 +2976,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
               }}
             >
               {data.date && dayjs(data.date).isValid()
-                ? dayjs(data.date).format('DD/MM/YYYY')
+                ? `${dayjs(data.date).format('DD/MM/YYYY')} - Count ${data.count || 0}`
                 : 'Range Data'}
             </TableCell>
             ))}
@@ -2970,9 +2991,9 @@ const [chartData, setChartData] = useState<ChartData[]>([])
               </>
             ))}
           </TableRow>
-        </TableHead>
-        <TableBody>
-          {visibleMetricGroups.map(({ key, category, unit }, index) => {
+          </TableHead>
+          <TableBody>
+            {visibleMetricGroups.map(({ key, category, unit }, index) => {
 
             return (
               <TableRow key={key}>
@@ -3026,11 +3047,11 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           
 
           
-        </TableBody>
-      </Table>
-    </TableContainer> 
-    
-  ): (<p>No data to display</p>)}
+                </TableBody>
+              </Table>
+            </TableContainer> 
+            
+          ): (<p>No data to display</p>)}
 
                       {/* Toggle Button */}
                       {metricGroups.length > initialVisibleRows && (
@@ -3201,8 +3222,20 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           </Box>
           
         )}
+        {!Iot && <p 
+          style={{
+            textAlign: 'center', 
+            fontSize: '18px', 
+            fontWeight: 'bold', 
+            color: '#B0B0B0', // Grey color for no data
+            marginTop: '20px'
+          }}
+        >
+          No IoT Data Found
+        </p>}
+
       </Box>
-    </Box>
+      </Box>
 
           </Box>
         </Box>  

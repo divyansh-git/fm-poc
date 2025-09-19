@@ -64,7 +64,6 @@ type SensorData = {
 
 interface farmProps {
     farmId: number;
-    farmName:string;
     id:number
   }
   interface dataType{

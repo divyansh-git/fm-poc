@@ -68,7 +68,7 @@ export const fetchAllFarmer = async ():Promise<any> => {
     }
   
 
-    export const fetchcrop = async (id: number):Promise<any> => {
+    export const fetchcrop = async (id: any):Promise<any> => {
       const authToken = localStorage.getItem('authToken');
       const res = await apiClient.get(`https://fdcserver.escortskubota.com/farms/new/${id}`, {
         headers: {

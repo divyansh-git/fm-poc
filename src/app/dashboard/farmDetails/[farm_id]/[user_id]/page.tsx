@@ -10,7 +10,7 @@ export const metadata = {
 export default async function Page({
   params,
 }: {
-  params: Promise<{ farm_id: number; user_id: number }>;
+  params: Promise<{ farm_id: string; user_id: number }>;
 }): Promise<React.JSX.Element> {
   const { farm_id, user_id } = await params;
 

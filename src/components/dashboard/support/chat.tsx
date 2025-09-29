@@ -1,3 +1,4 @@
+'use client';
 import { Loader } from '@/components/loader/laoder';
 import { fetchQueriesDataById, markQueryAsCompleted, UpdateQueriesDataByAdmin } from '@/lib/apifetch/queries';
 import { Alert, Avatar, Button, Card, CardActions, CardContent, CardHeader, Dialog, DialogContent, FormControl, FormHelperText, InputLabel, OutlinedInput, TextField, Typography } from '@mui/material';

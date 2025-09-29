@@ -198,7 +198,7 @@ export default function Support() {
                 </Typography>
                 <Button
                   onClick={() => {
-                    router.push(`/dashboard/chatQuery/${query.id}`);
+                    router?.push(`/dashboard/chatQuery/${query.id}`);
                   }}
                   variant="contained"
                   size="small"

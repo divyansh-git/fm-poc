@@ -1,49 +1,25 @@
-'use client';
-
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
-import { config } from '@/config';
-import axios from 'axios';
-import Chat from '@/components/dashboard/support/chat';
+import type { Metadata } from 'next';
 import { Stack } from '@mui/system';
-import { Loader } from '@/components/loader/laoder';
-import { checkAdminAccess } from '@/lib/apifetch/authRole';
+import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 
-export default async  function Page({ params }: { params: Promise<{ id: string }> }): Promise<React.JSX.Element> {
-  const router = useRouter();
-  const [isLoading, setIsLoading] = React.useState(true); // Loading state
 
+import { config } from '@/config';
+import FarmReport from '@/components/dashboard/home/farmReport';
+import { usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import Chat from '@/components/dashboard/support/chat';
+
+export const metadata = { title: `Overview | Dashboard | ${config.site.name}` } satisfies Metadata;
+
+export default async function Page({params}:{params:Promise<{id:string}>}): Promise<React.JSX.Element> {
   const {id} =await params
   console.log(id)
 
-  React.useEffect(() => {
-    document.title = `Register Crop | ${config.site.name}`;
-  }, []);
-
-  React.useEffect(() => {
-
-    const redirectTo = async () => {
-      const redirectToPath = await checkAdminAccess();
-      console.log(redirectToPath)
-      if (redirectToPath==true) {
-        setIsLoading(false);
-      }
-      else{
-        router.push(redirectToPath); // Perform redirection based on the result
-      }
-    };
-
-    redirectTo();
-  }, [router]);
-
-  if (isLoading) {
-    return <Loader />;
-  }
-
   return (
-  <Stack spacing={3}>
-    <Chat id={id} />
-  </Stack>
-  )
+    <Stack spacing={3}>
+      <Chat id={id} />
+    </Stack>
+  );
 }

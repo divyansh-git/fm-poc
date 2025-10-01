@@ -1820,7 +1820,8 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           console.log("1", matchedStage)
           console.log(res?.data?.result?.crops[0]?.dayCompleted)
           const dayCompleted = res?.data?.result?.crops[0]?.dayCompleted/7
-          let whole1 = Math.floor(dayCompleted)+1;
+          console.log(dayCompleted)
+          let whole1 = Math.ceil(dayCompleted);
           console.log(whole1)
           let result : any
           if(res?.data?.result?.crops[0]?.crop_type == 'LT'){
@@ -2934,7 +2935,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Crop Stage :</td>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
                                         <b>
-                                          {`week ${Math.floor((crop?.at(0)?.dayCompleted ?? 0) / 7)} - ${crop?.at(0)?.currentStage ?? 'Unknown'}`}
+                                          {`week ${Math.ceil((crop?.at(0)?.dayCompleted ?? 0) / 7)} - ${crop?.at(0)?.currentStage ?? ''}`}
                                         </b>
                                       </td>
 
@@ -2951,17 +2952,29 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Days Completed :</td>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{crop?.at(0)?.dayCompleted}</b></td>
                                   </tr>
-                                  {crop?.at(0)?.sowing_date && <tr>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Planting Date :</td>
+                                  {crop?.at(0)?.sowing_date && crop?.at(0)?.planting_type == "Sowing" && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Sowing Date :</td>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.sowing_date).isValid() ? dayjs(crop?.at(0)?.sowing_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
                                   </tr>}
-                                  {crop?.at(0)?.initial_crop_stage_date && <tr>
+                                  {crop?.at(0)?.sowing_date && crop?.at(0)?.planting_type == null && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Sowing Date :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.sowing_date).isValid() ? dayjs(crop?.at(0)?.sowing_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
+                                  </tr>}
+                                  {crop?.at(0)?.sowing_date && crop?.at(0)?.planting_type == "Transplanting" && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Transplanting Date :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.sowing_date).isValid() ? dayjs(crop?.at(0)?.sowing_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
+                                  </tr>}
+                                  {/* {crop?.at(0)?.initial_crop_stage_date && <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Planting Date :</td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.initial_crop_stage_date).isValid() ? dayjs(crop?.at(0)?.initial_crop_stage_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
+                                  </tr>} */}
+                                  {crop?.at(0)?.initial_crop_stage_date && crop?.at(0)?.crop_type == "LT" && <tr>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Foundation Pruning Date Date :</td>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.initial_crop_stage_date).isValid() ? dayjs(crop?.at(0)?.initial_crop_stage_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
                                   </tr>}
                                   {crop?.at(0)?.fruit_pruning_date && <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Fruit Pruning Date :</td>
-                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.initial_crop_stage_date).isValid() ? dayjs(crop?.at(0)?.fruit_pruning_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
+                                    <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{dayjs(crop?.at(0)?.fruit_pruning_date).isValid() ? dayjs(crop?.at(0)?.fruit_pruning_date).format('DD/MM/YYYY'): 'NO DATE'}</b></td>
                                   </tr>}
                                   {crop?.at(0)?.planting_type && <tr>
                                     <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Planting Type :</td>

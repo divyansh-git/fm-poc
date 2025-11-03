@@ -22,6 +22,10 @@ export const paths = {
       RtwsGrapeTerminal: '/dashboard/rtwsGrape',
       RtwsGrapeTracking: '/dashboard/rtwsGrapeTracking',
     },
+    RtwsChilli: {
+      RtwsChilliTerminal: '/dashboard/rtwsChilli',
+      RtwsChilliTracking: '/dashboard/rtwsChilliTracking',
+    },
     graph:'/dashboard/graph',
     cropCalendar: {
       cropCalendarShort: '/dashboard/cropCalendar/cropCalendarShort',

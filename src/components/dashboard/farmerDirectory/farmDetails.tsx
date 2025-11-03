@@ -80,6 +80,11 @@ interface farmProps {
     color:string
 }
 
+interface classArea{
+  date : string;
+  class_area : number[];
+}
+
 
 
 type RangeType = {
@@ -513,6 +518,13 @@ const [classNdmi2, setClassNdmi2] = useState<number>()
 const [classNdmi3, setClassNdmi3] = useState<number>()
 const [classNdmi4, setClassNdmi4] = useState<number>()
 const [classNdmi5, setClassNdmi5] = useState<number>()
+const [farmArea, setFarmArea] = useState<number>(0)
+const [ndmiClassArea, setNdmiClassArea] = useState<classArea[]>([])
+const [ndviClassArea, setNdviClassArea] = useState<classArea[]>([])
+const [gciClassArea, setGciClassArea] = useState<classArea[]>([])
+const [msaviClassArea, setMsaviClassArea] = useState<classArea[]>([])
+const [ndreClassArea, setNdreClassArea] = useState<classArea[]>([])
+const [ndwiClassArea, setNdwiClassArea] = useState<classArea[]>([])
 const { control, watch } = useForm({
   defaultValues: {
     histogram: 'ndvi',
@@ -1528,8 +1540,152 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         console.log(err);  
       }
     };
-    
 
+    const getNDMIClassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'NDMI',
+            farmArea : farmArea
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayNDMI = data?.data?.data?.reverse()
+        console.log(arrayNDMI)
+        setNdmiClassArea(arrayNDMI.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getNDVIClassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'NDVI',
+            farmArea : farmArea
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayNDVI = data?.data?.data?.reverse()
+        console.log(arrayNDVI)
+        setNdviClassArea(arrayNDVI.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getGCICLassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'GCI',
+            farmArea : farmArea
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayGCI = data?.data?.data?.reverse()
+        console.log(arrayGCI)
+        setGciClassArea(arrayGCI.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getMSAVICLassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'MSAVI',
+            farmArea : farmArea
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayMSAVI = data?.data?.data?.reverse()
+        console.log(arrayMSAVI)
+        setMsaviClassArea(arrayMSAVI.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getNDWIClassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'NDWI',
+            farmArea : farmArea
+          },
+          {
+            headers : {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayNDWI = data?.data?.data?.reverse()
+        console.log(arrayNDWI)
+        setNdwiClassArea(arrayNDWI.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    } 
+
+    const getNDREClassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'NDRE',
+            farmArea : farmArea
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayNDRE = data?.data?.data?.reverse()
+        console.log(arrayNDRE)
+        setNdreClassArea(arrayNDRE.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    } 
+
+    
     getNdvi()
     getAvgNdvi()
     getAvgNdmi()
@@ -1538,6 +1694,13 @@ const [chartData, setChartData] = useState<ChartData[]>([])
     getAvgNdre()
     getAvgMsavi()
     getAvgNdwi()
+    getNDMIClassArea()
+    getNDVIClassArea()
+    getGCICLassArea()
+    getMSAVICLassArea()
+    getNDWIClassArea()
+    getNDREClassArea()
+    
 
 
   }, [watch('farms')]);
@@ -1757,6 +1920,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           console.log(res?.data?.result?.farm)
           console.log(typeof res?.data?.result?.farm?.id)
           setFarm(res?.data?.result?.farm)
+          setFarmArea(res?.data?.result?.farm?.area)
           console.log(res?.data?.result?.crops[0])
           console.log(res?.data?.result?.crops.reverse())
           setCrop(res?.data?.result?.crops)
@@ -3299,220 +3463,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
       <Box sx={{ marginTop: 2 }}>
         {activeDiv === 1 && (
           <Box sx={{  borderRadius: 1 }}>
-            <Box sx={{ backgroundColor:'white', padding: 2, borderRadius: 1 }}>
-            <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' , textAlign:'left'}}>
-                     Histogram
-                    </Typography>
-                    <hr />
 
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginTop:2, flexWrap: 'wrap', flexDirection: 'row' }}>
-                <Grid sx={{ width: '190px' }}>
-                  <Controller
-                    name="histogram"
-                    control={control}
-                    defaultValue="ndvi" // default value here
-                    render={({ field }) => (  
-                      <FormControl fullWidth>
-                        <InputLabel htmlFor="histogram">Histogram</InputLabel>
-                        <Select sx={{ minWidth: 190 }} {...field} id="histogram" label="Histogram">
-                        <MenuItem key="ndvi" value="ndvi">Green Cover - NDVI</MenuItem>
-                          <MenuItem key="ndmi" value="ndmi">Plant Water - NDMI</MenuItem>
-                          <MenuItem key="ndre" value="ndre">Crop Stress - NDRE</MenuItem>
-                          <MenuItem key="gci" value="gci">Chlorophyll - GCI</MenuItem>
-                          <MenuItem key="msavi" value="msavi">Vegetation - MSAVI</MenuItem>
-                          <MenuItem key="ndwi" value="ndwi">Water Body - NDWI</MenuItem>
-                        </Select>
-                      </FormControl>
-                    )}
-                  />
-                </Grid>
-
-                <Grid sx={{ flexGrow: 1, display: 'flex', marginLeft: 2 }}>
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker
-                      label="DD/MM/YYYY"
-                      value={date}
-                      onChange={(newDate) => setDate(newDate)}
-                      format="DD/MM/YYYY"
-                      slots={{
-                        day: (props) => renderDayWithBadge(props.day, null, props),
-                      }}
-                    />
-                  </LocalizationProvider>
-                </Grid>
-                {selectedHistogram === 'ndmi' && classNdmi1 && 
-                <Grid sx={{ flexGrow: 1, display: 'flex', marginLeft: 2 , gap: 2, alignItems:'end', justifyContent: 'flex-end',}}>
-                 <Typography>Dry : {classNdmi1} acre</Typography>
-                 <Typography>Low : {classNdmi2} acre</Typography>
-                 <Typography>Moderate : {classNdmi3} acre </Typography>
-                 <Typography>Good : {classNdmi4} acre </Typography>
-                 <Typography>High : {classNdmi5} acre </Typography>
-                </Grid>}
-
-                {selectedHistogram === 'ndvi' && classNdmi1 && 
-                <Grid sx={{ flexGrow: 1, display: 'flex', marginLeft: 2,  gap: 2 ,alignItems:'end', justifyContent: 'flex-end'}}>
-                 <Typography>Bare Soil : {classNdvi1} acre</Typography>
-                 <Typography>Poor Health : {classNdvi2} acre </Typography>
-                 <Typography>Moderate Health : {classNdvi3} acre </Typography>
-                 <Typography>Healthy : {classNdvi4} acre </Typography>
-                 <Typography>Very Healthy : {classNdvi5} acre </Typography>
-                </Grid>}
-              </Box>
-
-
-            {selectedHistogram === 'ndvi' && 
-              
-              <Grid  sx={{marginTop:1}}>
-                
-              <div style={{  height: 'auto', }}>
-              {Array.isArray(binsNdvi) && Array.isArray(frequencyNdvi) ? (
-                <BarChart
-                  xAxis={[{ scaleType: 'band', data: binsNdvi, label: "NDVI" }]}
-                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
-                  series={[
-                    { data: frequencyNdvi, color: '#40BCBEB2' }
-                  ]}
-                  height={400}
-                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
-                  sx={{
-                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
-                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
-                    },
-                  }}
-                />
-              ) : (
-                <></>
-              )}
-              </div>
-            </Grid>}
-            {selectedHistogram === 'ndmi' && 
-              
-              <Grid  sx={{marginTop:1}}>
-                
-              <div style={{  height: 'auto', }}>
-              {Array.isArray(binsNdmi) && Array.isArray(frequencyNdmi) ? (
-                <BarChart
-                  xAxis={[{ scaleType: 'band', data: binsNdmi, label: "NDMI" }]}
-                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
-                  series={[
-                    { data: frequencyNdmi, color: '#40BCBEB2' }
-                  ]}
-                  height={400}
-                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
-                  sx={{
-                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
-                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
-                    },
-                  }}
-                />
-              ) : (
-                <></>
-              )}
-              </div>
-            </Grid>}
-            {selectedHistogram === 'ndre' && 
-              
-              <Grid  sx={{marginTop:1}}>
-                
-              <div style={{  height: 'auto', }}>
-              {Array.isArray(binsNdre) && Array.isArray(frequencyNdre) ? (
-                <BarChart
-                  xAxis={[{ scaleType: 'band', data: binsNdre, label: "NDRE" }]}
-                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
-                  series={[
-                    { data: frequencyNdre, color: '#40BCBEB2' }
-                  ]}
-                  height={400}
-                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
-                  sx={{
-                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
-                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
-                    },
-                  }}
-                />
-              ) : (
-                <></>
-              )}
-              </div>
-            </Grid>}
-            {selectedHistogram === 'gci' && 
-              
-              <Grid  sx={{marginTop:1}}>
-                
-              <div style={{  height: 'auto', }}>
-              {Array.isArray(binsGci) && Array.isArray(frequencyGci) ? (
-                <BarChart
-                  xAxis={[{ scaleType: 'band', data: binsGci, label: "GCI" }]}
-                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
-                  series={[
-                    { data: frequencyGci, color: '#40BCBEB2' }
-                  ]}
-                  height={400}
-                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
-                  sx={{
-                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
-                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
-                    },
-                  }}
-                />
-              ) : (
-                <></>
-              )}
-              </div>
-            </Grid>}
-            {selectedHistogram === 'msavi' && 
-              
-              <Grid  sx={{marginTop:1}}>
-                
-              <div style={{  height: 'auto', }}>
-              {Array.isArray(binsMsavi) && Array.isArray(frequencyMsavi) ? (
-                <BarChart
-                  xAxis={[{ scaleType: 'band', data: binsMsavi, label: "MSAVI" }]}
-                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
-                  series={[
-                    { data: frequencyMsavi, color: '#40BCBEB2' }
-                  ]}
-                  height={400}
-                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
-                  sx={{
-                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
-                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
-                    },
-                  }}
-                />
-              ) : (
-                <></>
-              )}
-              </div>
-            </Grid>}
-            {selectedHistogram === 'ndwi' && 
-              
-              <Grid  sx={{marginTop:1}}>
-                
-              <div style={{  height: 'auto', }}>
-              {Array.isArray(binsNdwi) && Array.isArray(frequencyNdwi) ? (
-                <BarChart
-                  xAxis={[{ scaleType: 'band', data: binsNdwi, label: "NDWI" }]}
-                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
-                  series={[
-                    { data: frequencyNdwi, color: '#40BCBEB2' }
-                  ]}
-                  height={400}
-                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
-                  sx={{
-                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
-                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
-                    },
-                  }}
-                />
-              ) : (
-                <></>
-              )}
-              </div>
-            </Grid>}
-
-            
-            </Box>
 
 
             <Box sx={{ backgroundColor:'white', padding: 2, borderRadius: 1, marginTop: 2 }}>
@@ -3809,37 +3760,63 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                                     <div key={index} className="image-item">
                                       {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.NDVI} alt={`Image for ${view.date}`} />}
                                       
-                                      <p>{view.date}</p>
+                                      <span>{view.date}</span>
+
+                                    {ndviClassArea
+                                        .filter((item: classArea) => item.date === view.date)
+                                        .map((item: classArea, idx: number) => (
+                                          <Grid
+                                          key={idx}
+                                          className="class-area-info"
+                                          display="flex" flexDirection={{ xs: 'column', sm: 'row' }}
+                                          
+                                        >
+                                            <div >  
+                                              <ul style={{ margin:0, padding:0, marginLeft:'20px', listStyleType: 'none'}}>
+                                              {item.class_area.slice(0, 3).map((area: number, i: number) => (
+                                                <li key={i}>{`${area}`}</li>
+                                              ))}
+                                            </ul>
+                                            </div>
+                                            <div>
+                                            <ul  style={{margin:0, padding:0, marginLeft:'20px', listStyleType: 'none'}}>
+                                              {item.class_area.slice(3, 5).map((area: number, i: number) => (
+                                                <li key={i}>{`${area}`}</li>
+                                              ))}
+                                            </ul>
+                                            </div>
+                                          </Grid>
+                                        ))}
                           </div>
                         ))}
                       </div>
                     </Grid>
                 </Grid>
 
-                <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1,  backgroundColor: 'white'}} >
-                <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                    <Typography sx={{padding:1}} variant="h5">Plant Water - NDMI maps</Typography>
-                    {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDMI}>
-                    {isDownloadingNDMI ? (
-                        <>
-                          <CircularProgress size={20} sx={{ color: 'white', mr: 1 }} />
+                <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, backgroundColor: 'white'}}>
+                  <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
+                      <Typography sx={{padding:1}} variant="h5">Vegetation - MSAVI maps</Typography>
+                      {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDVI}>
+                      {isDownloadingNDVI ? (
+                          <>
+                            <CircularProgress size={20} sx={{ color: 'white', mr: 1 }} />
                           
-                        </>
-                      ) : (
-                        <img
-                          src="/assets/material-symbols_download-rounded.svg"
-                          alt="Download CSV"
-                          style={{ height: 20 }}
-                        />
-                      )}
+                          </>
+                        ) : (
+                          <img
+                            src="/assets/material-symbols_download-rounded.svg"
+                            alt="Download CSV"
+                            style={{ height: 20 }}
+                          />
+                        )}
                         </Button> */}
-            
-                </Grid> 
-                <Grid sx={{ width: '100%'}}>
-                          <div className="image-grid">
+                         
+                  </Grid> 
+                  <Grid >
+                  <div className="image-grid">
                                   {NDMIimage.map((view:any, index) => (
                                     <div key={index} className="image-item">
-                                      {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.NDMI} alt={`Image for ${view.date}`} />}
+                                      {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.MSAVI} alt={`Image for ${view.date}`} />}
                                       
                                       <p>{view.date}</p>
                           </div>
@@ -3847,6 +3824,8 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                       </div>
                     </Grid>
                 </Grid>
+
+               
             </Grid>
 
             <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
@@ -3916,30 +3895,31 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             </Grid>
 
             <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, backgroundColor: 'white'}}>
-                  <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                      <Typography sx={{padding:1}} variant="h5">Vegetation - MSAVI maps</Typography>
-                      {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDVI}>
-                      {isDownloadingNDVI ? (
-                          <>
-                            <CircularProgress size={20} sx={{ color: 'white', mr: 1 }} />
+
+            <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1,  backgroundColor: 'white'}} >
+                <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
+                    <Typography sx={{padding:1}} variant="h5">Plant Water - NDMI maps</Typography>
+                    {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDMI}>
+                    {isDownloadingNDMI ? (
+                        <>
+                          <CircularProgress size={20} sx={{ color: 'white', mr: 1 }} />
                           
-                          </>
-                        ) : (
-                          <img
-                            src="/assets/material-symbols_download-rounded.svg"
-                            alt="Download CSV"
-                            style={{ height: 20 }}
-                          />
-                        )}
+                        </>
+                      ) : (
+                        <img
+                          src="/assets/material-symbols_download-rounded.svg"
+                          alt="Download CSV"
+                          style={{ height: 20 }}
+                        />
+                      )}
                         </Button> */}
-                         
-                  </Grid> 
-                  <Grid >
-                  <div className="image-grid">
+            
+                </Grid> 
+                <Grid sx={{ width: '100%'}}>
+                          <div className="image-grid">
                                   {NDMIimage.map((view:any, index) => (
                                     <div key={index} className="image-item">
-                                      {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.MSAVI} alt={`Image for ${view.date}`} />}
+                                      {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.NDMI} alt={`Image for ${view.date}`} />}
                                       
                                       <p>{view.date}</p>
                           </div>
@@ -3947,6 +3927,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                       </div>
                     </Grid>
                 </Grid>
+                
 
                 <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1,  backgroundColor: 'white'}} >
                 <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
@@ -3980,6 +3961,221 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                     </Grid>
                 </Grid>
             </Grid>
+
+                        <Box sx={{ backgroundColor:'white', padding: 2, borderRadius: 1 }}>
+            <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '18px', fontWeight: 'bold' , textAlign:'left'}}>
+                     Histogram
+                    </Typography>
+                    <hr />
+
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginTop:2, flexWrap: 'wrap', flexDirection: 'row' }}>
+                <Grid sx={{ width: '190px' }}>
+                  <Controller
+                    name="histogram"
+                    control={control}
+                    defaultValue="ndvi" // default value here
+                    render={({ field }) => (  
+                      <FormControl fullWidth>
+                        <InputLabel htmlFor="histogram">Histogram</InputLabel>
+                        <Select sx={{ minWidth: 190 }} {...field} id="histogram" label="Histogram">
+                        <MenuItem key="ndvi" value="ndvi">Green Cover - NDVI</MenuItem>
+                          <MenuItem key="ndmi" value="ndmi">Plant Water - NDMI</MenuItem>
+                          <MenuItem key="ndre" value="ndre">Crop Stress - NDRE</MenuItem>
+                          <MenuItem key="gci" value="gci">Chlorophyll - GCI</MenuItem>
+                          <MenuItem key="msavi" value="msavi">Vegetation - MSAVI</MenuItem>
+                          <MenuItem key="ndwi" value="ndwi">Water Body - NDWI</MenuItem>
+                        </Select>
+                      </FormControl>
+                    )}
+                  />
+                </Grid>
+
+                <Grid sx={{ flexGrow: 1, display: 'flex', marginLeft: 2 }}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="DD/MM/YYYY"
+                      value={date}
+                      onChange={(newDate) => setDate(newDate)}
+                      format="DD/MM/YYYY"
+                      slots={{
+                        day: (props) => renderDayWithBadge(props.day, null, props),
+                      }}
+                    />
+                  </LocalizationProvider>
+                </Grid>
+                {selectedHistogram === 'ndmi' && classNdmi1 && 
+                <Grid sx={{ flexGrow: 1, display: 'flex', marginLeft: 2 , gap: 2, alignItems:'end', justifyContent: 'flex-end',}}>
+                 <Typography>Dry : {classNdmi1} acre</Typography>
+                 <Typography>Low : {classNdmi2} acre</Typography>
+                 <Typography>Moderate : {classNdmi3} acre </Typography>
+                 <Typography>Good : {classNdmi4} acre </Typography>
+                 <Typography>High : {classNdmi5} acre </Typography>
+                </Grid>}
+
+                {selectedHistogram === 'ndvi' && classNdmi1 && 
+                <Grid sx={{ flexGrow: 1, display: 'flex', marginLeft: 2,  gap: 2 ,alignItems:'end', justifyContent: 'flex-end'}}>
+                 <Typography>Bare Soil : {classNdvi1} acre</Typography>
+                 <Typography>Poor Health : {classNdvi2} acre </Typography>
+                 <Typography>Moderate Health : {classNdvi3} acre </Typography>
+                 <Typography>Healthy : {classNdvi4} acre </Typography>
+                 <Typography>Very Healthy : {classNdvi5} acre </Typography>
+                </Grid>}
+              </Box>
+
+
+            {selectedHistogram === 'ndvi' && 
+              
+              <Grid  sx={{marginTop:1}}>
+                
+              <div style={{  height: 'auto', }}>
+              {Array.isArray(binsNdvi) && Array.isArray(frequencyNdvi) ? (
+                <BarChart
+                  xAxis={[{ scaleType: 'band', data: binsNdvi, label: "NDVI" }]}
+                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
+                  series={[
+                    { data: frequencyNdvi, color: '#40BCBEB2' }
+                  ]}
+                  height={400}
+                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
+                  sx={{
+                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
+                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
+                    },
+                  }}
+                />
+              ) : (
+                <></>
+              )}
+              </div>
+            </Grid>}
+            {selectedHistogram === 'ndmi' && 
+              
+              <Grid  sx={{marginTop:1}}>
+                
+              <div style={{  height: 'auto', }}>
+              {Array.isArray(binsNdmi) && Array.isArray(frequencyNdmi) ? (
+                <BarChart
+                  xAxis={[{ scaleType: 'band', data: binsNdmi, label: "NDMI" }]}
+                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
+                  series={[
+                    { data: frequencyNdmi, color: '#40BCBEB2' }
+                  ]}
+                  height={400}
+                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
+                  sx={{
+                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
+                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
+                    },
+                  }}
+                />
+              ) : (
+                <></>
+              )}
+              </div>
+            </Grid>}
+            {selectedHistogram === 'ndre' && 
+              
+              <Grid  sx={{marginTop:1}}>
+                
+              <div style={{  height: 'auto', }}>
+              {Array.isArray(binsNdre) && Array.isArray(frequencyNdre) ? (
+                <BarChart
+                  xAxis={[{ scaleType: 'band', data: binsNdre, label: "NDRE" }]}
+                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
+                  series={[
+                    { data: frequencyNdre, color: '#40BCBEB2' }
+                  ]}
+                  height={400}
+                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
+                  sx={{
+                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
+                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
+                    },
+                  }}
+                />
+              ) : (
+                <></>
+              )}
+              </div>
+            </Grid>}
+            {selectedHistogram === 'gci' && 
+              
+              <Grid  sx={{marginTop:1}}>
+                
+              <div style={{  height: 'auto', }}>
+              {Array.isArray(binsGci) && Array.isArray(frequencyGci) ? (
+                <BarChart
+                  xAxis={[{ scaleType: 'band', data: binsGci, label: "GCI" }]}
+                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
+                  series={[
+                    { data: frequencyGci, color: '#40BCBEB2' }
+                  ]}
+                  height={400}
+                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
+                  sx={{
+                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
+                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
+                    },
+                  }}
+                />
+              ) : (
+                <></>
+              )}
+              </div>
+            </Grid>}
+            {selectedHistogram === 'msavi' && 
+              
+              <Grid  sx={{marginTop:1}}>
+                
+              <div style={{  height: 'auto', }}>
+              {Array.isArray(binsMsavi) && Array.isArray(frequencyMsavi) ? (
+                <BarChart
+                  xAxis={[{ scaleType: 'band', data: binsMsavi, label: "MSAVI" }]}
+                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
+                  series={[
+                    { data: frequencyMsavi, color: '#40BCBEB2' }
+                  ]}
+                  height={400}
+                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
+                  sx={{
+                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
+                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
+                    },
+                  }}
+                />
+              ) : (
+                <></>
+              )}
+              </div>
+            </Grid>}
+            {selectedHistogram === 'ndwi' && 
+              
+              <Grid  sx={{marginTop:1}}>
+                
+              <div style={{  height: 'auto', }}>
+              {Array.isArray(binsNdwi) && Array.isArray(frequencyNdwi) ? (
+                <BarChart
+                  xAxis={[{ scaleType: 'band', data: binsNdwi, label: "NDWI" }]}
+                  yAxis={[{ scaleType: 'linear', label: "Frequency" }]}
+                  series={[
+                    { data: frequencyNdwi, color: '#40BCBEB2' }
+                  ]}
+                  height={400}
+                  margin={{ left: 60 }} // ✅ Ensure there's enough space for the moved label
+                  sx={{
+                    '& .MuiChartsAxis-left .MuiChartsAxis-label': {
+                      transform: 'translateX(-20px)', // ✅ Move label left by 20px
+                    },
+                  }}
+                />
+              ) : (
+                <></>
+              )}
+              </div>
+            </Grid>}
+
+            
+            </Box>
 
 
           </Box>

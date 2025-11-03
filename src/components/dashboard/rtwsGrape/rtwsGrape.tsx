@@ -81,6 +81,7 @@ export default function RtwsGrape() {
   const [userId, setUserId] = useState<number | null>(null);
   const [tracking, setTracking] = useState<Tracking[]>([])
     const [isLoading, setIsLoading] = React.useState(true); // Loading state
+    const [ids, setIds] = useState<number[]>([]);
 
   const [edit, setEdit] = useState<{ [entryId: number]: { [stageLevel: string]: boolean } }>({});
   const [editedSubData, setEditedSubData] = useState<{
@@ -116,7 +117,12 @@ export default function RtwsGrape() {
       const res = await fetchAlertInterval();
       if (res.success === true) {
         console.log(res.data)
-        setAlertIntervals(res.data);
+        const grapeIntervals = res.data.filter(
+          (item:any) => item.crop_name ==="Grape"
+        );
+        const grapeIds = grapeIntervals.map((item:any) => Number(item.id));
+        setIds(grapeIds)
+        setAlertIntervals(grapeIntervals);
       } else {
         console.log('Failed to fetch alert intervals:', res.data.message);
       }
@@ -130,7 +136,10 @@ export default function RtwsGrape() {
       const resp = await fetchDiseaseMatrix();
       if (resp.success === true) {
         console.log('Disease Matrix:', resp.data);
-        setDiseaseMatrix(resp.data);
+        const chilliDiseaseMatrix = resp.data.filter(
+          (item:any) => item.crop_name ==="Grape"
+        );
+        setDiseaseMatrix(chilliDiseaseMatrix);
       } else {
         console.log('Failed to fetch disease matrix:', resp.data.message);
       }
@@ -144,8 +153,11 @@ export default function RtwsGrape() {
       
       const resp = await fetchTracking();
       if (resp.success === true) {
-        console.log( resp.data);
-        setTracking(resp.data);
+        console.log(resp.data);
+        const idSet = new Set(ids.map(Number));
+        const filteredData =  resp.data.filter((item: any) => idSet.has(Number(item.record_id)));
+        console.log('Filtered Tracking Data:', filteredData);
+        setTracking(filteredData);
       } else {
         console.log('Failed to fetch tracking:', resp.data.message);
       }
@@ -165,8 +177,13 @@ export default function RtwsGrape() {
     fetchAlertIntervals();
     fetchDisease();
     fetchUserId();
-    fetchTrackingData();
   }, []);
+
+  useEffect(() => {
+    if (ids.length === 0) return;
+    setIsLoading(true);
+    fetchTrackingData();
+  }, [ids]);
 
   const getSubObject = (entry: DiseaseMatrix, stage: string, level: string) => {
     return entry[`${stage}_${level}` as keyof DiseaseMatrix] as DiseaseMatrixSub;
@@ -210,6 +227,11 @@ export default function RtwsGrape() {
   };
 
   const columns: GridColDef<(typeof alertIntervals)[number]>[] = [
+    {
+      field: 'id',
+      headerName: 'Table ID',
+      width: 150,
+    },
     {
       field: 'disease_name',
       headerName: 'Disease Name',

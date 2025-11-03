@@ -79,10 +79,12 @@ export const TrackingGrape: React.FC = () => {
   const [userfarms, setUserFarms] = useState<FarmData[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [alertTable, setAlertTable] = useState<Alert[]>([])
+  const [alertTable, setAlertTable] = useState<Alert[]>([]);
+  const [mainAlertTable, setMainAlertTable] = useState<Alert[]>([]);
 
   const [currFarmer, setCurrFarmer] = React.useState<number | null>(null);
   const router = useRouter();
+  
 
   const { control, watch, formState: { errors } } = useForm<Values>({
     defaultValues: {
@@ -109,6 +111,7 @@ export const TrackingGrape: React.FC = () => {
         if (farmID != null && response?.data?.success==true) {
           console.log(response?.data?.data)
           setAlertTable(response?.data?.data)
+          setMainAlertTable(response?.data?.data)
         } 
         else {
           setError('Failed to fetch farm data');
@@ -126,40 +129,17 @@ export const TrackingGrape: React.FC = () => {
 
   }, [watch('farmID')]);
 
-  useEffect(() => {
-    setLoading(true)
-    setUserFarms([])
-    const getTrackingID = async () => {
-      const farmID = watch('farmID');
-      console.log(farmID)
-    //   setLoading(true);
-      try {
-        const authToken = localStorage.getItem('authToken');
-        const response= await apiClient.get(`https://fdcserver.escortskubota.com/rtws/${farmID}`,{
-            headers:{
-              'Authorization':`bearer ${authToken}`
-            }
-          })
+  useEffect (() => {
+    const disease = watch('disease');
+    if (disease === 'All') {
+        setAlertTable(mainAlertTable);
+        return;
+    }
+    const filteredAlerts = mainAlertTable.filter(a => a.disease_name === disease);
+    console.log(filteredAlerts);
+    setAlertTable(filteredAlerts);
+  }, [watch('disease')]);
 
-        if (farmID != null && response?.data?.success==true) {
-          console.log(response?.data?.data)
-          setAlertTable(response?.data?.data)
-        } 
-        else {
-          setError('Failed to fetch farm data');
-          setFarms([]); 
-        }
-      } catch (error) {
-        console.error('Error fetching farm data:', error);
-        setError('Failed to fetch farm data');
-        setFarms([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    getTrackingID();
-
-  }, [watch('farmID'), watch('disease')]);
 
   if (loading) {
     return <Loader />;
@@ -248,6 +228,10 @@ export const TrackingGrape: React.FC = () => {
               <MenuItem value={539}>539</MenuItem>
               <MenuItem value={540}>540</MenuItem>
               <MenuItem value={541}>541</MenuItem>
+              <MenuItem value={941}>941</MenuItem>
+              <MenuItem value={942}>942</MenuItem>
+              <MenuItem value={943}>943</MenuItem>
+              <MenuItem value={944}>944</MenuItem>
           </Select>
           {errors.farmID && <FormHelperText>{errors.farmID.message}</FormHelperText>}
           </FormControl>
@@ -256,13 +240,13 @@ export const TrackingGrape: React.FC = () => {
 
 </Grid>
 
-<Grid sx={{marginBottom:2, width: '100px'}}>
+<Grid sx={{marginBottom:2, width: '200px'}}>
   <Controller
       name="disease"
       control={control}
       render={({ field }) => (
           <FormControl fullWidth error={!!errors.farmID}>
-          <InputLabel>Farmer</InputLabel>
+          <InputLabel>Disease</InputLabel>
           <Select
               {...field}
               label="disease"

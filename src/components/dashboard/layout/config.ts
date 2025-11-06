@@ -69,4 +69,5 @@ export const navItems2 = [
       { key: 'rtws-grape-tracking', title: 'Tracking', href: paths.dashboard.RtwsChilli.RtwsChilliTracking, icon: 'chart-pie' }
     ]
   },
+  { key: 'NRCG', title: 'NRCG Grape', href: paths.dashboard.Nrcg, icon: 'chart-pie' },
 ] satisfies NavItemConfig[];

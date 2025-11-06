@@ -86,7 +86,7 @@ export const TrackingChilli: React.FC = () => {
   const router = useRouter();
   
 
-  const { control, watch, formState: { errors } } = useForm<Values>({
+  const { control, setValue, watch, formState: { errors } } = useForm<Values>({
     defaultValues: {
     farmID: null,
     disease: 'All'
@@ -112,6 +112,7 @@ export const TrackingChilli: React.FC = () => {
           console.log(response?.data?.data)
           setAlertTable(response?.data?.data)
           setMainAlertTable(response?.data?.data)
+          setValue('disease', 'All');
         } 
         else {
           setError('Failed to fetch farm data');

@@ -18,6 +18,7 @@ export const paths = {
     FarmerDetails: '/dashboard/farmerDetails',
     ActivateWeatherStation: '/dashboard/ActivateWeatherStation',
     IrrigationNotifications: '/dashboard/IrrigationNotification',
+    Nrcg: '/dashboard/nrcg',
     RtwsGrape: {
       RtwsGrapeTerminal: '/dashboard/rtwsGrape',
       RtwsGrapeTracking: '/dashboard/rtwsGrapeTracking',

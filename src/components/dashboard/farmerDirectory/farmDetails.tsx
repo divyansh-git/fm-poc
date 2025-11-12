@@ -503,8 +503,7 @@ const [calendar, setCalendar] = useState<Task>()
 const [noti, setNoti] = useState<Notification[]>()
 const [isDownloadingNDMI, setIsDownloadingNDMI] = useState(false);
 const [isDownloadingNDVI, setIsDownloadingNDVI] = useState(false);
-const [NDVIimage, setNDVIimage] = useState<viewUrls[]>([]);
-const [NDMIimage, setNDMIimage] = useState<viewUrls[]>([]);
+const [GISImage, setGISImage] = useState<viewUrls[]>([]);
 const [totalArea, setTotalArea] = useState<number|undefined>(0)
 const [allDevice, setAllDevice] = useState<number[]>([])
 const [active, setActive] = useState<number[]>([])
@@ -1292,418 +1291,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
   // };
 
 
-  useEffect(() => {
-    
-    const initialData: dataType[] = Object.keys(headers).map((key) => ({
-      parameter: key,
-      reading: [],
-      timestamp: [],
-      limit: range[key],
-      header: headers[key],
-      label: label[key],
-      color: color[key],
-    }));
-  const farm = watch('farms')
-  setNDMIimage([]);
-  setNDVIimage([]);
-  setAvgNdmi([]);
-  setAvgNdvi([]);
-  setDateNdmi([]);
-  setDateNdvi([]);
-  setRangeData([]);
 
-    setData(initialData);
-    const getNdvi = async() =>{
-      try{
-        const respNDMI:any = await axios.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/fetch-pngs',
-          {
-            farm_id: farm,
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        if(respNDMI?.data){
-          console.log(respNDMI);
-          const arr = respNDMI?.data?.view_urls.reverse()
-          const firstFive = arr.slice(0, 6);
-          setNDMIimage(firstFive)
-        }
-      }
-      catch(err){
-        console.error("Error fetching data:", err);
-      }
-    }
-  
-    
-
-    const getAvgNdvi = async() => {
-      try{
-        const avgNdvi:any = await axios.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
-          {
-            farm_id: farm,
-            key: 'NDVI',
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        console.log(avgNdvi?.data);
-        if (avgNdvi?.data?.mean) {
-          const keys:string[] = Object.keys(avgNdvi.data.mean);
-          const values:number[] = Object.values(avgNdvi.data.mean);
-          console.log(keys);
-          setDateNdvi(keys);
-          setAvgNdvi(values);
-        } else {
-          console.log("No mean data available");
-        }
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-
-
-
-    const getAvgNdmi = async() => {
-      try{
-        const avgNdmi:any = await axios.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
-          {
-            farm_id: farm,
-            key: 'NDMI',
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        console.log(avgNdmi.data);
-        if (avgNdmi?.data?.mean) {
-          const keys:String[] = Object.keys(avgNdmi.data.mean);
-          const values:number[] = Object.values(avgNdmi.data.mean);
-          console.log(keys, values);
-          setDateNdmi(keys);
-          setAvgNdmi(values);
-        } else {
-          console.log("No mean data available");
-        }
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-
-    const getAvgGci = async() => {
-      try{
-        const avgGci:any = await axios.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
-          {
-            farm_id: farm,
-            key: 'GCI',
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        console.log(avgGci?.data);
-        if (avgGci?.data?.mean) {
-          const keys:string[] = Object.keys(avgGci.data.mean);
-          const values:number[] = Object.values(avgGci.data.mean);
-          console.log(keys);
-          setDateGci(keys);
-          setAvgGci(values);
-        } else {
-          console.log("No mean data available");
-        }
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-
-    const getAvgNdre = async() => {
-      try{
-        const avgNdre:any = await axios.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
-          {
-            farm_id: farm,
-            key: 'NDRE',
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        console.log(avgNdre?.data);
-        if (avgNdre?.data?.mean) {
-          const keys:string[] = Object.keys(avgNdre.data.mean);
-          const values:number[] = Object.values(avgNdre.data.mean);
-          console.log(keys, values);
-          setDateNdre(keys);
-          setAvgNdre(values);
-        } else {
-          console.log("No mean data available");
-        }
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-
-    const getAvgMsavi = async() => {
-      try{
-        const avgMsavi:any = await axios.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
-          {
-            farm_id: farm,
-            key: 'MSAVI',
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        console.log(avgMsavi?.data);
-        if (avgMsavi?.data?.mean) {
-          const keys:string[] = Object.keys(avgMsavi.data.mean);
-          const values:number[] = Object.values(avgMsavi.data.mean);
-          console.log(keys);
-          setDateMsavi(keys);
-          setAvgMsavi(values);
-        } else {
-          console.log("No mean data available");
-        }
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-
-    const getAvgNdwi = async() => {
-      try{
-        const avgNdwi:any = await axios.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
-          {
-            farm_id: farm,
-            key: 'NDWI',
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        console.log(avgNdwi?.data);
-        if (avgNdwi?.data?.mean) {
-          const keys:string[] = Object.keys(avgNdwi.data.mean);
-          const values:number[] = Object.values(avgNdwi.data.mean);
-          console.log(keys);
-          setDateNdwi(keys);
-          setAvgNdwi(values);
-        } else {
-          console.log("No mean data available");
-        }
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-
-    const rangeAvgData = async () => {
-      try {
-        console.log('in'); 
-
-    
-        const data = await apiClient.post(
-          'https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange',
-          { 
-            farm_id: farm,
-          }
-        );
-    
-        console.log(data?.data?.final)
-        setRangeData(data?.data?.final);
-      } catch (err) {
-        console.log(err);  
-      }
-    };
-
-    const getNDMIClassArea = async() => {
-      try{
-        const data = await apiClient.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
-          {
-            farm_id: farm,
-            key: 'NDMI',
-            farmArea : farmArea
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        const arrayNDMI = data?.data?.data?.reverse()
-        console.log(arrayNDMI)
-        setNdmiClassArea(arrayNDMI.slice(0, 6))
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-
-    const getNDVIClassArea = async() => {
-      try{
-        const data = await apiClient.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
-          {
-            farm_id: farm,
-            key: 'NDVI',
-            farmArea : farmArea
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        const arrayNDVI = data?.data?.data?.reverse()
-        console.log(arrayNDVI)
-        setNdviClassArea(arrayNDVI.slice(0, 6))
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-
-    const getGCICLassArea = async() => {
-      try{
-        const data = await apiClient.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
-          {
-            farm_id: farm,
-            key: 'GCI',
-            farmArea : farmArea
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        const arrayGCI = data?.data?.data?.reverse()
-        console.log(arrayGCI)
-        setGciClassArea(arrayGCI.slice(0, 6))
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-
-    const getMSAVICLassArea = async() => {
-      try{
-        const data = await apiClient.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
-          {
-            farm_id: farm,
-            key: 'MSAVI',
-            farmArea : farmArea
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        const arrayMSAVI = data?.data?.data?.reverse()
-        console.log(arrayMSAVI)
-        setMsaviClassArea(arrayMSAVI.slice(0, 6))
-      }
-      catch(err){
-        console.log(err)
-      }
-    }
-
-    const getNDWIClassArea = async() => {
-      try{
-        const data = await apiClient.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
-          {
-            farm_id: farm,
-            key: 'NDWI',
-            farmArea : farmArea
-          },
-          {
-            headers : {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        const arrayNDWI = data?.data?.data?.reverse()
-        console.log(arrayNDWI)
-        setNdwiClassArea(arrayNDWI.slice(0, 6))
-      }
-      catch(err){
-        console.log(err)
-      }
-    } 
-
-    const getNDREClassArea = async() => {
-      try{
-        const data = await apiClient.post(
-          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
-          {
-            farm_id: farm,
-            key: 'NDRE',
-            farmArea : farmArea
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-        const arrayNDRE = data?.data?.data?.reverse()
-        console.log(arrayNDRE)
-        setNdreClassArea(arrayNDRE.slice(0, 6))
-      }
-      catch(err){
-        console.log(err)
-      }
-    } 
-
-    
-    getNdvi()
-    getAvgNdvi()
-    getAvgNdmi()
-    rangeAvgData()
-    getAvgGci()
-    getAvgNdre()
-    getAvgMsavi()
-    getAvgNdwi()
-    getNDMIClassArea()
-    getNDVIClassArea()
-    getGCICLassArea()
-    getMSAVICLassArea()
-    getNDWIClassArea()
-    getNDREClassArea()
-    
-
-
-  }, [watch('farms')]);
   
 
   const fetchLocation = async () => {
@@ -1913,6 +1501,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
   useEffect(() => {
     const farm = watch('farms')
     let data : any
+    let area : number
     const farmData = async() => {
    {
         try{
@@ -1921,6 +1510,8 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           console.log(typeof res?.data?.result?.farm?.id)
           setFarm(res?.data?.result?.farm)
           setFarmArea(res?.data?.result?.farm?.area)
+          area = res?.data?.result?.farm?.area
+          console.log(area)
           console.log(res?.data?.result?.crops[0])
           console.log(res?.data?.result?.crops.reverse())
           setCrop(res?.data?.result?.crops)
@@ -2025,14 +1616,439 @@ const [chartData, setChartData] = useState<ChartData[]>([])
           });
           console.log(todaysNotifications)
           setNoti(todaysNotifications);
-
+          getNDMIClassArea()
+          getNDVIClassArea()
+          getGCICLassArea()
+          getMSAVICLassArea()
+          getNDWIClassArea()
+          getNDREClassArea()
          }
          catch(err){
           console.log(err)
          }
       }
      }
-     farmData()
+
+     const getNDMIClassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'NDMI',
+            farmArea : area
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayNDMI = data?.data?.data?.reverse()
+        console.log(arrayNDMI)
+        setNdmiClassArea(arrayNDMI.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+
+    const getNDVIClassArea = async() => {
+      console.log("in in")
+      try{
+        console.log("in in 1")
+        console.log(farm)
+        console.log(area)
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'NDVI',
+            farmArea : area
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        console.log("in in")
+        const arrayNDVI = data?.data?.data?.reverse()
+        console.log(arrayNDVI)
+        setNdviClassArea(arrayNDVI.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getGCICLassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'GCI',
+            farmArea : area
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayGCI = data?.data?.data?.reverse()
+        console.log(arrayGCI)
+        setGciClassArea(arrayGCI.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getMSAVICLassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'MSAVI',
+            farmArea : area
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayMSAVI = data?.data?.data?.reverse()
+        console.log(arrayMSAVI)
+        setMsaviClassArea(arrayMSAVI.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getNDWIClassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'NDWI',
+            farmArea : area
+          },
+          {
+            headers : {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayNDWI = data?.data?.data?.reverse()
+        console.log(arrayNDWI)
+        setNdwiClassArea(arrayNDWI.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    } 
+
+    const getNDREClassArea = async() => {
+      try{
+        const data = await apiClient.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/farm_classwise_area',
+          {
+            farm_id: farm,
+            key: 'NDRE',
+            farmArea : area
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        const arrayNDRE = data?.data?.data?.reverse()
+        console.log(arrayNDRE)
+        setNdreClassArea(arrayNDRE.slice(0, 6))
+      }
+      catch(err){
+        console.log(err)
+      }
+    } 
+
+    
+    farmData()
+    
+  }, [watch('farms')]);
+
+    useEffect(() => {
+    
+    const initialData: dataType[] = Object.keys(headers).map((key) => ({
+      parameter: key,
+      reading: [],
+      timestamp: [],
+      limit: range[key],
+      header: headers[key],
+      label: label[key],
+      color: color[key],
+    }));
+  const farm_id = watch('farms')
+  setGISImage([]);
+  setAvgNdmi([]);
+  setAvgNdvi([]);
+  setDateNdmi([]);
+  setDateNdvi([]);
+  setRangeData([]);
+
+    setData(initialData);
+    const getNdvi = async() =>{
+      try{
+        const respNDMI:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/visual/fetch-pngs',
+          {
+            farm_id: farm_id,
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        if(respNDMI?.data){
+          console.log(respNDMI);
+          const arr = respNDMI?.data?.view_urls.reverse()
+          const firstFive = arr.slice(0, 6);
+          console.log(firstFive)
+          setGISImage(firstFive)
+        }
+      }
+      catch(err){
+        console.error("Error fetching data:", err);
+      }
+    }
+  
+    
+
+    const getAvgNdvi = async() => {
+      try{
+        const avgNdvi:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
+          {
+            farm_id: farm_id,
+            key: 'NDVI',
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        console.log(avgNdvi?.data);
+        if (avgNdvi?.data?.mean) {
+          const keys:string[] = Object.keys(avgNdvi.data.mean);
+          const values:number[] = Object.values(avgNdvi.data.mean);
+          const formattedKeys = keys.map((key) => {
+            const [year, month, day] = key.split('-');  // Split the date string into year, month, and day
+            return `${day}/${month}/${year}`;  // Return the formatted date
+          });
+          
+          console.log(formattedKeys);  // Logs the formatted dates
+          
+          setDateNdvi(formattedKeys);  // Set the formatted dates
+          setAvgNdvi(values);
+        } else {
+          console.log("No mean data available");
+        }
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+
+
+    const getAvgNdmi = async() => {
+      try{
+        const avgNdmi:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
+          {
+            farm_id: farm_id,
+            key: 'NDMI',
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        console.log(avgNdmi.data);
+        if (avgNdmi?.data?.mean) {
+          const keys:String[] = Object.keys(avgNdmi.data.mean);
+          const values:number[] = Object.values(avgNdmi.data.mean);
+          console.log(keys, values);
+          setDateNdmi(keys);
+          setAvgNdmi(values);
+        } else {
+          console.log("No mean data available");
+        }
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getAvgGci = async() => {
+      try{
+        const avgGci:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
+          {
+            farm_id: farm_id,
+            key: 'GCI',
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        console.log(avgGci?.data);
+        if (avgGci?.data?.mean) {
+          const keys:string[] = Object.keys(avgGci.data.mean);
+          const values:number[] = Object.values(avgGci.data.mean);
+          console.log(keys);
+          setDateGci(keys);
+          setAvgGci(values);
+        } else {
+          console.log("No mean data available");
+        }
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getAvgNdre = async() => {
+      try{
+        const avgNdre:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
+          {
+            farm_id: farm_id,
+            key: 'NDRE',
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        console.log(avgNdre?.data);
+        if (avgNdre?.data?.mean) {
+          const keys:string[] = Object.keys(avgNdre.data.mean);
+          const values:number[] = Object.values(avgNdre.data.mean);
+          console.log(keys, values);
+          setDateNdre(keys);
+          setAvgNdre(values);
+        } else {
+          console.log("No mean data available");
+        }
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getAvgMsavi = async() => {
+      try{
+        const avgMsavi:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
+          {
+            farm_id: farm_id,
+            key: 'MSAVI',
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        console.log(avgMsavi?.data);
+        if (avgMsavi?.data?.mean) {
+          const keys:string[] = Object.keys(avgMsavi.data.mean);
+          const values:number[] = Object.values(avgMsavi.data.mean);
+          console.log(keys);
+          setDateMsavi(keys);
+          setAvgMsavi(values);
+        } else {
+          console.log("No mean data available");
+        }
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const getAvgNdwi = async() => {
+      try{
+        const avgNdwi:any = await axios.post(
+          'https://lcywr0c9fe.execute-api.us-west-2.amazonaws.com/dev/stats/time-series',
+          {
+            farm_id: farm_id,
+            key: 'NDWI',
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+        console.log(avgNdwi?.data);
+        if (avgNdwi?.data?.mean) {
+          const keys:string[] = Object.keys(avgNdwi.data.mean);
+          const values:number[] = Object.values(avgNdwi.data.mean);
+          console.log(keys);
+          setDateNdwi(keys);
+          setAvgNdwi(values);
+        } else {
+          console.log("No mean data available");
+        }
+      }
+      catch(err){
+        console.log(err)
+      }
+    }
+
+    const rangeAvgData = async () => {
+      try {
+        console.log('in'); 
+
+    
+        const data = await apiClient.post(
+          'https://fdcserver.escortskubota.com/admin/farmer/iotdataStatsByRange',
+          { 
+            farm_id: farm_id,
+          }
+        );
+    
+        console.log(data?.data?.final)
+        setRangeData(data?.data?.final);
+      } catch (err) {
+        console.log(err);  
+      }
+    };
+
+
+    getNdvi()
+    getAvgNdvi()
+    getAvgNdmi()
+    rangeAvgData()
+    getAvgGci()
+    getAvgNdre()
+    getAvgMsavi()
+    getAvgNdwi()
+
   }, [watch('farms')]);
 
   useEffect(() => {
@@ -3752,37 +3768,39 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                   </Grid> 
                   <Grid >
                   <div className="image-grid">
-                                  {NDMIimage.map((view:any, index) => (
+                                  {GISImage.map((view:any, index) => (
                                     <div key={index} className="image-item">
                                       {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.NDVI} alt={`Image for ${view.date}`} />}
                                       
-                                      <span>{view.date}</span>
+                                      <span>{dayjs(view.date).format('DD/MM/YYYY')}</span>
 
-                                    {ndviClassArea
-                                        .filter((item: classArea) => item.date === view.date)
-                                        .map((item: classArea, idx: number) => (
-                                          <Grid
-                                          key={idx}
-                                          className="class-area-info"
-                                          display="flex" flexDirection={{ xs: 'column', sm: 'row' }}
-                                          
-                                        >
-                                            <div >  
-                                              <ul style={{ margin:0, padding:0, marginLeft:'20px', listStyleType: 'none'}}>
-                                              {item.class_area.slice(0, 3).map((area: number, i: number) => (
-                                                <li key={i}>{`${area}`}</li>
-                                              ))}
-                                            </ul>
-                                            </div>
-                                            <div>
-                                            <ul  style={{margin:0, padding:0, marginLeft:'20px', listStyleType: 'none'}}>
-                                              {item.class_area.slice(3, 5).map((area: number, i: number) => (
-                                                <li key={i}>{`${area}`}</li>
-                                              ))}
-                                            </ul>
-                                            </div>
-                                          </Grid>
-                                        ))}
+                                      {ndviClassArea
+                                  .filter((item: classArea) => item.date === view.date)
+                                  .map((item: classArea, idx: number) => (
+                                    <Grid
+                                      key={idx}
+                                      className="class-area-info"
+                                      display="flex"
+                                      flexDirection={{ xs: 'column', sm: 'row' }}
+                                      sx={{ width: '100%'}}
+                                    >
+                                      <div style={{width:'100%'}} >
+                                        <ul style={{ margin: 0, padding: 0, listStyleType: 'none', marginLeft:"10px", }}>
+                                          {['Bare Soil', 'Poor Health', 'Moderate Health', 'Healthy', 'Very Healthy'].map((label, i) => {
+                                            // This assumes that your `class_area` array contains 5 values corresponding to the areas
+                                            const area = item.class_area[i];
+                                            return (
+                                              <li key={i} style={{ display: 'flex',marginRight:"60px", justifyContent: 'space-between' ,fontSize: '12px'}}>
+                                                <span>{`${label} :`}</span>
+                                                <span>{`${area ? area.toFixed(2) : '0'} acre`}</span>
+                                              </li>
+                                            );
+                                          })}
+                                        </ul>
+                                      </div>
+                                    </Grid>
+                                  ))}
+
                           </div>
                         ))}
                       </div>
@@ -3809,15 +3827,45 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                          
                   </Grid> 
                   <Grid >
-                  <div className="image-grid">
-                                  {NDMIimage.map((view:any, index) => (
+
+                      <div className="image-grid">
+                                  {GISImage.map((view:any, index) => (
                                     <div key={index} className="image-item">
                                       {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.MSAVI} alt={`Image for ${view.date}`} />}
                                       
-                                      <p>{view.date}</p>
+                                      <span>{dayjs(view.date).format('DD/MM/YYYY')}</span>
+
+                                      {msaviClassArea
+                                  .filter((item: classArea) => item.date === view.date)
+                                  .map((item: classArea, idx: number) => (
+                                    <Grid
+                                      key={idx}
+                                      className="class-area-info"
+                                      display="flex"
+                                      flexDirection={{ xs: 'column', sm: 'row' }}
+                                      sx={{ width: '100%'}}
+                                    >
+                                      <div style={{width:'100%'}} >
+                                        <ul style={{ margin: 0, padding: 0, listStyleType: 'none', marginLeft:"10px", }}>
+                                          {['Bare Soil', 'Poor Health', 'Moderate Health', 'Healthy', 'Very Healthy'].map((label, i) => {
+                                            // This assumes that your `class_area` array contains 5 values corresponding to the areas
+                                            const area = item.class_area[i];
+                                            return (
+                                              <li key={i} style={{ display: 'flex',marginRight:"60px", justifyContent: 'space-between' ,fontSize: '12px'}}>
+                                                <span>{`${label} :`}</span>
+                                                <span>{`${area ? area.toFixed(2) : '0'} acre`}</span>
+                                              </li>
+                                            );
+                                          })}
+                                        </ul>
+                                      </div>
+                                    </Grid>
+                                  ))}
+
                           </div>
                         ))}
                       </div>
+                      
                     </Grid>
                 </Grid>
 
@@ -3845,12 +3893,41 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                          
                   </Grid> 
                   <Grid >
-                  <div className="image-grid">
-                                  {NDMIimage.map((view:any, index) => (
+  
+                      <div className="image-grid">
+                                  {GISImage.map((view:any, index) => (
                                     <div key={index} className="image-item">
                                       {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.NDRE} alt={`Image for ${view.date}`} />}
                                       
-                                      <p>{view.date}</p>
+                                      <span>{dayjs(view.date).format('DD/MM/YYYY')}</span>
+
+                                      {ndreClassArea
+                                  .filter((item: classArea) => item.date === view.date)
+                                  .map((item: classArea, idx: number) => (
+                                    <Grid
+                                      key={idx}
+                                      className="class-area-info"
+                                      display="flex"
+                                      flexDirection={{ xs: 'column', sm: 'row' }}
+                                      sx={{ width: '100%'}}
+                                    >
+                                      <div style={{width:'100%'}} >
+                                        <ul style={{ margin: 0, padding: 0, listStyleType: 'none', marginLeft:"10px", }}>
+                                          {['Stressed Crop', 'Early Stage', 'Normal Crop', 'Healthy Crop', 'Very Healthy'].map((label, i) => {
+                                            // This assumes that your `class_area` array contains 5 values corresponding to the areas
+                                            const area = item.class_area[i];
+                                            return (
+                                               <li key={i} style={{ display: 'flex',marginRight:"60px", justifyContent: 'space-between' ,fontSize: '12px'}}>
+                                                <span>{`${label} :`}</span>
+                                                <span>{`${area ? area.toFixed(2) : '0'} acre`}</span>
+                                              </li>
+                                            );
+                                          })}
+                                        </ul>
+                                      </div>
+                                    </Grid>
+                                  ))}
+
                           </div>
                         ))}
                       </div>
@@ -3877,12 +3954,40 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             
                 </Grid> 
                 <Grid sx={{ width: '100%'}}>
-                          <div className="image-grid">
-                                  {NDMIimage.map((view:any, index) => (
+                <div className="image-grid">
+                                  {GISImage.map((view:any, index) => (
                                     <div key={index} className="image-item">
                                       {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.GCI} alt={`Image for ${view.date}`} />}
                                       
-                                      <p>{view.date}</p>
+                                      <span>{dayjs(view.date).format('DD/MM/YYYY')}</span>
+
+                                      {gciClassArea
+                                  .filter((item: classArea) => item.date === view.date)
+                                  .map((item: classArea, idx: number) => (
+                                    <Grid
+                                      key={idx}
+                                      className="class-area-info"
+                                      display="flex"
+                                      flexDirection={{ xs: 'column', sm: 'row' }}
+                                      sx={{ width: '100%'}}
+                                    >
+                                      <div style={{width:'100%'}} >
+                                        <ul style={{ margin: 0, padding: 0, listStyleType: 'none', marginLeft:"10px", }}>
+                                          {['Very Low', 'Low', 'Moderate', 'High', 'Very High'].map((label, i) => {
+                                            // This assumes that your `class_area` array contains 5 values corresponding to the areas
+                                            const area = item.class_area[i];
+                                            return (
+                                               <li key={i} style={{ display: 'flex',marginRight:"60px", justifyContent: 'space-between' ,fontSize: '12px'}}>
+                                                <span>{`${label} :`}</span>
+                                                <span>{`${area ? area.toFixed(2) : '0'} acre`}</span>
+                                              </li>
+                                            );
+                                          })}
+                                        </ul>
+                                      </div>
+                                    </Grid>
+                                  ))}
+
                           </div>
                         ))}
                       </div>
@@ -3912,12 +4017,40 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             
                 </Grid> 
                 <Grid sx={{ width: '100%'}}>
-                          <div className="image-grid">
-                                  {NDMIimage.map((view:any, index) => (
+                <div className="image-grid">
+                                  {GISImage.map((view:any, index) => (
                                     <div key={index} className="image-item">
                                       {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.NDMI} alt={`Image for ${view.date}`} />}
                                       
-                                      <p>{view.date}</p>
+                                      <span>{dayjs(view.date).format('DD/MM/YYYY')}</span>
+
+                                      {ndmiClassArea
+                                  .filter((item: classArea) => item.date === view.date)
+                                  .map((item: classArea, idx: number) => (
+                                    <Grid
+                                      key={idx}
+                                      className="class-area-info"
+                                      display="flex"
+                                      flexDirection={{ xs: 'column', sm: 'row' }}
+                                      sx={{ width: '100%'}}
+                                    >
+                                      <div style={{width:'100%'}} >
+                                        <ul style={{ margin: 0, padding: 0, listStyleType: 'none', marginLeft:"10px", }}>
+                                          {['Dry','Low','Moderate','Good', 'High'].map((label, i) => {
+                                            // This assumes that your `class_area` array contains 5 values corresponding to the areas
+                                            const area = item.class_area[i];
+                                            return (
+                                               <li key={i} style={{ display: 'flex',marginRight:"60px", justifyContent: 'space-between' ,fontSize: '12px'}}>
+                                                <span>{`${label} :`}</span>
+                                                <span>{`${area ? area.toFixed(2) : '0'} acre`}</span>
+                                              </li>
+                                            );
+                                          })}
+                                        </ul>
+                                      </div>
+                                    </Grid>
+                                  ))}
+
                           </div>
                         ))}
                       </div>
@@ -3945,12 +4078,40 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             
                 </Grid> 
                 <Grid sx={{ width: '100%'}}>
-                          <div className="image-grid">
-                                  {NDMIimage.map((view:any, index) => (
+                <div className="image-grid">
+                                  {GISImage.map((view:any, index) => (
                                     <div key={index} className="image-item">
                                       {view.indices.CLOUD ? <img src={view.indices.CLOUD} alt={`Image for ${view.date}`} /> : <img src={view.indices.NDWI} alt={`Image for ${view.date}`} />}
                                       
-                                      <p>{view.date}</p>
+                                      <span>{dayjs(view.date).format('DD/MM/YYYY')}</span>
+
+                                      {ndwiClassArea
+                                  .filter((item: classArea) => item.date === view.date)
+                                  .map((item: classArea, idx: number) => (
+                                    <Grid
+                                      key={idx}
+                                      className="class-area-info"
+                                      display="flex"
+                                      flexDirection={{ xs: 'column', sm: 'row' }}
+                                      sx={{ width: '100%'}}
+                                    >
+                                      <div style={{width:'100%'}} >
+                                        <ul style={{ margin: 0, padding: 0, listStyleType: 'none', marginLeft:"10px", }}>
+                                          {['Dry','Low','Moderate','Good', 'High'].map((label, i) => {
+                                            // This assumes that your `class_area` array contains 5 values corresponding to the areas
+                                            const area = item.class_area[i];
+                                            return (
+                                               <li key={i} style={{ display: 'flex',marginRight:"60px", justifyContent: 'space-between' ,fontSize: '12px'}}>
+                                                <span>{`${label} :`}</span>
+                                                <span>{`${area ? area.toFixed(2) : '0'} acre`}</span>
+                                              </li>
+                                            );
+                                          })}
+                                        </ul>
+                                      </div>
+                                    </Grid>
+                                  ))}
+
                           </div>
                         ))}
                       </div>
@@ -3999,7 +4160,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                     />
                   </LocalizationProvider>
                 </Grid>
-                {selectedHistogram === 'ndmi' && classNdmi1 && 
+                {/* {selectedHistogram === 'ndmi' && classNdmi1 && 
                 <Grid sx={{ flexGrow: 1, display: 'flex', marginLeft: 2 , gap: 2, alignItems:'end', justifyContent: 'flex-end',}}>
                  <Typography>Dry : {classNdmi1} acre</Typography>
                  <Typography>Low : {classNdmi2} acre</Typography>
@@ -4008,14 +4169,14 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                  <Typography>High : {classNdmi5} acre </Typography>
                 </Grid>}
 
-                {selectedHistogram === 'ndvi' && classNdmi1 && 
+                {selectedHistogram === 'ndvi' && classNdvi1 && 
                 <Grid sx={{ flexGrow: 1, display: 'flex', marginLeft: 2,  gap: 2 ,alignItems:'end', justifyContent: 'flex-end'}}>
                  <Typography>Bare Soil : {classNdvi1} acre</Typography>
                  <Typography>Poor Health : {classNdvi2} acre </Typography>
                  <Typography>Moderate Health : {classNdvi3} acre </Typography>
                  <Typography>Healthy : {classNdvi4} acre </Typography>
                  <Typography>Very Healthy : {classNdvi5} acre </Typography>
-                </Grid>}
+                </Grid>} */}
               </Box>
 
 

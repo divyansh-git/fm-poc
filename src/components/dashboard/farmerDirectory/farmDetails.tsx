@@ -3213,7 +3213,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
         />
         {position?.length > 1 && <Polyline positions={position} color="blue" weight={3} />}
         {position?.length > 1?<LayersControl >
-                        <LayersControl.Overlay name="NDMI">
+                        <LayersControl.Overlay name="NDMI" >
                             <ImageOverlay
                             eventHandlers={{
                                 add: (e) => {
@@ -3235,7 +3235,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                                 zIndex={10}
                             />
                         </LayersControl.Overlay>
-                        <LayersControl.Overlay name="NDVI">
+                        <LayersControl.Overlay name="NDVI" checked>
                             <ImageOverlay
                             eventHandlers={{
                                 add: (e) => {
@@ -3745,11 +3745,16 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                   </div>
                 </Grid>}
             </Box>
+            <Box  sx={{ backgroundColor: 'white', borderRadius: '10px', padding: '20px', marginTop : 1 }}>
+                      <Typography sx={{ marginBottom: 1, fontFamily: 'Montserrat, Times, sans-serif', fontSize: '21px', fontWeight: 'bold' }}>
+                      Temporal Farm Indices
+                    </Typography>
+                      </Box>
 
             <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
                 <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, backgroundColor: 'white'}}>
                   <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                      <Typography sx={{padding:1}} variant="h5">Green Cover - NDVI maps</Typography>
+                      <Typography sx={{padding:1}} variant="h5">Green Cover - NDVI </Typography>
                       {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDVI}>
                       {isDownloadingNDVI ? (
                           <>
@@ -3809,7 +3814,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
                 <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, backgroundColor: 'white'}}>
                   <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                      <Typography sx={{padding:1}} variant="h5">Vegetation - MSAVI maps</Typography>
+                      <Typography sx={{padding:1}} variant="h5">Vegetation - MSAVI </Typography>
                       {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDVI}>
                       {isDownloadingNDVI ? (
                           <>
@@ -3875,7 +3880,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
                 <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, backgroundColor: 'white'}}>
                   <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                      <Typography sx={{padding:1}} variant="h5">Crop Stress - NDRE maps</Typography>
+                      <Typography sx={{padding:1}} variant="h5">Crop Stress - NDRE </Typography>
                       {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDVI}>
                       {isDownloadingNDVI ? (
                           <>
@@ -3936,7 +3941,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
                 <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1,  backgroundColor: 'white'}} >
                 <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                    <Typography sx={{padding:1}} variant="h5">Chlorophyll - GCI maps</Typography>
+                    <Typography sx={{padding:1}} variant="h5">Chlorophyll - GCI </Typography>
                     {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDMI}>
                     {isDownloadingNDMI ? (
                         <>
@@ -3999,7 +4004,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
             <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1,  backgroundColor: 'white'}} >
                 <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                    <Typography sx={{padding:1}} variant="h5">Plant Water - NDMI maps</Typography>
+                    <Typography sx={{padding:1}} variant="h5">Plant Water - NDMI </Typography>
                     {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDMI}>
                     {isDownloadingNDMI ? (
                         <>
@@ -4060,7 +4065,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
 
                 <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1,  backgroundColor: 'white'}} >
                 <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                    <Typography sx={{padding:1}} variant="h5">Water Body - NDWI maps</Typography>
+                    <Typography sx={{padding:1}} variant="h5">Water Body - NDWI </Typography>
                     {/* <Button sx={{ backgroundColor: '#00A9AC', color: 'white', height: '40px' }} onClick={downloadNDMI}>
                     {isDownloadingNDMI ? (
                         <>

@@ -417,7 +417,8 @@ export default function Grape() {
   
       reset({
         crop_id: currentValues.crop_id, 
-        date: currentValues.date,       
+        date: currentValues.date,    
+        crop_type: currentValues.crop_type,
         crop_stage: currentValues.crop_stage, 
         row_number: undefined,
         plant_number: undefined,

@@ -289,8 +289,8 @@ const downloadFieldActivity = () => {
 
       reset({
         crop_id: currentValues.crop_id,
-        activity_date: undefined,
-        activity:'',
+        activity_date: currentValues.activity_date,
+        activity:currentValues.activity,
         sub_activity:null,
       });
     }

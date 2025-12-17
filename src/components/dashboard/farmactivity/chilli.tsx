@@ -39,6 +39,13 @@ const schema = zod.object({
   activity_date: zod.string().min(1,{ message: 'activity date is required' }),
   activity: zod.string().min(1, { message: 'Activity is required' }),
   sub_activity: zod.string().min(1, { message: 'Sub activity is required' }).nullable(),
+  bed_preparation: zod.string().optional().nullable(),
+  sowing_method: zod.string().optional().nullable(),
+  method_of_application: zod.string().optional().nullable(),
+  sprayer_type: zod.string().optional().nullable(),
+  equipment: zod.string().optional().nullable(),
+  type_of_pruning: zod.string().optional().nullable(),
+  manuring_type: zod.string().optional().nullable(),
 }).passthrough();
 export type Values = zod.infer<typeof schema>& {
   [key: string]: any;
@@ -113,6 +120,13 @@ export default function ChilliFieldActivity() {
       activity_date: '',
       activity:'',
       sub_activity:null,
+      bed_preparation:null,
+      sowing_method:null,
+      method_of_application:null,
+      sprayer_type:null,
+      equipment:null,
+      type_of_pruning:null,
+      manuring_type:null,
     }, resolver: zodResolver(schema)
   });
 
@@ -290,6 +304,13 @@ useEffect(() => {
         activity_date: currentValues.activity_date,
         activity:currentValues.activity,
         sub_activity:null,
+        bed_preparation:null,
+        sowing_method:null,
+        method_of_application:null,
+        sprayer_type:null,
+        equipment:null,
+        type_of_pruning:null,
+        manuring_type:null,
       });
     }
   }, [formState.isSubmitSuccessful, reset, watch])

@@ -237,7 +237,7 @@ export default function Grape() {
   const diseaseOptions=['Mealybugs','Thrips','Grapevine flea beetle','Stem borer','Jassids','Aphids','Mites','Fruit flies','Stem girdler','Leafhoppers','Leaf eating catterpillars','Grape Leaf Roller & Folder',
     'Powdery mildew','Downy mildew','Anthracnose','Black rot','Alternaria rot','Fusarium wilt','Botrytis bunch rot/ grey mold',
     'Rust disease','Cercospora leaf spot','Bacterial canker','Crown gall','Pierce’s disease','Bacterial leaf spot',
-    'Grapevine fan leaf virus','Grapevine leafroll associated virus','Grapevine fleck virus','Grapevine virus A','Grapevine virus B'
+    'Grapevine fan leaf virus','Grapevine leafroll associated virus','Grapevine fleck virus','Grapevine virus A','Grapevine virus B','Whiteflies'
   ]
   
 

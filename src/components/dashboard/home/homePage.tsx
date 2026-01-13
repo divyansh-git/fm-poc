@@ -12,7 +12,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import dayjs from 'dayjs';
 import { Loader } from '@/components/loader/laoder';
-import { fetchCrops } from '@/lib/apifetch/cropFetch';
+import { fetchAllCropsInFD, fetchCrops } from '@/lib/apifetch/cropFetch';
 import { Button, FormControl, FormHelperText, Grid2, InputLabel, MenuItem, OutlinedInput, Select, Typography } from '@mui/material';
 import ViewIcon from '@mui/icons-material/RemoveRedEye';
 import { Grid } from '@mui/system';
@@ -70,21 +70,34 @@ export const Home: React.FC = () => {
   useEffect(() => {
     setUserFarms([])
     const getFarmData = async () => {
+      let result : FarmData[]
       const currentFarmer = watch('currentFarmer');
       console.log(currentFarmer)
       setCurrFarmer(currentFarmer);
       setLoading(true);
       try {
-        const response = await fetchCrops();
+        const response = await fetchAllCropsInFD();
+        const data : FarmData[] = response.crop;
+         result = Object.values(
+          data.reduce((acc:any, { farm_id, id, farm_name, crop_name }) => {
+            if (!acc[farm_id] || acc[farm_id].id < id) {
+              acc[farm_id] = { farm_id, id, farm_name, crop_name };
+            }
+            return acc;
+          }, {})
+        );
+
+        console.log(result);
+        console.log(response.crop);
 
         if (currentFarmer=== null && response?.success) {
           const farmIds = response.crop.map((crop: Crop) => crop.farm_id);
           console.log(farmIds)
-          setFarms(response?.crop);
+          setFarms(result);
           console.log(response)
         } 
         else if(currentFarmer!==null && response?.success){
-          const filtered= response?.crop?.filter((e:any)=>e.farmer_id==currentFarmer)
+          const filtered= result.filter((e:any)=>e.farmer_id==currentFarmer)
           console.log(filtered);
           setFarms(filtered);
         }
@@ -177,6 +190,7 @@ export const Home: React.FC = () => {
             </TableRow>
             <TableRow>
               <TableCell sx={{color: '#000000 !important'}}>Farm ID</TableCell>
+              <TableCell sx={{color: '#000000 !important'}}>Crop ID</TableCell>
               <TableCell sx={{color: '#000000 !important'}}>Farm name</TableCell>
               <TableCell sx={{color: '#000000 !important'}}>Crop Name</TableCell>
               {/* <TableCell sx={{color: '#000000 !important'}}>Created Date</TableCell> */}
@@ -189,6 +203,7 @@ export const Home: React.FC = () => {
           {farms.map((farm) => (
                   <TableRow sx={{zIndex:1}} key={farm.id}>
                     <TableCell>{farm.farm_id}</TableCell>
+                    <TableCell>{farm.id}</TableCell>
                     <TableCell>{farm.farm_name}</TableCell>
                     <TableCell>{farm.crop_name}</TableCell>
                     {/* <TableCell>{dayjs(farm.updatedAt).format('DD-MM-YYYY')}</TableCell> */}
@@ -197,7 +212,7 @@ export const Home: React.FC = () => {
                       sx={{backgroundColor:'#00A9AC'}}
                       
                         onClick={() => {
-                          router.push(`/dashboard/farmReport/${farm?.farm_id}`);
+                          router.push(`/dashboard/farmReport/${farm?.farm_id}/${farm?.id}`);
                         }}
                         variant="contained"
                         startIcon={<ViewIcon />}

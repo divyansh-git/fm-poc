@@ -71,9 +71,9 @@ export const fetchcrops = async () => {
     }
   }
 
-  export const fetchCropById = async (farm_id:number)=> {
+  export const fetchCropById = async (crop_id:number)=> {
     const authToken=localStorage.getItem('authToken')
-      const res = await apiClient.get(`https://fdcserver.escortskubota.com/fdc/crop/${farm_id}`,{
+      const res = await apiClient.get(`https://fdcserver.escortskubota.com/fdc/crop/${crop_id}`,{
         headers:{
           'Authorization':`bearer ${authToken}`
         }
@@ -92,4 +92,38 @@ export const fetchcrops = async () => {
       })
       console.log(res);
       return res;
+  }
+
+  export const fetchAllCropsInFD = async () => {
+    const authToken=localStorage.getItem('authToken')
+    try{
+      const res = await apiClient.get(`https://fdcserver.escortskubota.com/fdc/crop/allCropFdc`,{
+        headers:{
+          'Authorization':`bearer ${authToken}`
+        }
+      })
+      console.log(res?.data);
+      return  res?.data;
+    }
+    catch(err)
+    {
+      return err;
+    }
+  }
+
+  export const fetchAllCropId = async (farm_id:number) => {
+    const authToken=localStorage.getItem('authToken')
+    try{
+      const res = await apiClient.get(`https://fdcserver.escortskubota.com/fdc/crop/allcropIDofFarm/${farm_id}`,{
+        headers:{
+          'Authorization':`bearer ${authToken}`
+        }
+      })
+      console.log(res);
+      return  res;
+    }
+    catch(err)
+    {
+      return err;
+    }
   }

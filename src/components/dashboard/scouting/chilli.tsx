@@ -97,6 +97,8 @@ export default function Chilli() {
   const [targetDates, setTargetDates] = React.useState<string[]>([])
   const [processedCsv, setProcessedCsv] = useState<string>('');
   const [allScoutingData, setAllScoutingData] = useState<ScoutingData[]>([])
+  const [farmId, setFarmId] = useState<number | null>(null);
+  
 
   const { control, handleSubmit, reset, setValue, watch, formState: { isSubmitSuccessful, errors } } = useForm<Values>({
     defaultValues: {
@@ -392,6 +394,8 @@ export default function Chilli() {
     setIsPending(true);
     try {
       console.log(data);
+      data.farm_id=farmId;
+      console.log(data)
       const res = await saveScoutingChilli(data);
       console.log(res);
       if (res?.data?.success) {
@@ -454,10 +458,10 @@ export default function Chilli() {
 
   useEffect(() => {
     const fetchBpcDate = async () => {
-      const farm_id = watch('crop_id')
+      const cropID = watch('crop_id')
       console.log(watch('crop_id'))
-      if (farm_id != undefined ) {
-         const res = await fetchScoutingChilliDate(farm_id);
+      if (cropID != undefined ) {
+         const res = await fetchScoutingChilliDate(cropID);
          console.log(res)
          const formattedDates: string[] = res?.bpc?.map((item: BPCDate) => formatDate(item.date));
          setTargetDates(formattedDates)
@@ -507,22 +511,45 @@ export default function Chilli() {
             <Grid container spacing={3}>
               {/* Crop Dropdown */}
               <Grid size={{ sm: 6, xs: 12 }}>
-                <Controller
-                  name="crop_id"
-                  control={control}
-                  render={({ field }) => (
-                    <FormControl fullWidth>
-                      <InputLabel>Farm</InputLabel>
-                      <Select {...field} label="Farmer">
-                        {cropList.length > 0 ? cropList.map((el) => (
-                          <MenuItem key={el.id} value={el.farm_id}>{el.farm_name}</MenuItem>
-                        )) : <MenuItem disabled>chilli crop not found</MenuItem>}
-                      </Select>
-                      {errors.crop_id && <FormHelperText>{errors.crop_id.message}</FormHelperText>}
-                    </FormControl>
-                  )}
-                />
-              </Grid>
+              <Controller
+                name="crop_id"
+                control={control}
+                render={({ field }) => (
+                  <FormControl fullWidth error={!!errors.crop_id}>
+                    <InputLabel>Choose Crop</InputLabel>
+                    <Select
+                      {...field}
+                      label="Choose Crop"
+                      onChange={(e) => {
+                        field.onChange(e)
+
+                        const selectedCrop = cropList.find(
+                          (el:any) => el.id === e.target.value
+                        )
+
+                        if (selectedCrop) {
+                          setFarmId(selectedCrop.farm_id)
+                        }
+                      }}
+                    >
+                      {cropList.length > 0 ? (
+                        cropList.map((el) => (
+                          <MenuItem key={el.id} value={el.id}>
+                            {el.farm_name}
+                          </MenuItem>
+                        ))
+                      ) : (
+                        <MenuItem disabled>Chilli crop not found</MenuItem>
+                      )}
+                    </Select>
+
+                    {errors.crop_id && (
+                      <FormHelperText>{errors.crop_id.message}</FormHelperText>
+                    )}
+                  </FormControl>
+                )}
+              />
+            </Grid>
 
               {/* Activity Date */}
               <Grid size={{ sm: 6, xs: 12 }}>

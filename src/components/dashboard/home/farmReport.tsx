@@ -3,13 +3,13 @@
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import Card from '@mui/material/Card';
-import { fetchCropById} from '@/lib/apifetch/cropFetch';
+import { fetchAllCropId, fetchCropById} from '@/lib/apifetch/cropFetch';
 import { Box, Grid, Stack, width } from '@mui/system';
-import { Button, Divider, FormControl, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Alert, Button, Divider, FormControl, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { Loader } from '@/components/loader/laoder';
 import dayjs, { Dayjs } from 'dayjs';
 import { fetchNdviNdmi } from '@/lib/apifetch/report';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, set, useForm } from 'react-hook-form';
 import axios from 'axios';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { DateCalendar, DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
@@ -20,6 +20,8 @@ import { fetchAllFieldActivity } from '@/lib/apifetch/farmactivitychilli';
 import { Avatar, Badge} from '@mui/material';
 import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
 import apiClient from '@/lib/auth/apiClient';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z as zod } from 'zod'
 
 type DiseaseData = {
   [key: string]: number; 
@@ -30,6 +32,7 @@ type DiseaseData = {
 
 interface FarmDetailsProps {
     farm_id : number;
+    crop_id : number;
   }
 interface FarmData {
     id: number;
@@ -47,6 +50,7 @@ interface FarmData {
     row_spacing:number;
     plant_spacing:number;
     createdAt   : string;
+    end_date   : number;
   }
 
   interface ScoutingData {
@@ -99,10 +103,22 @@ interface FarmData {
     scions_number: string,
     rootstocks_number: string
   }
+
+  interface cropList {
+    id: number;
+    end_date: string;
+  }
+
+  const schema = zod.object({
+    end_date: zod.date({ required_error: 'end date' }).nullable(),
+    currentCropID : zod.coerce.number().min(1, { message: 'crop Selection is required' }).nullable(),
+  });
+
+  export type Values = zod.infer<typeof schema>;
   
   
 
-  const FarmReport: React.FC<FarmDetailsProps> = ({ farm_id }) => {
+  const FarmReport: React.FC<FarmDetailsProps> = ({ farm_id , crop_id}) => {
 
 
     const [loading, setLoading] = useState<boolean>(false); 
@@ -128,289 +144,212 @@ interface FarmData {
     const [dateNdvi, setDateNdvi] = useState<number[]>();
     const [avgNdvi, setAvgNdvi] = useState<number[]>([]);
     const [diseaseDataArray, setDiseaseDataArray] = useState<DiseaseData[]>([]);
+    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+    const [successAlert, setSuccessAlert] = useState<boolean>(false);
+    const [failAlert, setFailAlert] = useState<boolean>(false);
+    const [endDate, setEndDate] = useState<string>('');
+    const [cropList, setCropList] = useState<cropList[]>([]);
+
+    const { control, handleSubmit, reset, setValue, watch, formState, formState: { isSubmitSuccessful }, formState: { errors } } = useForm<Values>({
+        defaultValues: {
+          currentCropID : crop_id,
+          end_date: null,
+        }, resolver: zodResolver(schema)
+        });
 
     const colors = ['#003152', '#006182', '#0099b8', '#00b8f4', '#1be8ff', '#3dffff', '#64ffb3', '#9bff66', '#d1ff33', '#f7f728', '#ffb800', '#ff8000', '#ff4500', '#ff0800', '#e20000', '#b40000', '#800000', '#500000', '#2c0000', '#0a0000', '#003152'];
+    
+    useEffect(() => {
+      const fetchAllCropIds = async () => {
+        try {
+          const resp : any = await fetchAllCropId(farm_id);
+          console.log(resp?.data?.crop);
+          setCropList(resp?.data?.crop)
+         
+        }
+        catch (error) {
+          console.error('Error fetching faild activity data:', error);
+        }
+      }
+      fetchAllCropIds()
+    },[])
 
-const MyBarChartComponent = () => {
-  const seriesData = frequencyNdvi.map((data, index) => ({
-    data: [data],
-    color: colors[index % colors.length], // Assign a color per bar
-  }));
-}
+    const getFieldActivityData = async () => {
+      try {
+        setFieldActivity([]);
+        const cropID = watch('currentCropID')
+        const response = await fetchAllFieldActivity();
+        console.log(response);
+        
+        const removeNullValues = (obj: FieldActivityData): FieldActivityData => {
+          
+          const cleanedObject: FieldActivityData = Object.fromEntries(
+            Object.entries(obj).filter(([key, value]) => value !== null && value !== undefined)
+          ) as FieldActivityData;
 
+          return cleanedObject;
+        };
+        const fieldActivityArray:FieldActivityData[]  = [];
+          if (response?.success) {
+            for(var i =0 ; i < response.farmActivity.length;i++){
+                if(response.farmActivity[i].crop_id==cropID){
+                  const cleanedFarmActivity = removeNullValues(response.farmActivity[i]);
+                  console.log(cleanedFarmActivity)
+                  fieldActivityArray.push(cleanedFarmActivity)
+                }
+            }
+            console.log(fieldActivityArray)
+            setFieldActivity(fieldActivityArray)
+            setLoading(false)
+          } else {
+            setFieldActivity([]);
+            setLoading(false)
+          }
+      } catch (error) {
+        console.error('Error fetching faild activity data:', error);
+        setFieldActivity([]);
+      } 
+    };
+
+    const fetchCrop = async() => {
+      try{
+        const response = await fetchCropById(watch('currentCropID') || crop_id);
+        console.log(response)
+        if(response?.success){
+          setCrop(response?.crop[0]?.crop_name)
+          setEndDate(response?.crop[0]?.end_date)
+          setFarms(response?.crop)
+        }
+      }
+      catch(err){
+        console.log("load to failed data")
+        }
+    }
+
+    const getScoutingData = async() =>{
+      try{
+        setScoutingData([])
+        const scoutingData = await fetchScoutingDataById(watch('currentCropID') || crop_id);
+        console.log(scoutingData)
+        console.log(scoutingData?.data.length)
+        
+        if(scoutingData?.success){
+          setScoutingData(scoutingData?.data)
+          console.log(scoutingData?.data)
+        }
+        
+        const diseaseDataArray: DiseaseData[] = [];
+
+        for (let i = 0; i < scoutingData?.data.length; i++) {
+          const diseaseDataObject: Record<string, number> = {};
+          const counts: Record<string, number> = {};
+          const diseaseData = scoutingData?.data[i].disease || "";
+          const severityData = scoutingData?.data[i].severity || "";
+        
+          const diseaseArray = diseaseData
+            .replace(/[{}"]/g, "")
+            .split(",")
+            .map((d: string) => d.trim());
+        
+          const severityArray = severityData
+            .replace(/[{}"]/g, "")
+            .split(",")
+            .map((d: string) => d.trim() === "" ? 0 : Number(d.trim()));
+        
+          for (let j = 0; j < diseaseArray.length; j++) {
+            const disease = diseaseArray[j];
+            const severity = severityArray[j];
+        
+            if (diseaseDataObject[disease] !== undefined) {
+              diseaseDataObject[disease] += severity;
+              counts[disease] += 1;
+            } else {
+              diseaseDataObject[disease] = severity;
+              counts[disease] = 1;
+            }
+          }
+
+          for (const key in diseaseDataObject) {
+            diseaseDataObject[key] = diseaseDataObject[key] / counts[key];
+          }
+        
+          diseaseDataArray.push(diseaseDataObject);
+        }
+        
+        setDiseaseDataArray(diseaseDataArray);
+      }
+      catch(err){
+        console.log("load to failed data")
+       }
+    }
+
+    useEffect(() => {
+      setLoading(true);
+      getFieldActivityData();
+      fetchCrop();
+      getScoutingData()
+      
+    },[watch('currentCropID')])
 
       useEffect(()=>{
         setLoading(true);
-        const farmName = farms[0]?.farm_name || "Unknown"; 
-        const farmid = farm_id;
-
-        const getFieldActivityData = async () => {
-          try {
-            const response = await fetchAllFieldActivity();
-            console.log(response);
-            
-            const removeNullValues = (obj: FieldActivityData): FieldActivityData => {
-              
-              const cleanedObject: FieldActivityData = Object.fromEntries(
-                Object.entries(obj).filter(([key, value]) => value !== null && value !== undefined)
-              ) as FieldActivityData;
-
-              return cleanedObject;
-            };
-            
-            
-            
-            const fieldActivityArray:FieldActivityData[]  = [];
-            if (response?.success) {
-              for(var i =0 ; i < response.farmActivity.length;i++){
-                  if(response.farmActivity[i].farm_id==farmid){
-                    const cleanedFarmActivity = removeNullValues(response.farmActivity[i]);
-                    console.log(cleanedFarmActivity)
-                    fieldActivityArray.push(cleanedFarmActivity)
-                  }
-              }
-              console.log(fieldActivityArray)
-              setFieldActivity(fieldActivityArray)
-              setLoading(false)
-            } else {
-              setFieldActivity([]);
-              setLoading(false)
-            }
-          } catch (error) {
-            console.error('Error fetching faild activity data:', error);
-            setFieldActivity([]);
-          } 
-        };
-
         const getFarmData = async() =>{
-            
-            
-            
             try{const authToken = localStorage.getItem('authToken');
                 const landData = await apiClient.get(`https://fdcserver.escortskubota.com/admin/farmer/farmNoWS/${farm_id}`, {
                   headers: {
                     'Authorization': `Bearer ${authToken}`
                   }
                 })
-                const response = await fetchCropById(farmid);
-                console.log(response)
-                if(response?.success && landData.data.success){
-                  
-                  setCrop(response?.crop[0]?.crop_name)
-                  setRow(response?.crop[0]?.row_spacing/10)
-                  setPlant(response?.crop[0]?.plant_spacing/10)
-                  setFarms(response?.crop)
+                if(landData.data.success){
                   setArea(landData.data.farmDetails.area)
                   const latitude = landData.data.farmDetails.land_coordinates[0][1];
                   const longitude =landData.data.farmDetails.land_coordinates[0][0];
-                  
                   const location = await getLocationFromCoordinates(latitude, longitude);
                   const locationArray = location.split(",")
-                  setLocation(locationArray)
-                      
+                  setLocation(locationArray)     
                 }
-           }
-           catch(err){
-            console.log("load to failed data")
-           }
-        }  
-
-        const getScoutingData = async() =>{
-          const crop_id = farm_id;
-          try{
-            const scoutingData = await fetchScoutingDataById(crop_id);
-            console.log(scoutingData)
-            console.log(scoutingData?.data.length)
-            
-            if(scoutingData?.success){
-              setScoutingData(scoutingData?.data)
-              console.log(scoutingData?.data)
             }
-            
-            const diseaseDataArray: DiseaseData[] = [];
-
-            for (let i = 0; i < scoutingData?.data.length; i++) {
-              const diseaseDataObject: Record<string, number> = {};
-              const counts: Record<string, number> = {};
-              const diseaseData = scoutingData?.data[i].disease || "";
-              const severityData = scoutingData?.data[i].severity || "";
-            
-              const diseaseArray = diseaseData
-                .replace(/[{}"]/g, "")
-                .split(",")
-                .map((d: string) => d.trim());
-            
-              const severityArray = severityData
-                .replace(/[{}"]/g, "")
-                .split(",")
-                .map((d: string) => d.trim() === "" ? 0 : Number(d.trim()));
-            
-              for (let j = 0; j < diseaseArray.length; j++) {
-                const disease = diseaseArray[j];
-                const severity = severityArray[j];
-            
-                if (diseaseDataObject[disease] !== undefined) {
-                  diseaseDataObject[disease] += severity;
-                  counts[disease] += 1;
-                } else {
-                  diseaseDataObject[disease] = severity;
-                  counts[disease] = 1;
-                }
-              }
-    
-              for (const key in diseaseDataObject) {
-                diseaseDataObject[key] = diseaseDataObject[key] / counts[key];
-              }
-            
-              diseaseDataArray.push(diseaseDataObject);
+            catch(err){
+              console.log("load to failed data")
             }
-            
-            setDiseaseDataArray(diseaseDataArray);
-          }
-          catch(err){
-            console.log("load to failed data")
-           }
-        }
-        
-        const getNdvi = async() =>{
-          try{
-            const ndvi =  await apiClient.get(
-              `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/report/${farm_id}/ndvi`,
-              {
-                responseType: "blob",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-              }
-            );
-            console.log(ndvi)
-            const contentType = ndvi.headers["content-type"];
-            if (contentType === "image/png" || contentType === "image/svg+xml") {
-              const imageBlob = new Blob([ndvi.data], { type: contentType });
-              setimageUrlNdvi(URL.createObjectURL(imageBlob));
-            } else {
-              console.error("Unsupported content type:", contentType);
-            }
-          }
-          catch(err){
-            console.error("Error fetching data:", err);
-          }
-        }
-
-        const getNdmi = async() =>{
-          try{
-            const ndmi =  await apiClient.get(
-              `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/report/${farm_id}/ndmi`,
-              {
-                responseType: "blob",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-              }
-            );
-            console.log(ndmi)
-            const contentType = ndmi.headers["content-type"];
-            if (contentType === "image/png" || contentType === "image/svg+xml") {
-              const imageBlob = new Blob([ndmi.data], { type: contentType });
-              setimageUrlNdmi(URL.createObjectURL(imageBlob));
-            } else {
-              console.error("Unsupported content type:", contentType);
-            }
-          }
-          catch(err){
-            console.error("Error fetching data:", err);
-          }
-        }
-        
-
-        const getAvgNdvi = async() => {
-          try{
-            const avgNdvi = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farm_id}&farmName=${farmName}&index=NDVI`)
-            console.log(avgNdvi)
-            const arrayOfAvg = avgNdvi.data.avg_index_values;
-            const newAvgNdvi = arrayOfAvg.flat();
-            setAvgNdvi(newAvgNdvi)
-            setDateNdvi(avgNdvi.data.dates)
-            console.log(avgNdvi.data.dates)
-            console.log(newAvgNdvi)
-          }
-          catch(err){
-            console.log(err)
-          }
-        }
-
-        const getAvgNdmi = async() => {
-          try{
-            const avgNdmi = await apiClient.get(`https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/fmcc?farmID=${farm_id}&farmName=${farmName}&index=NDMI`)
-            console.log(avgNdmi)
-            const arrayOfAvg = avgNdmi.data.avg_index_values;
-            const newAvgNdmi = arrayOfAvg.flat();
-            setAvgNdmi(newAvgNdmi)
-            setDateNdmi(avgNdmi.data.dates)
-            console.log(avgNdmi.data.dates)
-            console.log(newAvgNdmi)
-          }
-          catch(err){
-            console.log(err)
-          }
-        }
-
-        
+        } 
         getFieldActivityData();
         getFarmData()
-        // getNdmi()
-        // getNdvi()
-        // getAvgNdvi()
-        // getAvgNdmi()
         getScoutingData()
-        
-        
+        fetchCrop();
       },[])
 
-      // useEffect(() => {
-      //     const farmid = farm_id;
-      //     const farmName = farms[0]?.farm_name || "Unknown"; 
-      //     const selectedDate = date?.format('YYYY-MM-DD')
-      //     console.log(farmName);
-      //   const getHistogramNdvi = async () => {
-      //     if (!farms.length) return;
-      //     try {
-      //       const histogramNdvi = await axios.get(
-      //         `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmid}&farmName=${farmName}&index=NDVI&date=${selectedDate}`
-      //       );
-      //       console.log(histogramNdvi);
-      //       if(histogramNdvi.data.histogram){
-      //         console.log(histogramNdvi.data.histogram)
-      //           setFrequencyNdvi(histogramNdvi.data.histogram)
-      //           setBinsNdvi(histogramNdvi.data.bins)
-      //       }
-      //     } catch (error) {
-      //       console.error("Error fetching histogram NDVI:", error);
-      //     }
-          
-      //   };
-
-      //   const getHistogramNdmi = async () => {
-      //     if (!farms.length) return;
-      //     try {
-      //       const histogramNdmi = await axios.get(
-      //         `https://tonwv78p3g.execute-api.us-west-2.amazonaws.com/test1/histogram?farmID=${farmid}&farmName=${farmName}&index=NDMI&date=${selectedDate}`
-      //       );
-      //       console.log(histogramNdmi);
-      //       if(histogramNdmi.data.histogram){
-      //         setFrequencyNdmi(histogramNdmi.data.histogram)
-      //         setBinsNdmi(histogramNdmi.data.bins)
-      //     }
-      //     } catch (error) {
-      //       console.error("Error fetching histogram NDMI:", error);
-      //     }
-      //   };
-
-
-      //   getHistogramNdvi();
-      //   getHistogramNdmi();
-      // }, [date]); 
-
+      const handleSaveEndDate = async() => {
+        setIsSubmitting(true);
+        let end_date = watch('end_date');
+        // console.log('End Date:', end_date);
+        const formatted_date = end_date ? dayjs(end_date).format('YYYY/MM/DD') : null;
+        try {
+          console.log(farm_id)
+          console.log(typeof farm_id)
+          const res = await apiClient.put(`https://fdcserver.escortskubota.com/fdc/crop/${crop_id}`, {
+            end_date : formatted_date ,
+          });
+          console.log(res)
+          if(res.data.success==true){
+            setSuccessAlert(true);
+            setTimeout(() => setSuccessAlert(false), 5000);
+          }
+          else{
+            setFailAlert(true);
+            setTimeout(() => setFailAlert(false), 5000);
+          }
+        }
+        catch (error) {
+          console.error('Error saving end date:', error);
+          setFailAlert(true);
+          setTimeout(() => setFailAlert(false), 5000);
+        } finally {
+          setIsSubmitting(false);
+        }
+         
+      };
+  
       async function getLocationFromCoordinates(
         lat: number,
         lng: number
@@ -435,45 +374,73 @@ const MyBarChartComponent = () => {
             return 'Error fetching location';
         }
     }
-      
-
-  //     const renderDayWithBadge = (
-  //   day: Dayjs,
-  //   selectedDates: Dayjs[] | null,
-  //   props: PickersDayProps<Dayjs>
-  // ) => {
-  //   const isSpecialDate = (dateNdvi || []).some((targetDate) =>
-  //     day.isSame(targetDate, "date")
-  //   );
-
-  //   return (
-  //     <Badge
-  //       badgeContent={isSpecialDate ? "" : null}
-  //       color="success"
-  //       overlap="circular"
-  //       sx={{
-  //         "& .MuiBadge-badge": {
-  //           fontSize: "0.6rem", 
-  //           height: "10px",
-  //           minWidth: "10px", 
-  //           padding: "0", 
-  //           backgroundColor: "#4FC978",
-  //         },
-  //       }}
-  //     >
-  //       <PickersDay {...props} />
-  //     </Badge>
-  //   );
-  // };
-
       return (
         <>
               {/* Crop Details */}
               <Card sx={{ padding: 2 }}>
+                <Box display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} sx={{borderRadius: 1, boxShadow: 1, backgroundColor: '#f5f5f5', padding:2, marginBottom:2}}>
                 <Box sx={{padding:2}}>
                           <Typography variant="h5">Crop Details </Typography>
                           <Typography><b>Farm ID : {farm_id}</b></Typography>
                           </Box>  
+                          <Box display="flex" flexDirection={{ xs: 'column', sm: 'row' }} sx={{ gap: 2 }}>
+                          {/* Current Crop ID */}
+                          <Grid marginTop={2}>
+                            <Controller
+                              name="currentCropID"
+                              control={control}
+                              render={({ field }) => (
+                                <FormControl fullWidth>
+                                  <InputLabel>Crop ID</InputLabel>
+                                  <Select {...field} label="crop ID">
+                                    {cropList.length > 0 ? (
+                                      cropList.map((el) => (
+                                        <MenuItem key={el.id} value={el.id}>{el.id} : {el.end_date}</MenuItem>
+                                      ))
+                                    ) : (
+                                      <MenuItem disabled>No Crop IDs Available</MenuItem>
+                                    )}
+                                  </Select>
+                                </FormControl>
+                              )}
+                            />
+                          </Grid>
+
+                          {/* End Date (conditionally displayed) */}
+                          {!endDate && (
+                            <Box display="flex" alignItems="center" gap={1}>
+                              <Grid>
+                                <Controller
+                                  name="end_date"
+                                  control={control}
+                                  render={({ field }) => (
+                                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                      <DatePicker
+                                        {...field}
+                                        label="End Date"
+                                        onChange={(date) => field.onChange(date ? date.toDate() : null)}
+                                        value={field.value ? dayjs(field.value) : null}
+                                      />
+                                    </LocalizationProvider>
+                                  )}
+                                />
+                              </Grid>
+                              <Button
+                                size="small"
+                                sx={{ height: '50px' }}
+                                variant="contained"
+                                disabled={isSubmitting}
+                                onClick={handleSubmit(handleSaveEndDate)}
+                              >
+                                {isSubmitting ? "Saving..." : "End Date"}
+                              </Button>
+                            </Box>
+                          )}
+                        </Box>
+
+                </Box>
+                    {successAlert && <Alert color="success">End Date saved successfully</Alert>}
+                    {failAlert && <Alert color="warning">Failed to save End Date</Alert>}
                       <Box  display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} sx={{borderRadius: 1, boxShadow: 1, backgroundColor: '#f5f5f5', padding:2}}>
                           
                           
@@ -500,12 +467,15 @@ const MyBarChartComponent = () => {
                         farms.map((farm) => (
                         <Box key={farm.id} >
                             {crop==='Grape'&&<Typography><b>Age of Crop : </b>{farm.age_of_crop} years</Typography>}
-                            <Typography><b>Spacing (R*P) : </b>{row}cm * {plant}cm</Typography>
+                            <Typography><b>Spacing (R*P) : </b>{farm.row_spacing/10}cm * {farm.plant_spacing/10 }cm</Typography>
                             <Typography><b>Plant polulation : </b>{farm.number_of_plants}</Typography>
                             <Typography><b>Number of rows : </b>{farm.number_of_rows}</Typography>
                             
-                            <Typography><b>Location : </b>{location.slice(0, 2).join(', ')}</Typography>
-                            <Typography>{location.slice(2, -1).join(', ')}</Typography>
+                            {/* <Typography><b>Location : </b>{location.slice(0, 2).join(', ')}</Typography>
+                            <Typography>{location.slice(2, -1).join(', ')}</Typography> */}
+                            <Typography><b>Location : </b>{location}</Typography>
+                            {farm.end_date && <Typography><b>End date : </b>{dayjs(farm.end_date).format('DD/MM/YYYY')}</Typography>}
+
                         </Box>
                         ))
                     ) : (
@@ -515,215 +485,10 @@ const MyBarChartComponent = () => {
                 </Box>
                 {loading && <Loader />}
               </Card>
-
-                {/* NDMI and NDVI image */}
-               
-             {/* <Grid display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
-                      <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                          <Typography sx={{padding:1}} variant="h5">Vegetation maps</Typography>
-                          <Button variant="contained" color='primary' onClick={()=>SetShowNdvi(true)}>View</Button>              
-                      </Grid> 
-                       <Grid >
-                          { showNdvi===true ? ( imageUrlNdvi ? (
-                             <Card sx={{overflow:'scroll', height:'40vh'}}>
-                               <img src={imageUrlNdvi} alt="Fetched Image" style={{ maxWidth: '100%' }} />\
-                             </Card>
-                             ) : 
-                              (<Box display={'flex'} justifyContent={'center'}>
-                                <p><b>Fetching Vegetation maps... </b></p>
-                              </Box>)
-                          ) : (
-                            <></>
-                          )}
-                        </Grid>
-                    </Grid>
-
-                    <Grid sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
-                    <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                        <Typography sx={{padding:1}} variant="h5">Moisture maps</Typography>
-                        <Button variant="contained" color='primary' onClick={()=>SetShowNdmi(true)}>View</Button>              
-                    </Grid> 
-                    <Grid sx={{ width: '100%'}}>
-                        { showNdmi===true ? ( imageUrlNdmi ? (
-                          <Card sx={{overflow:'scroll', height:'40vh'}}>
-                            <img  src={imageUrlNdmi} alt="Fetched Image" style={{ maxWidth: '100%' }} />
-                            </Card>
-                        ) : 
-                        (<Box display={'flex'} justifyContent={'center'}>
-                          <p><b>Fetching Moisture maps...</b> </p>
-                        </Box>)
-                        ) : (
-                            <></>
-                        )}
-                        </Grid>
-                    </Grid>
-                 </Grid> */}
-
-             
               <Grid>
-
-              
-              {/* average NDMI & NDVI*/}
-
-              {/* <Grid marginTop={2} display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
-                      <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                          <Typography sx={{padding:1}} variant="h5">Vegetation (Avg.)</Typography>
-                      </Grid> 
-                      <div style={{ width: '105%', height: 'auto' }}>
-                          <LineChart
-                            series={[
-                              {
-                                
-                                data: avgNdvi || [], 
-                                color: '#003152',
-                              },
-                            ]}
-                            xAxis={[
-                              {
-                                
-                                scaleType: 'band',
-                                data: dateNdvi || [], 
-                                label: 'Date',
-                                labelStyle:{
-                                  transform:'translateY(60px)'
-                                },
-                                tickLabelStyle:{
-                                  transform: 'rotate(-90deg) translate(-55px )', 
-                                }
-                              },
-                            ]}
-                            yAxis={[
-                              {
-                                
-                                scaleType: 'linear',
-                                label: 'Average',
-                              },
-                            ]}
-                            margin={{bottom:100 }}
-                            sx={
-                             {
-                                    [`.${axisClasses.left} .${axisClasses.label}`]: {
-    
-                                      transform: 'translateX(-9px)',
-                                    },
-                                  }
-                               
-                            }
-                            height={390}
-                          />
-                        </div>
-                    </Grid>
-                    
-
-                    <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
-                    <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                        <Typography sx={{padding:1}} variant="h5">Moisture (Avg.)</Typography>      
-                    </Grid> 
-                    <div style={{ width: '105%', height: 'auto' }}>
-                          <LineChart
-                            series={[
-                              {
-                                data: avgNdmi || [], 
-                                color: '#003152',
-                              },
-                            ]}
-                            xAxis={[
-                              {
-                                
-                                scaleType: 'band',
-                                data: dateNdmi || [], 
-                                label: 'Date',
-                                labelStyle:{
-                                  transform:'translateY(60px)'
-                                },
-                                tickLabelStyle:{
-                                  transform: 'rotate(-90deg) translate(-55px)', 
-                                }
-                              },
-                            ]}
-                            yAxis={[
-                              {
-                                scaleType: 'linear',
-                                label: 'Average',
-                              },
-                            ]}
-                          margin={{bottom:100 }}
-                          sx={
-                           {
-                                  [`.${axisClasses.left} .${axisClasses.label}`]: {
-  
-                                    transform: 'translateX(-9px)',
-                                  },
-                                }
-                             
-                          }
-                            height={390}
-                          />
-                        </div>
-                    </Grid>
-              </Grid> */}
-                
-                 {/*Histogram*/}
-              {/* <Grid sx={{display:'flex', justifyContent:'right', margin:2} }>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DatePicker
-                  label="MM/DD/YYYY"
-                  value={date}
-                  onChange={(newDate) => setDate(newDate)}
-                  slots={{
-                    day: (props) => renderDayWithBadge(props.day, null, props),
-                  }}
-                  />
-              </LocalizationProvider>
-              </Grid> */}
-{/* 
-              <Grid  display="flex" justifyContent="space-between" flexDirection={{ xs: 'column', sm: 'row' }} >
-                    <Grid  sx={{marginTop:1,width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}}>
-                      <Grid  sx={{display:'flex', justifyContent:"space-between" , padding:2, }}>
-                          <Typography sx={{padding:1}} variant="h5">Vegetation</Typography>
-                      </Grid> 
-                      <div style={{ width: '105%', height: 'auto', }}>
-                        <BarChart
-                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDVI" }]}
-                          yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
-                          series={[
-                            
-                            { data: frequencyNdvi,
-                              color: '#003152',
-                              
-            
-                            }
-                          ]}
-                          height={400}
-                          
-                          />
-                      </div>
-                    </Grid>
-
-                    <Grid sx={{marginTop:1, width: { xs: '100%', lg: '49%' },borderRadius: 1, boxShadow: 5, backgroundColor: 'white'}} >
-                    <Grid sx={{display:'flex', justifyContent:"space-between" , padding:2, }} >
-                        <Typography sx={{padding:1}} variant="h5">Moisture</Typography>      
-                    </Grid> 
-                    <div style={{ width: '105%', height: 'auto',}}>
-                        <BarChart
-                          xAxis={[{ scaleType: 'band', data: ['-1.0','-0.9','-0.8','-0.7','-0.6','-0.5','-0.4','-0.3','-0.2','-0.1','0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'], label: "NDMI" }]}
-                          yAxis={[{ scaleType: 'linear', label:"Frequency"}]}
-                          series={[
-                            { data: frequencyNdmi,
-                              color: '#003152',
-                            }
-                          ]}
-                          height={400}
-                          />
-                      </div>
-                    </Grid>
-              </Grid> */}
-
             </Grid>
             <Box >
-              <Card sx={{overflow:'scroll', height:'40vh'}}>
+              <Card sx={{overflow:'scroll', height:'100vh'}}>
                 <Divider />
                 <Table stickyHeader>
                 {!fieldActivity.length?<caption>Field activity has not been done yet.</caption>:<></>}
@@ -776,7 +541,7 @@ const MyBarChartComponent = () => {
             </Box>
 
             <Box>
-            <Card sx={{overflow:'scroll', height:'40vh'}}>
+            <Card sx={{overflow:'scroll', height:'100vh'}}>
               <Divider />
               <Table stickyHeader>
               {!scoutingData.length?<caption>Scouting has not been done yet.</caption>:<></>}

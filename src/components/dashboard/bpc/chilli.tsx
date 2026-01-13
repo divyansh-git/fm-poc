@@ -48,6 +48,7 @@ import { Loader } from '@/components/loader/laoder';
 import { User } from '@/types/user';
 import { authClient } from '@/lib/auth/client';
 import { fetchUserFromId } from '@/lib/apifetch/userFetch';
+import apiClient from '@/lib/auth/apiClient';
 const colorCycle = ['maroon', 'green', 'yellow', 'grey', 'purple'];
 interface EditToolbarProps {
   setRows: (newRows: (oldRows: GridRowsProp) => GridRowsProp) => void,
@@ -337,7 +338,7 @@ export default function Chilli() {
     const fetchCropFunc = async () => {
       const res = await fetchCrops();
       const chiliCrops = res?.crop?.filter((crop: Crop) => crop.crop_name === 'Chilli');
-
+      console.log(chiliCrops)
       console.log(res);
       setCropList(chiliCrops);
       const user =await authClient.getUser();

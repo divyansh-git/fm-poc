@@ -545,7 +545,7 @@ export default function RegisterCrop() {
     <Button disabled={isPending} variant="contained" type="submit">Save Crop</Button>
     </CardActions>
     {successAlert && <Alert color="success">Crop saved successfully</Alert>}
-    {duplicateAlert && <Alert color="warning">Crop Already registred, map a new one</Alert>}
+    {duplicateAlert && <Alert color="warning">Crop Already registred, map a new one or end the last crop cycle</Alert>}
     {failAlert && <Alert color="warning">Couldn't Register the Crop</Alert>}
     </Card>
     </form>

@@ -12,13 +12,14 @@ import { useRouter } from 'next/navigation';
 
 export const metadata = { title: `Overview | Dashboard | ${config.site.name}` } satisfies Metadata;
 
-export default async function Page({params}:{params:Promise<{farm_id:number}>}): Promise<React.JSX.Element> {
-  const {farm_id} =await params
+export default async function Page({params}:{params:Promise<{farm_id:number, crop_id:number}>}): Promise<React.JSX.Element> {
+  const {farm_id, crop_id} =await params
+
   console.log(farm_id)
 
   return (
     <Stack spacing={3}>
-      <FarmReport farm_id={farm_id} />
+      <FarmReport farm_id={farm_id}  crop_id={crop_id}/>
     </Stack>
   );
 }

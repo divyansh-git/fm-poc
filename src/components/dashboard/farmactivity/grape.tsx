@@ -118,6 +118,7 @@ export default function GrapeFieldActivity() {
   const [dynamicData,setDynamicData] = useState<DynamicDataItem[]>([]);
   const [showSaveAlert,setSaveShowAlert]= useState<boolean>(false);
   const [fieldActivity, setFieldActivity] = useState<FieldActivityData[]>([]);
+  const [farmId, setFarmId] = useState<number | null>(null);
 
   const { control, handleSubmit, reset, setValue, watch, formState, formState: { isSubmitSuccessful }, formState: { errors } } = useForm<Values>({
     defaultValues: {
@@ -191,7 +192,7 @@ useEffect(() => {
 
 const getFieldActivityData = async () => {
   setFieldActivity([]);
- const farmId= watch('crop_id')
+ const cropID= watch('crop_id')
  try {
    const response = await fetchGrapeFieldActivity();
    console.log(response);
@@ -208,7 +209,7 @@ const getFieldActivityData = async () => {
    const fieldActivityArray:FieldActivityData[]  = [];
    if (response?.success) {
      for(var i =0 ; i < response.farmActivity.length;i++){
-         if(response.farmActivity[i].farm_id==farmId){
+         if(response.farmActivity[i].crop_id==cropID){
            const cleanedFarmActivity = removeNullValues(response.farmActivity[i]);
            console.log(cleanedFarmActivity)
            fieldActivityArray.push(cleanedFarmActivity)
@@ -273,6 +274,9 @@ const downloadFieldActivity = () => {
     setSaveShowAlert(false);
     try {
       console.log(data);
+      console.log(farmId)
+      data.farm_id=farmId;
+      console.log(data)
       const res = await saveFieldActivityGrape(data);
       console.log(res);
       if (res?.data?.success) {
@@ -350,14 +354,37 @@ const downloadFieldActivity = () => {
                 name="crop_id"
                 control={control}
                 render={({ field }) => (
-                  <FormControl fullWidth>
+                  <FormControl fullWidth error={!!errors.crop_id}>
                     <InputLabel>Choose Crop</InputLabel>
-                    <Select {...field} label="Farmer">
-                      {cropList.length > 0 ? cropList.map((el) => (
-                        <MenuItem key={el.id} value={el.farm_id}>{el.farm_name}</MenuItem>
-                      )) : <MenuItem disabled>Chilli crop not found</MenuItem>}
+                    <Select
+                      {...field}
+                      label="Choose Crop"
+                      onChange={(e) => {
+                        field.onChange(e)
+
+                        const selectedCrop = cropList.find(
+                          (el:any) => el.id === e.target.value
+                        )
+
+                        if (selectedCrop) {
+                          setFarmId(selectedCrop.farm_id)
+                        }
+                      }}
+                    >
+                      {cropList.length > 0 ? (
+                        cropList.map((el) => (
+                          <MenuItem key={el.id} value={el.id}>
+                            {el.farm_name}
+                          </MenuItem>
+                        ))
+                      ) : (
+                        <MenuItem disabled>Chilli crop not found</MenuItem>
+                      )}
                     </Select>
-                    {errors.crop_id && <FormHelperText>{errors.crop_id.message}</FormHelperText>}
+
+                    {errors.crop_id && (
+                      <FormHelperText>{errors.crop_id.message}</FormHelperText>
+                    )}
                   </FormControl>
                 )}
               />

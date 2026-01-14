@@ -104,7 +104,7 @@ export const TrackingGrape: React.FC = () => {
     //   setLoading(true);
       try {
         const authToken = localStorage.getItem('authToken');
-        const response= await apiClient.get(`http://localhost:3302/rtws/${farmID}`,{
+        const response= await apiClient.get(`https://fdcserver.escortskubota.com/rtws/${farmID}`,{
             headers:{
               'Authorization':`bearer ${authToken}`
             }

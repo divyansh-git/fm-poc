@@ -30,6 +30,7 @@ export interface FarmData {
   farm_name: string;
   farm_id: number;
   updatedAt: string;
+  farmer_id:string
 }
 
 interface Crop {
@@ -79,9 +80,9 @@ export const Home: React.FC = () => {
         const response = await fetchAllCropsInFD();
         const data : FarmData[] = response.crop;
          result = Object.values(
-          data.reduce((acc:any, { farm_id, id, farm_name, crop_name }) => {
+          data.reduce((acc:any, { farm_id, id, farm_name, crop_name, farmer_id }) => {
             if (!acc[farm_id] || acc[farm_id].id < id) {
-              acc[farm_id] = { farm_id, id, farm_name, crop_name };
+              acc[farm_id] = { farm_id, id, farm_name, crop_name,farmer_id };
             }
             return acc;
           }, {})

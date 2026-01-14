@@ -56,6 +56,8 @@ const schema = zod.object({
   spacing_plant: zod.coerce.number().min(1, { message: 'Plant Spacing is required' }),
   unit: zod.string().min(1, { message: 'Unit is required' }),
   farmName: zod.string().min(1, { message: 'Farm Name is required' }),
+  type: zod.string().min(1, { message: 'type is required' }).nullable(),
+  planting_type : zod.string().min(1, { message: 'Planting Type is required' }).nullable(),
 });
 export type Values = zod.infer<typeof schema>;
 export default function RegisterCrop() {
@@ -87,9 +89,15 @@ export default function RegisterCrop() {
       spacing_row: undefined,
       spacing_plant: undefined,
       unit: 'centimeter',
-      farmName: ''
+      farmName: '',
+      type: null,
+      planting_type: null,
     }, resolver: zodResolver(schema)
     });
+
+    const chilliList = ['Mid','Late', 'Early'];
+    const plantingTypeList = ['Sowing', 'Transplanting'];
+    const grapeList = ["Fruit", "Foundation"];
 
     const fetchFarmer = async (farmer: string) => {
       setProgressVisible(true);
@@ -227,7 +235,9 @@ export default function RegisterCrop() {
       spacing_row: undefined,
       spacing_plant: undefined,
       unit: 'centimeter',
-      farmName: ''
+      farmName: '',
+      type: null,
+      planting_type: null,
       });
       }
     }, [formState.isSubmitSuccessful, reset])
@@ -408,6 +418,71 @@ export default function RegisterCrop() {
         startIcon={<DeleteOutlineIcon sx={{marginLeft:1}}/>}
       >
       </Button>
+    </Grid>
+    </>
+    )
+    : <></>
+    }
+
+{watch('crop') === 'Chilli' ? (
+    <>
+    <Grid size={{ sm: 6, xs: 12 }}>
+    <Controller
+    name="type"
+    control={control}
+    render={({ field }) => (
+    <FormControl fullWidth>
+    <InputLabel>type</InputLabel>
+    <Select {...field} label="type">
+    {chilliList.length > 0 ? chilliList.map((el:any) => (
+    <MenuItem key={el} value={el}>{el}</MenuItem>
+    )) : <MenuItem disabled>No Varieties Available</MenuItem>}
+    </Select>
+    {errors.variety && <FormHelperText>{errors.variety.message}</FormHelperText>}
+    </FormControl>
+    )}
+    />
+    </Grid>
+    <Grid size={{ sm: 6, xs: 12 }}>
+    <Controller
+    name="planting_type"
+    control={control}
+    render={({ field }) => (
+    <FormControl fullWidth>
+    <InputLabel>Planting Type</InputLabel>
+    <Select {...field} label="Planting_type">
+    {plantingTypeList.length > 0 ? plantingTypeList.map((el:any) => (
+    <MenuItem key={el} value={el}>{el}</MenuItem>
+    )) : <MenuItem disabled>No Varieties Available</MenuItem>}
+    </Select>
+    {errors.variety && <FormHelperText>{errors.variety.message}</FormHelperText>}
+    </FormControl>
+    )}
+    />
+    </Grid>
+    </>
+    )
+    : <></>
+    }
+
+{watch('crop') === 'Grape' ? (
+    <>
+    <Grid size={{ sm: 6, xs: 12 }}>
+    <Controller
+    name="type"
+    control={control}
+    render={({ field }) => (
+    <FormControl fullWidth>
+    <InputLabel>Pruning type</InputLabel>
+    <Select {...field} label="type">
+    {grapeList.length > 0 ? grapeList.map((el:any) => (
+    <MenuItem key={el} value={el}>{el}</MenuItem>
+    )) : <MenuItem disabled>No Varieties Available</MenuItem>}
+    </Select>
+    {errors.variety && <FormHelperText>{errors.variety.message}</FormHelperText>}
+    </FormControl>
+    )}
+    />
     </Grid>
     </>
     )

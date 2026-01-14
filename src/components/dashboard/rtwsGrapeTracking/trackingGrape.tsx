@@ -61,6 +61,8 @@ interface Alert{
     parameter_used: parameter_used
     days_count: string
     alert_sent: string
+    crop_type: string
+    crop_stage: string
 }
 
 interface parameter_used{
@@ -296,6 +298,8 @@ export const TrackingGrape: React.FC = () => {
         <TableCell sx={{color: '#000000 !important'}}>Data Count</TableCell>
         <TableCell sx={{color: '#000000 !important'}}>Days Count</TableCell>
         <TableCell sx={{color: '#000000 !important'}}>Alert</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>Crop Type</TableCell>
+        <TableCell sx={{color: '#000000 !important'}}>Crop Stage</TableCell>
 
 
         
@@ -342,6 +346,8 @@ export const TrackingGrape: React.FC = () => {
                   <TableCell>{alert.data_check}</TableCell>
               <TableCell>{alert.days_count}</TableCell>
               <TableCell>{alert.alert_sent}</TableCell>
+              <TableCell>{alert.crop_type}</TableCell>
+              <TableCell>{alert.crop_stage}</TableCell>
             </TableRow>))}
     </TableBody>
   </Table>

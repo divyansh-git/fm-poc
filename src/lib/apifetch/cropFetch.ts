@@ -45,7 +45,9 @@ export const fetchcrops = async () => {
       avg_yield: null,
       harvesting_date: null,
       pest_incidents: null,
-      farm_name: data?.farmName
+      farm_name: data?.farmName,
+      type: data?.type,
+      planting_type: data?.planting_type
     },{
       headers:{
         'Authorization':`bearer ${authToken}`

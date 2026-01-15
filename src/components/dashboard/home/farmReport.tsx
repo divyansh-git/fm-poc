@@ -22,6 +22,7 @@ import { PickersDay, PickersDayProps } from "@mui/x-date-pickers";
 import apiClient from '@/lib/auth/apiClient';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z as zod } from 'zod'
+import { checkAdminAccess } from '@/lib/apifetch/authRole';
 
 type DiseaseData = {
   [key: string]: number; 
@@ -51,6 +52,8 @@ interface FarmData {
     plant_spacing:number;
     createdAt   : string;
     end_date   : number;
+    type:string;
+    planting_type:string
   }
 
   interface ScoutingData {
@@ -149,6 +152,8 @@ interface FarmData {
     const [failAlert, setFailAlert] = useState<boolean>(false);
     const [endDate, setEndDate] = useState<string>('');
     const [cropList, setCropList] = useState<cropList[]>([]);
+    const [access, setAccess] = useState<boolean>(false);
+
 
     const { control, handleSubmit, reset, setValue, watch, formState, formState: { isSubmitSuccessful }, formState: { errors } } = useForm<Values>({
         defaultValues: {
@@ -158,7 +163,18 @@ interface FarmData {
         });
 
     const colors = ['#003152', '#006182', '#0099b8', '#00b8f4', '#1be8ff', '#3dffff', '#64ffb3', '#9bff66', '#d1ff33', '#f7f728', '#ffb800', '#ff8000', '#ff4500', '#ff0800', '#e20000', '#b40000', '#800000', '#500000', '#2c0000', '#0a0000', '#003152'];
-    
+
+    useEffect(()=>{
+      const access = async()=>{
+        const redirectToPath = await checkAdminAccess();
+        if(redirectToPath==true){
+          setAccess(true)
+        }
+        else setAccess(false)
+      }
+      access()
+    },[])
+
     useEffect(() => {
       const fetchAllCropIds = async () => {
         try {
@@ -407,7 +423,7 @@ interface FarmData {
                           </Grid>
 
                           {/* End Date (conditionally displayed) */}
-                          {!endDate && (
+                          {!endDate && access==true && (
                             <Box display="flex" alignItems="center" gap={1}>
                               <Grid>
                                 <Controller
@@ -456,6 +472,10 @@ interface FarmData {
                             {crop==='Grape'&& farm.pruning_date !== null &&<Typography><b>Pruning date : </b>{dayjs(farm.pruning_date).format('DD/MM/YYYY')}</Typography>}
                             <Typography><b>Variety : </b>{farm.variety}</Typography>
                             <Typography><b>Crop registered date : </b>{dayjs(farm.createdAt).format('DD/MM/YYYY')}</Typography>
+                            {crop==='Grape' && farm.type && <Typography><b>Pruning Type : </b>{farm.type}</Typography>}
+                            {crop==='Chilli' && farm.type && <><Typography><b>Type : </b>{farm.type}</Typography>
+                            <Typography><b>Planting Type : </b>{farm.planting_type}</Typography>
+                            </>}
                         </Box>
                         ))
                     ) : (

@@ -233,6 +233,13 @@ export const TrackingChilli: React.FC = () => {
               <MenuItem value={967}>967</MenuItem>
               <MenuItem value={973}>973</MenuItem>
               <MenuItem value={975}>975</MenuItem>
+              <MenuItem value={975}>1132</MenuItem>
+              <MenuItem value={975}>1133</MenuItem>
+              <MenuItem value={975}>1134</MenuItem>
+              <MenuItem value={975}>1135</MenuItem>
+              <MenuItem value={975}>1136</MenuItem>
+              <MenuItem value={975}>1137</MenuItem>
+              <MenuItem value={975}>1138</MenuItem>
           </Select>
           {errors.farmID && <FormHelperText>{errors.farmID.message}</FormHelperText>}
           </FormControl>

@@ -13,7 +13,7 @@ import TableRow from '@mui/material/TableRow';
 import dayjs from 'dayjs';
 import { Loader } from '@/components/loader/laoder';
 import { fetchCrops } from '@/lib/apifetch/cropFetch';
-import { Button, FormControl, FormHelperText, Grid2, InputLabel, MenuItem, OutlinedInput, Select, Typography } from '@mui/material';
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormHelperText, Grid2, InputLabel, MenuItem, OutlinedInput, Select, Typography } from '@mui/material';
 import ViewIcon from '@mui/icons-material/RemoveRedEye';
 import { Grid } from '@mui/system';
 import { authClient } from '@/lib/auth/client';
@@ -83,6 +83,8 @@ export const TrackingGrape: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [alertTable, setAlertTable] = useState<Alert[]>([]);
   const [mainAlertTable, setMainAlertTable] = useState<Alert[]>([]);
+  const [openModal, setOpenModal] = useState(false);
+  const [selectedResponsibleRows, setSelectedResponsibleRows] = useState<Array<any>>([]);
 
   const [currFarmer, setCurrFarmer] = React.useState<number | null>(null);
   const router = useRouter();
@@ -148,6 +150,15 @@ export const TrackingGrape: React.FC = () => {
     return <Loader />;
   }
 
+  const handleOpenModal = (responsibleRows: any) => {
+    setSelectedResponsibleRows(responsibleRows);
+    setOpenModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setOpenModal(false);
+  };
+
   const handleDownload = () => {
     const farmID = watch('farmID');
     if (!alertTable || alertTable.length === 0) return;
@@ -165,7 +176,9 @@ export const TrackingGrape: React.FC = () => {
       'Parameters',
       'data_check',
       'days_count',
-      'alert_sent'
+      'alert_sent',
+      'crop_type',
+      'crop_stage'
     ];
 
     const rows = alertTable?.map((alert:any) => {
@@ -190,7 +203,9 @@ export const TrackingGrape: React.FC = () => {
         paramStr,
         alert.data_check,
         alert.days_count,
-        alert.alert_sent
+        alert.alert_sent,
+        alert.crop_type,
+        alert.crop_stage
       ];
     });
 
@@ -331,13 +346,22 @@ export const TrackingGrape: React.FC = () => {
                       <ul style={{ paddingLeft: '1.2em', margin: 0 }}>
                       {Object.entries(alert.parameter_used).map(([key, value]) => (
                           <li key={key}>
-                            {key === 'end_time'|| key === 'start_time' ? (
+                            {key === 'responsible_rows' ? (
                                 <>
-                                  <strong>{key}</strong>: {String(value)}
+                                 <Button key={key} onClick={() => handleOpenModal(alert.parameter_used.responsible_rows)} sx={{textAlign:'left', m:0, padding:0, minWidth:0, color:'#00A9AC'}}>
+                                View Responsible Rows
+                              </Button>
                                 </>
                               ) : <>
-                              <strong>{key}</strong>: {parseFloat(value).toFixed(2)}
+                              {key !== "message" && (<><strong>{key}</strong>: {parseFloat(value).toFixed(2)}</>)}
                               </>}
+                              {
+                                key === 'message' && (
+                                  <Typography variant="body2"  sx={{marginTop:1}}>
+                                    {value}
+                                  </Typography>
+                                )
+                              }
                           
                           </li>
                       ))}
@@ -356,7 +380,37 @@ export const TrackingGrape: React.FC = () => {
   </Table>
 </Card>
 
-
+ {/* Modal to show responsible rows */}
+ <Dialog open={openModal} onClose={handleCloseModal}>
+          <DialogTitle>Responsible Rows</DialogTitle>
+          <DialogContent>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Hour</TableCell>
+                  <TableCell>Rain</TableCell>
+                  <TableCell>Temp</TableCell>
+                  <TableCell>Datetime</TableCell>
+                  <TableCell>Humidity</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {selectedResponsibleRows.map((row, index) => (
+                  <TableRow key={index}>
+                    <TableCell>{row.hour}</TableCell>
+                    <TableCell>{row.rain}</TableCell>
+                    <TableCell>{row.temp}</TableCell>
+                    <TableCell>{row.datetime}</TableCell>
+                    <TableCell>{row.humidity}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleCloseModal}>Close</Button>
+          </DialogActions>
+        </Dialog>
 </Box>
 </>
   );

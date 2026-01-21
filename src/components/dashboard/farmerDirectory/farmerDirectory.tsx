@@ -378,10 +378,10 @@ export const FarmerDirectory: React.FC = () => {
                       </IconButton>
                     </TableCell>
                     <TableCell sx={{textAlign:'center'}}>{e.user_id}</TableCell>
-                    <TableCell>{e.user_name}</TableCell>
+                    <TableCell sx={{filter: 'blur(4px)'}}>{e.user_name}</TableCell>
                     <TableCell sx={{textAlign:'center'}}>{e.user_age}</TableCell>
-                    <TableCell>{e.user_location}</TableCell>
-                    <TableCell sx={{textAlign:'center'}}>{e.phone_number}</TableCell>
+                    <TableCell sx={{filter: 'blur(4px)'}}>{e.user_location}</TableCell>
+                    <TableCell sx={{textAlign:'center',filter: 'blur(4px)'}}>{e.phone_number}</TableCell>
                     <TableCell sx={{textAlign:'center'}}>{e.user_gender}</TableCell>
                     <TableCell sx={{textAlign:'center'}}>{e.user_whatsapp ? 'yes' : 'No'}</TableCell>
                     <TableCell sx={{textAlign:'center'}}>{e.farms.length}</TableCell>
@@ -438,7 +438,7 @@ export const FarmerDirectory: React.FC = () => {
                                       </IconButton>
                                     </TableCell>
                                     <TableCell>{farm.farm_id}</TableCell>
-                                    <TableCell>{farm.farm_name}</TableCell>
+                                    <TableCell sx={{filter:'blur(4px)'}}>{farm.farm_name}</TableCell>
                                     <TableCell>{farm.crop_name}</TableCell>
                                     <TableCell>{farm.variety}</TableCell>
                                     <TableCell>

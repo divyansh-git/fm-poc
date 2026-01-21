@@ -2760,7 +2760,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                                               name="farms"
                                               control={control}
                                               render={({ field }) => (
-                                                <FormControl sx={{ minWidth: 350 }} variant="outlined">
+                                                <FormControl sx={{ minWidth: 350,filter:'blur(4px)' }} variant="outlined">
                                                   <InputLabel htmlFor="select-your-farm">Select your farm</InputLabel>
                                                   <Select
                                                     {...field}
@@ -2795,16 +2795,16 @@ const [chartData, setChartData] = useState<ChartData[]>([])
                                               <tbody>
                                                 <tr>
                                                   <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Farmer name :</td>
-                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.user_name}</b></td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px',filter:'blur(4px)' }}><b>{farmer?.user_name}</b></td>
                                                 </tr>
                                                 
                                                 <tr>
                                                   <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Phone No. :</td>
-                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.phone_number}</b></td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px',filter:'blur(4px)' }}><b>{farmer?.phone_number}</b></td>
                                                 </tr>
                                                 <tr>
                                                   <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}>Location :</td>
-                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px' }}><b>{farmer?.user_location}</b></td>
+                                                  <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize:'15px',filter:'blur(4px)' }}><b>{farmer?.user_location}</b></td>
                                                 </tr>
                                                 
                                               </tbody>
@@ -3065,7 +3065,7 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             <tr>
               <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px', width: '180px' }}
               >Farm name :</td>
-              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px',filter:'blur(4px)' }}>
                 <b>{farm?.farm_name}</b>
               </td>
             </tr>
@@ -3077,13 +3077,13 @@ const [chartData, setChartData] = useState<ChartData[]>([])
             </tr>
             <tr>
               <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Location :</td>
-              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px',filter:'blur(4px)' }}>
                 <b>{location.slice(0, 2).join(', ')}</b>
               </td>
             </tr>
             <tr>
               <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>Coordinates :</td>
-              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px' }}>
+              <td style={{ fontFamily: 'Montserrat, Times, sans-serif', fontSize: '15px',filter:'blur(4px)' }}>
                 <b>{farm?.land_coordinates[0][1].toFixed(6)}, {farm?.land_coordinates[0][0].toFixed(6)}</b>
               </td>
             </tr>

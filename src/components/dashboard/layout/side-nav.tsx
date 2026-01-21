@@ -72,12 +72,12 @@ export function SideNav({ activeNavData }: MobileNavProps): React.JSX.Element {
 
 
  </Stack>
- <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
+ <Divider />
  <Box component="nav" sx={{ flex: '1 1 auto', p: '12px' }}>
  {renderNavItems({ pathname, items: currentNavItems })}
  </Box>
  <Divider sx={{ borderColor: 'var(--mui-palette-neutral-700)' }} />
- <p style={{fontSize:'9.5px', fontWeight: '700'}}>@ 2025 Escorts Kubota Ltd. All rights reserved.</p>
+ {/* <p style={{fontSize:'9.5px', fontWeight: '700'}}>@ 2025 Escorts Kubota Ltd. All rights reserved.</p> */}
  {/* <Stack spacing={2} sx={{ p: '12px' }}>
  <div>
  <Typography color="var(--mui-palette-neutral-100)" variant="subtitle2">

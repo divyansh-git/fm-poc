@@ -39,7 +39,7 @@ export const navItems2 = [
 
   { key: 'farmerDirectory', title: 'EKL Kisan Farmers', href: paths.dashboard.FarmerDirectory, icon: 'chart-pie' },
   { key: 'support', title: 'Farmer Support', href: paths.dashboard.support, icon: 'chart-pie' },
-  { key: 'enquiry', title: 'Tractor Enquiry', href: paths.dashboard.enquiry, icon: 'chart-pie' },
+  // { key: 'enquiry', title: 'Tractor Enquiry', href: paths.dashboard.enquiry, icon: 'chart-pie' },
   { key: 'ActivateWeatherStation', title: 'Activate CWMS', href: paths.dashboard.ActivateWeatherStation, icon: 'chart-pie' },
   { key: 'IrrigationNotifications', title: 'Irrigation Beta', href: paths.dashboard.IrrigationNotifications, icon: 'chart-pie' },
   {
@@ -51,23 +51,23 @@ export const navItems2 = [
       { key: 'scout-grape', title: 'Crop Calendar (ST)', href: paths.dashboard.cropCalendar.cropCalendarShort, icon: 'chart-pie' }
     ]
   },
-  {
-    key: 'RtwsGrape',
-    title: 'RTWS Grape',
-    icon: 'chart-pie',
-    children: [
-      { key: 'scout-chilli', title: 'Terminal', href: paths.dashboard.RtwsGrape.RtwsGrapeTerminal, icon: 'chart-pie' },
-      { key: 'scout-grape', title: 'Tracking', href: paths.dashboard.RtwsGrape.RtwsGrapeTracking, icon: 'chart-pie' }
-    ]
-  },
-  {
-    key: 'RtwsChilli',
-    title: 'RTWS Chilli',
-    icon: 'chart-pie',
-    children: [
-      { key: 'rtws-grape-terminal', title: 'Terminal', href: paths.dashboard.RtwsChilli.RtwsChilliTerminal, icon: 'chart-pie' },
-      { key: 'rtws-grape-tracking', title: 'Tracking', href: paths.dashboard.RtwsChilli.RtwsChilliTracking, icon: 'chart-pie' }
-    ]
-  },
-  { key: 'NRCG', title: 'NRCG Grape', href: paths.dashboard.Nrcg, icon: 'chart-pie' },
+  // {
+  //   key: 'RtwsGrape',
+  //   title: 'RTWS Grape',
+  //   icon: 'chart-pie',
+  //   children: [
+  //     { key: 'scout-chilli', title: 'Terminal', href: paths.dashboard.RtwsGrape.RtwsGrapeTerminal, icon: 'chart-pie' },
+  //     { key: 'scout-grape', title: 'Tracking', href: paths.dashboard.RtwsGrape.RtwsGrapeTracking, icon: 'chart-pie' }
+  //   ]
+  // },
+  // {
+  //   key: 'RtwsChilli',
+  //   title: 'RTWS Chilli',
+  //   icon: 'chart-pie',
+  //   children: [
+  //     { key: 'rtws-grape-terminal', title: 'Terminal', href: paths.dashboard.RtwsChilli.RtwsChilliTerminal, icon: 'chart-pie' },
+  //     { key: 'rtws-grape-tracking', title: 'Tracking', href: paths.dashboard.RtwsChilli.RtwsChilliTracking, icon: 'chart-pie' }
+  //   ]
+  // },
+  // { key: 'NRCG', title: 'NRCG Grape', href: paths.dashboard.Nrcg, icon: 'chart-pie' },
 ] satisfies NavItemConfig[];

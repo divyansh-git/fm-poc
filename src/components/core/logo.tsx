@@ -27,7 +27,7 @@ export function Logo({ color = 'dark', emblem, height = 152, width = 207 }: Logo
     url = color === 'light' ? '/assets/escorts-kubota-logo.png' : '/assets/escorts-kubota-logo.png';
   }
 
-  return <Box alt="logo" component="img" height={50} src={url} width={172} />;
+  return <div></div>;
 }
 
 export interface DynamicLogoProps {
